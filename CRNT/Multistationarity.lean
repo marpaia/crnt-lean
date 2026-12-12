@@ -19,6 +19,7 @@ import CRNT.Multistationarity.DegreeStability
 import CRNT.Multistationarity.DegreeStructural
 import CRNT.Multistationarity.DissipativeDegree1D
 import CRNT.Multistationarity.EquilibriumSmoothness
+import CRNT.Multistationarity.FluxConeParameterRegion
 import CRNT.Multistationarity.GainPotential
 import CRNT.Multistationarity.GaleNikaido
 import CRNT.Multistationarity.GaleNikaidoBox

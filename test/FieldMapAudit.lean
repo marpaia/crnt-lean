@@ -2419,6 +2419,56 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.multistationary_iff_exists_positiveSteadyState_det_pos
 
+-- M13
+/-- info: 'CRNT.Network.scaleRateConstants' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.scaleRateConstants
+
+-- M13
+/-- info: 'CRNT.Network.isMassActionSteadyState_scaleRateConstants_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.isMassActionSteadyState_scaleRateConstants_iff
+
+-- M13
+/-- info: 'CRNT.Network.multistationarityClass_scaleRateConstants_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.multistationarityClass_scaleRateConstants_iff
+
+-- M13
+/-- info: 'CRNT.Network.fluxToRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.fluxToRate
+
+-- M13
+/-- info: 'CRNT.Network.massActionRate_fluxToRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.massActionRate_fluxToRate
+
+-- M13
+/-- info: 'CRNT.Network.isMassActionSteadyState_fluxToRate_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.isMassActionSteadyState_fluxToRate_iff
+
+-- M13
+/-- info: 'CRNT.Network.fluxToRate_of_rateConstants' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.fluxToRate_of_rateConstants
+
+-- M13
+/-- info: 'CRNT.Network.lineField_hasDerivAt_zero_fluxToRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.lineField_hasDerivAt_zero_fluxToRate
+
+-- M13
+/-- info: 'CRNT.Network.rankOne_fluxCone_three_steadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.rankOne_fluxCone_three_steadyStates
+
+-- M13
+/-- info: 'CRNT.Network.rankOne_fluxCone_ray_three_steadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.rankOne_fluxCone_ray_three_steadyStates
+
 -- D1
 /-- info: 'CRNT.Network.orbit_pos_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
