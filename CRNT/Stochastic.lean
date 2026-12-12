@@ -67,6 +67,7 @@ import CRNT.Stochastic.KernelSupport
 import CRNT.Stochastic.KurtzFluidLimit
 import CRNT.Stochastic.KurtzLLN
 import CRNT.Stochastic.KurtzPathwise
+import CRNT.Stochastic.KurtzProcessLLN
 import CRNT.Stochastic.KurtzScaling
 import CRNT.Stochastic.MinimalSemigroup
 import CRNT.Stochastic.MinimalSemigroupChapmanKolmogorov

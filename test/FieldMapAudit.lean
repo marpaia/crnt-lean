@@ -5529,6 +5529,56 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.JumpSystem.poissonTail
 
+-- P8
+/-- info: 'CRNT.Stochastic.integral_gronwall_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.integral_gronwall_bounded
+
+-- P8
+/-- info: 'CRNT.Stochastic.monotone_clock_uniform_grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.monotone_clock_uniform_grid_bound
+
+-- P8
+/-- info: 'CRNT.Stochastic.UnitRateClock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.UnitRateClock
+
+-- P8
+/-- info: 'CRNT.Stochastic.UnitRateClock.single_time_tail_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.UnitRateClock.single_time_tail_le
+
+-- P8
+/-- info: 'CRNT.Stochastic.UnitRateClock.uniform_lln_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.UnitRateClock.uniform_lln_bound
+
+-- P8
+/-- info: 'CRNT.Stochastic.UnitRateClock.uniform_lln_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.UnitRateClock.uniform_lln_tendsto
+
+-- P8
+/-- info: 'CRNT.Stochastic.poissonMeasure_secondMoment_centered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.poissonMeasure_secondMoment_centered
+
+-- P8
+/-- info: 'CRNT.Network.kurtz_timeChange_pathwise_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kurtz_timeChange_pathwise_bound
+
+-- P8
+/-- info: 'CRNT.Network.kurtz_process_lln_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kurtz_process_lln_bound
+
+-- P8
+/-- info: 'CRNT.Network.kurtz_process_lln_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kurtz_process_lln_tendsto
+
 -- P9
 /-- info: 'CRNT.tendsto_secondOrder_slope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
