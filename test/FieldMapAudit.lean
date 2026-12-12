@@ -6444,6 +6444,61 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.tropicalOrder_reduced
 
+-- A4
+/-- info: 'CRNT.SlowFast.AffineSystem.criticalMap_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.AffineSystem.criticalMap_eq_zero
+
+-- A4
+/-- info: 'CRNT.SlowFast.AffineSystem.PerturbedManifold.deviation_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.AffineSystem.PerturbedManifold.deviation_hasDerivAt
+
+-- A4
+/-- info: 'CRNT.SlowFast.AffineSystem.exists_perturbedSlowManifold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.AffineSystem.exists_perturbedSlowManifold
+
+-- A4
+/-- info: 'CRNT.SlowFast.AffineSystem.PerturbedManifold.isInvariant_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.AffineSystem.PerturbedManifold.isInvariant_forward
+
+-- A4
+/-- info: 'CRNT.SlowFast.AffineSystem.PerturbedManifold.exponential_attraction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.AffineSystem.PerturbedManifold.exponential_attraction
+
+-- A4
+/-- info: 'CRNT.SlowFast.r5_criticalMap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.r5_criticalMap
+
+-- A4
+/-- info: 'CRNT.SlowFast.r5PerturbedManifold_eval' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.r5PerturbedManifold_eval
+
+-- A4
+/-- info: 'CRNT.SlowFast.r5_critical_ne_perturbed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.r5_critical_ne_perturbed
+
+-- A4
+/-- info: 'CRNT.Network.convex_tropicalEquilibrationCell' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.convex_tropicalEquilibrationCell
+
+-- A4
+/-- info: 'CRNT.Network.isClosed_tropicalEquilibrationCell' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.isClosed_tropicalEquilibrationCell
+
+-- A4
+/-- info: 'CRNT.Network.tropicalEquilibrationSet_eq_iUnion_cells' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.tropicalEquilibrationSet_eq_iUnion_cells
+
 -- A5
 /-- info: 'CRNT.Complex.sum_massActionMonomial_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

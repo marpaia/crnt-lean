@@ -18,6 +18,7 @@ import CRNT.Algebra.TropicalEquilibration
 import CRNT.Algebra.TropicalExistence
 import CRNT.Algebra.TropicalLifting
 import CRNT.Algebra.TropicalLiftingNetwork
+import CRNT.Algebra.TropicalPerturbedManifold
 import CRNT.Algebra.TropicalReduction
 import CRNT.Algebra.TropicalSlowFast
 import CRNT.Algebra.VolumePolynomial
