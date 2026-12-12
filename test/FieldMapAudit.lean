@@ -7823,3 +7823,38 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Antithetic.Geometric.unitRates_geometric_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Antithetic.Geometric.unitRates_geometric_ergodic
+
+-- C3
+/-- info: 'CRNT.Antithetic.closedLoop_existsUnique_positive_steadyState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Antithetic.closedLoop_existsUnique_positive_steadyState
+
+-- C3
+/-- info: 'CRNT.Antithetic.closedLoop_jacobian_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Antithetic.closedLoop_jacobian_eq
+
+-- C3
+/-- info: 'CRNT.Antithetic.closedLoop_jacobian_hurwitz' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Antithetic.closedLoop_jacobian_hurwitz
+
+-- C3
+/-- info: 'CRNT.Design.GeneralPlant.LinearPlant.molecularLoop_setpoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Design.GeneralPlant.LinearPlant.molecularLoop_setpoint
+
+-- C3
+/-- info: 'CRNT.Design.GeneralPlant.LinearPlant.molecularLoop_existsUnique_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Design.GeneralPlant.LinearPlant.molecularLoop_existsUnique_equilibrium
+
+-- C3
+/-- info: 'CRNT.Design.GeneralPlant.LinearPlant.molecularLoop_equilibrium_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Design.GeneralPlant.LinearPlant.molecularLoop_equilibrium_pos
+
+-- C3
+/-- info: 'CRNT.Design.GeneralPlant.CascadePlant.cascade_exists_positive_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Design.GeneralPlant.CascadePlant.cascade_exists_positive_equilibrium

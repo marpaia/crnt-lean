@@ -10,6 +10,7 @@ import CRNT.Design.AntitheticFoster
 import CRNT.Design.AntitheticGeometric
 import CRNT.Design.AntitheticInstance
 import CRNT.Design.AntitheticMeanOutput
+import CRNT.Design.AntitheticStability
 import CRNT.Design.BufferingStructure
 import CRNT.Design.EmergentConservation
 import CRNT.Design.EmergentCycles
