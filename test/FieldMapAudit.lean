@@ -5544,6 +5544,56 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.isNonemptySiphonSupport_iff
 
+-- A1
+/-- info: 'CRNT.Network.speciesPrimeIdeal_isPrime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.speciesPrimeIdeal_isPrime
+
+-- A1
+/-- info: 'CRNT.Network.speciesPrimeIdeal_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.speciesPrimeIdeal_le_iff
+
+-- A1
+/-- info: 'CRNT.Network.complexMonomialPolynomial_mem_speciesPrimeIdeal_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexMonomialPolynomial_mem_speciesPrimeIdeal_iff
+
+-- A1
+/-- info: 'CRNT.Network.isSiphon_iff_speciesPrimeIdeal_backwardClosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.isSiphon_iff_speciesPrimeIdeal_backwardClosed
+
+-- A1
+/-- info: 'CRNT.Network.isSiphon_iff_productSourceIdeal_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.isSiphon_iff_productSourceIdeal_le
+
+-- A1
+/-- info: 'CRNT.Network.steadyStatePolynomial_mem_speciesPrimeIdeal_of_isSiphon' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.steadyStatePolynomial_mem_speciesPrimeIdeal_of_isSiphon
+
+-- A1
+/-- info: 'CRNT.Network.speciesSteadyStateIdeal_le_speciesPrimeIdeal_of_isSiphon' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.speciesSteadyStateIdeal_le_speciesPrimeIdeal_of_isSiphon
+
+-- A1
+/-- info: 'CRNT.Network.isMinimalSiphon_iff_minimal_speciesPrimeIdeal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.isMinimalSiphon_iff_minimal_speciesPrimeIdeal
+
+-- A1
+/-- info: 'CRNT.Network.positiveTorusSaturation_le_of_prime_not_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.positiveTorusSaturation_le_of_prime_not_mem
+
+-- A1
+/-- info: 'CRNT.Network.exists_minimalPrime_le_speciesPrimeIdeal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_minimalPrime_le_speciesPrimeIdeal
+
 -- A2
 /-- info: 'CRNT.Network.eval_eq_zero_of_mem_steadyStateIdeal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

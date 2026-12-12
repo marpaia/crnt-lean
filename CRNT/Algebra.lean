@@ -9,6 +9,7 @@ import CRNT.Algebra.MixedVolume
 import CRNT.Algebra.MixedVolumeBKK
 import CRNT.Algebra.Patchworking
 import CRNT.Algebra.PositiveTorusIdeals
+import CRNT.Algebra.SiphonIdealBridge
 import CRNT.Algebra.SiphonSupport
 import CRNT.Algebra.SteadyStateElimination
 import CRNT.Algebra.SteadyStateIdeal
