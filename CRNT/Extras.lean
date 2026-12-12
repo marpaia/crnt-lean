@@ -28,6 +28,7 @@ import CRNT.Extensions.ReactionDiffusionFlow
 import CRNT.Extensions.ReactionDiffusionGlobal
 import CRNT.Extensions.ReactionDiffusionSpectrum
 import CRNT.Extensions.Turing
+import CRNT.Extensions.TuringSpatial
 import CRNT.Flux.CircuitTheory
 import CRNT.Flux.Cone
 import CRNT.Flux.ConformalDecomposition

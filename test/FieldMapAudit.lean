@@ -6634,6 +6634,81 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.ReactionDiffusion.exists_reactionDiffusion_flow_semigroup
 
+-- E2
+/-- info: 'CRNT.Turing.neumannMode_bc_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannMode_bc_zero
+
+-- E2
+/-- info: 'CRNT.Turing.neumannMode_bc_L' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannMode_bc_L
+
+-- E2
+/-- info: 'CRNT.Turing.neumannMode_solves' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannMode_solves
+
+-- E2
+/-- info: 'CRNT.Turing.modeDet_neg_iff_mem_band' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.modeDet_neg_iff_mem_band
+
+-- E2
+/-- info: 'CRNT.Turing.no_turing_on_small_domain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.no_turing_on_small_domain
+
+-- E2
+/-- info: 'CRNT.Turing.exists_unstable_neumannMode_of_large_domain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.exists_unstable_neumannMode_of_large_domain
+
+-- E2
+/-- info: 'CRNT.Turing.neumannGridLaplacian_isSymm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannGridLaplacian_isSymm
+
+-- E2
+/-- info: 'CRNT.Turing.neumannGridLaplacian_mulVec_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannGridLaplacian_mulVec_one
+
+-- E2
+/-- info: 'CRNT.Turing.neumannGridLaplacian_quadratic_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannGridLaplacian_quadratic_nonpos
+
+-- E2
+/-- info: 'CRNT.Turing.neumannGridLaplacian_quadratic_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannGridLaplacian_quadratic_eq_zero_iff
+
+-- E2
+/-- info: 'CRNT.Turing.neumannCosMode_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannCosMode_ne_zero
+
+-- E2
+/-- info: 'CRNT.Turing.neumannGridLaplacian_mulVec_cosMode' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.neumannGridLaplacian_mulVec_cosMode
+
+-- E2
+/-- info: 'CRNT.Turing.exists_unstable_discreteNeumannMode' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Turing.exists_unstable_discreteNeumannMode
+
+-- E2
+/-- info: 'CRNT.Network.complexBalanced_no_turing_instability' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexBalanced_no_turing_instability
+
+-- E2
+/-- info: 'CRNT.Network.deficiencyZero_no_turing_instability' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.deficiencyZero_no_turing_instability
+
 -- E3
 /-- info: 'CRNT.Network.const_isDelaySolution_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
