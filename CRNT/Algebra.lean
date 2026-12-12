@@ -21,6 +21,7 @@ import CRNT.Algebra.TropicalLiftingNetwork
 import CRNT.Algebra.TropicalReduction
 import CRNT.Algebra.TropicalSlowFast
 import CRNT.Algebra.VolumePolynomial
+import CRNT.Algebra.ZonotopeVolume
 
 /-!
 # `CRNT.Algebra`

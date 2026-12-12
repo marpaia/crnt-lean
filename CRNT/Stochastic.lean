@@ -36,6 +36,7 @@ import CRNT.Stochastic.ExitMassIdentification
 import CRNT.Stochastic.ExpSqrtDrift
 import CRNT.Stochastic.FiniteAbsorption
 import CRNT.Stochastic.FirstOrderFoster
+import CRNT.Stochastic.FirstOrderNonExplosion
 import CRNT.Stochastic.FluctuationSecondMoment
 import CRNT.Stochastic.FluctuationUniform
 import CRNT.Stochastic.ForwardCME

@@ -1,4 +1,5 @@
 import CRNT.Compose.Interconnect
+import CRNT.Compose.InterconnectCascade
 import CRNT.Compose.InterconnectKinetics
 import CRNT.Compose.InterconnectMonostationary
 import CRNT.Compose.InterconnectSiphon
@@ -6,6 +7,7 @@ import CRNT.Compose.StoichIndependent
 import CRNT.Computation.PiecewiseNatAffine
 import CRNT.Computation.PiecewiseNatAffineMax
 import CRNT.Computation.PiecewiseNatAffineRealization
+import CRNT.Computation.Semilinear
 import CRNT.Computation.SemilinearDefect
 import CRNT.Computation.StableComposition
 import CRNT.Computation.StableComputation

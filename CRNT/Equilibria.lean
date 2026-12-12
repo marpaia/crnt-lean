@@ -22,9 +22,11 @@ import CRNT.Equilibria.JacobianSpectrumEigen
 import CRNT.Equilibria.KingAltman
 import CRNT.Equilibria.LinkageComplexBalance
 import CRNT.Equilibria.MatrixTreeCofactor
+import CRNT.Equilibria.MESSI
 import CRNT.Equilibria.NilpotentJacobian
 import CRNT.Equilibria.OneSpeciesDescartes
 import CRNT.Equilibria.PerronFrobenius
+import CRNT.Equilibria.PerronFrobeniusPrimitive
 import CRNT.Equilibria.QuasiThermostatic
 import CRNT.Equilibria.SingletonSource
 import CRNT.Equilibria.SteadyState

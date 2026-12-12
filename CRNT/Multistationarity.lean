@@ -28,6 +28,7 @@ import CRNT.Multistationarity.InheritanceAddReactions
 import CRNT.Multistationarity.InheritanceAddSpecies
 import CRNT.Multistationarity.InheritanceCapacity
 import CRNT.Multistationarity.InheritanceDependent
+import CRNT.Multistationarity.InheritanceGeneral
 import CRNT.Multistationarity.Injectivity
 import CRNT.Multistationarity.JacobianCycleSelection
 import CRNT.Multistationarity.JacobianCycleSign
