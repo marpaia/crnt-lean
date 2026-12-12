@@ -286,11 +286,11 @@ theorem dissipative_card_zeros_odd {f f' : ℝ → ℝ} {a b : ℝ} (hab : a < b
     rw [← Finset.sum_filter_add_sum_filter_not Z (fun t => 0 < f' t)]
     have hP : (∑ t ∈ P, (if 0 < f' t then (1 : ℤ) else -1)) = (P.card : ℤ) := by
       have : (∑ t ∈ P, (if 0 < f' t then (1 : ℤ) else -1)) = ∑ _t ∈ P, (1 : ℤ) :=
-        Finset.sum_congr rfl fun t ht => if_pos (Finset.mem_filter.mp ht).2
+        Finset.sum_congr rfl fun t ht => by simp [(Finset.mem_filter.mp ht).2]
       rw [this, Finset.sum_const, nsmul_eq_mul, mul_one]
     have hN : (∑ t ∈ N, (if 0 < f' t then (1 : ℤ) else -1)) = -(N.card : ℤ) := by
       have : (∑ t ∈ N, (if 0 < f' t then (1 : ℤ) else -1)) = ∑ _t ∈ N, (-1 : ℤ) :=
-        Finset.sum_congr rfl fun t ht => if_neg (Finset.mem_filter.mp ht).2
+        Finset.sum_congr rfl fun t ht => by simp [(Finset.mem_filter.mp ht).2]
       rw [this, Finset.sum_const, nsmul_eq_mul, mul_neg_one]
     dsimp [P, N] at hP hN ⊢
     linarith [hP, hN]
@@ -317,11 +317,11 @@ theorem dissipative_three_zeros_of_pos_deriv {f f' : ℝ → ℝ} {a b : ℝ} (h
     rw [← Finset.sum_filter_add_sum_filter_not Z (fun t => 0 < f' t)]
     have hP : (∑ t ∈ P, (if 0 < f' t then (1 : ℤ) else -1)) = (P.card : ℤ) := by
       have : (∑ t ∈ P, (if 0 < f' t then (1 : ℤ) else -1)) = ∑ _t ∈ P, (1 : ℤ) :=
-        Finset.sum_congr rfl fun t ht => if_pos (Finset.mem_filter.mp ht).2
+        Finset.sum_congr rfl fun t ht => by simp [(Finset.mem_filter.mp ht).2]
       rw [this, Finset.sum_const, nsmul_eq_mul, mul_one]
     have hN : (∑ t ∈ N, (if 0 < f' t then (1 : ℤ) else -1)) = -(N.card : ℤ) := by
       have : (∑ t ∈ N, (if 0 < f' t then (1 : ℤ) else -1)) = ∑ _t ∈ N, (-1 : ℤ) :=
-        Finset.sum_congr rfl fun t ht => if_neg (Finset.mem_filter.mp ht).2
+        Finset.sum_congr rfl fun t ht => by simp [(Finset.mem_filter.mp ht).2]
       rw [this, Finset.sum_const, nsmul_eq_mul, mul_neg_one]
     dsimp [P, N] at hP hN ⊢
     linarith [hP, hN]
@@ -410,6 +410,44 @@ theorem rankOne_dissipative_card_odd
   obtain ⟨Z, hZ, _, hodd⟩ :=
     N.rankOne_dissipative_degree_eq_neg_one κ hspan hP hQ hx hbd hi₀ hreg
   exact ⟨Z, hZ, hodd⟩
+
+/-- **Unconditional three-steady-state multistationarity for compact boundary-free rank-one CRNs.**
+If a nondegenerate compact boundary-free rank-one CRN has at least one steady state `t₀` on the
+compatibility class with positive reduced derivative `deriv (lineField ...) t₀ > 0`, then the
+class has at least three distinct steady states. -/
+theorem rankOne_dissipative_three_steadyStates_of_pos_deriv
+    (N : Network S) (κ : RateConstants N) {x₀ v : Concentration S}
+    (hspan : N.stoichSubspace = Submodule.span ℝ {v})
+    (hP : (Finset.univ.filter fun s => 0 < v s).Nonempty)
+    (hQ : (Finset.univ.filter fun s => v s < 0).Nonempty)
+    (hx : x₀.Positive)
+    (hbd : ∀ x, N.StoichCompatible x₀ x → x.Nonnegative → ¬ x.Positive →
+      ¬ N.IsMassActionSteadyState κ x)
+    {i₀ : S} (hi₀ : v i₀ ≠ 0)
+    (hreg : ∀ t ∈ Set.Icc (lineLeft x₀ v hP) (lineRight x₀ v hQ),
+      N.lineField κ x₀ v i₀ t = 0 → deriv (N.lineField κ x₀ v i₀) t ≠ 0)
+    {t₀ : ℝ} (ht₀_mem : t₀ ∈ Set.Icc (lineLeft x₀ v hP) (lineRight x₀ v hQ))
+    (ht₀_zero : N.lineField κ x₀ v i₀ t₀ = 0)
+    (ht₀_pos : 0 < deriv (N.lineField κ x₀ v i₀) t₀) :
+    ∃ Z : Finset ℝ,
+      (∀ t, t ∈ Z ↔ t ∈ Set.Icc (lineLeft x₀ v hP) (lineRight x₀ v hQ) ∧
+        N.lineField κ x₀ v i₀ t = 0) ∧
+      3 ≤ Z.card := by
+  have hab : lineLeft x₀ v hP < lineRight x₀ v hQ :=
+    (lineLeft_neg hP hx).trans (lineRight_pos hQ hx)
+  have hl : 0 < N.lineField κ x₀ v i₀ (lineLeft x₀ v hP) :=
+    N.rankOne_lineField_left_pos κ hspan hP hx hbd hi₀
+  have hr : N.lineField κ x₀ v i₀ (lineRight x₀ v hQ) < 0 :=
+    N.rankOne_lineField_right_neg κ hspan hQ hx hbd hi₀
+  have hderiv : ∀ t ∈ Set.Icc (lineLeft x₀ v hP) (lineRight x₀ v hQ),
+      HasDerivAt (N.lineField κ x₀ v i₀) (deriv (N.lineField κ x₀ v i₀) t) t := by
+    intro t _
+    exact (N.lineField_differentiable κ x₀ v i₀ t).hasDerivAt
+  have hfin := Degree1D.regular_zeros_finite hderiv hreg
+  have ht₀_in : t₀ ∈ hfin.toFinset := hfin.mem_toFinset.mpr ⟨ht₀_mem, ht₀_zero⟩
+  refine ⟨hfin.toFinset, fun t => by simp, ?_⟩
+  exact Degree1D.dissipative_three_zeros_of_pos_deriv hab hderiv hl hr hreg
+    hfin.toFinset (fun t => by simp) ht₀_in ht₀_pos
 
 end Network
 

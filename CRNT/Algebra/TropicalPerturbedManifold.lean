@@ -35,7 +35,7 @@ Vakulenko–Radulescu 2012; Samal et al. 2015) in two complementary directions:
    * `AffineSystem.PerturbedManifold.exponential_attraction`: when `D` is strictly dissipative
      (`⟪v, D v⟫ ≤ -α ‖v‖²`, `α > 0`), every trajectory approaches `graph(h_ε)` exponentially at
      rate `α / (2 ε)`: `‖y(t) - h_ε(x(t))‖ ≤ e^{-(α / (2 ε)) t} ‖y(0) - h_ε(x(0))‖`;
-   * `r5_perturbed_manifold`: exact instantiation on the R5 benchmark `ẋ = 1, ε ẏ = x - y`,
+   * `r5PerturbedManifold`: exact instantiation on the R5 benchmark `ẋ = 1, ε ẏ = x - y`,
      recovering the shifted invariant manifold `y = x - ε`.
 
 2. **Polyhedral prevariety structure of tropical equilibrations**
@@ -86,7 +86,7 @@ noncomputable def criticalMap (S : AffineSystem E F) (x : E) : F :=
 /-- The critical manifold satisfies `C x + D (h₀ x) + d = 0` identically. -/
 theorem criticalMap_eq_zero (S : AffineSystem E F) (x : E) :
     S.C x + S.D (S.criticalMap x) + S.d = 0 := by
-  simp only [criticalMap, criticalSlope, criticalIntercept, ContinuousLinearMap.neg_apply,
+  simp only [criticalMap, criticalSlope, criticalIntercept, neg_apply,
     ContinuousLinearMap.comp_apply, map_add, map_neg, ContinuousLinearEquiv.coe_coe,
     ContinuousLinearEquiv.apply_symm_apply]
   abel
@@ -122,8 +122,8 @@ theorem PerturbedManifold.deviation_hasDerivAt {S : AffineSystem E F} {ε : ℝ}
   -- Use `slope_eq` and `intercept_eq` to cancel all `x t` and constant terms
   have hsl : ε • P.M (S.A (x t) + S.B (P.M (x t))) = S.C (x t) + S.D (P.M (x t)) := by
     have h := congrArg (fun L : E →L[ℝ] F => L (x t)) P.slope_eq
-    simpa [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.add_apply] using h
+    simpa [smul_apply, ContinuousLinearMap.comp_apply,
+      add_apply] using h
   have hint : ε • P.M (S.B P.b + S.c) = S.D P.b + S.d := P.intercept_eq
   set w := y t - (P.M (x t) + P.b)
   have hy_eq : y t = w + P.M (x t) + P.b := by dsimp [w]; abel
@@ -161,13 +161,13 @@ theorem slope_eq_of_riccati_fixed {S : AffineSystem E F} {ε : ℝ} {M : E →L[
     ε • (M.comp (S.A + S.B.comp M)) = S.C + (S.D : F →L[ℝ] F).comp M := by
   ext x
   have hx := congrArg (fun L : E →L[ℝ] F => S.D (L x)) hfix
-  simp only [riccatiOp, criticalSlope, ContinuousLinearMap.add_apply, ContinuousLinearMap.neg_apply,
-    ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+  simp only [riccatiOp, criticalSlope, add_apply, neg_apply,
+    smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearEquiv.coe_coe, map_add, map_neg, map_smul,
     ContinuousLinearEquiv.apply_symm_apply] at hx
   -- `hx : -S.C x + ε • M (S.A x + S.B (M x)) = S.D (M x)`
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.add_apply, ContinuousLinearEquiv.coe_coe]
+  simp only [smul_apply, ContinuousLinearMap.comp_apply,
+    add_apply, ContinuousLinearEquiv.coe_coe]
   rw [map_add, ← hx]
   abel
 
@@ -250,8 +250,8 @@ theorem exists_perturbedSlowManifold [CompleteSpace E] [CompleteSpace F]
         ε • (Dinv.comp ((M₁ - M₂).comp S.A +
           (M₁ - M₂).comp (S.B.comp M₁) + M₂.comp (S.B.comp (M₁ - M₂)))) := by
       ext x
-      simp only [riccatiOp, ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
-        ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply, map_add, map_sub,
+      simp only [riccatiOp, sub_apply, add_apply,
+        smul_apply, ContinuousLinearMap.comp_apply, map_add, map_sub,
         smul_add, smul_sub, Dinv]
       abel
     rw [hsub, norm_smul, Real.norm_eq_abs]
@@ -293,9 +293,9 @@ theorem exists_perturbedSlowManifold [CompleteSpace E] [CompleteSpace F]
       _ ≤ (1 / 2 : ℝ) * ‖M₁ - M₂‖ := by gcongr
   -- Restrict `riccatiOp` to the complete subtype `Metric.closedBall M₀ 1`
   let Bball := Metric.closedBall M₀ 1
-  haveI : CompleteSpace Bball := Metric.isClosed_closedBall.completeSpace_coe
+  have : CompleteSpace Bball := Metric.isClosed_closedBall.completeSpace_coe
   have hM₀_mem : M₀ ∈ Bball := Metric.mem_closedBall_self (by norm_num)
-  haveI : Nonempty Bball := ⟨⟨M₀, hM₀_mem⟩⟩
+  have : Nonempty Bball := ⟨⟨M₀, hM₀_mem⟩⟩
   let fM : Bball → Bball := fun M => ⟨S.riccatiOp ε M.1, hmaps M.1 M.2⟩
   have hfM_contr : ContractingWith (1 / 2 : NNReal) fM := by
     refine ⟨by norm_num, LipschitzWith.of_dist_le_mul fun M₁ M₂ => ?_⟩
@@ -558,7 +558,7 @@ noncomputable def r5PerturbedManifold (ε : ℝ) : r5System.PerturbedManifold ε
   M := ContinuousLinearMap.id ℝ ℝ
   b := -ε
   slope_eq := by
-    ext x
+    ext
     simp [r5System]
   intercept_eq := by
     simp [r5System]
@@ -574,6 +574,22 @@ theorem r5_critical_ne_perturbed {ε : ℝ} (hε : ε ≠ 0) (x : ℝ) :
     (r5PerturbedManifold ε).eval x ≠ r5System.criticalMap x := by
   rw [r5PerturbedManifold_eval, r5_criticalMap]
   intro h; exact hε (by linarith)
+
+/-- **Non-invariance of the critical manifold for `r5System`.**
+No coupled solution `(x, y)` of `ẋ = 1, ε ẏ = x - y` (for any `ε ≠ 0`) can remain on the critical
+manifold `y = x` on a neighborhood of any time `t₀`. -/
+theorem r5_critical_not_invariant {ε : ℝ} (_hε : ε ≠ 0) {x y : ℝ → ℝ} {t₀ : ℝ}
+    (hx : HasDerivAt x 1 t₀)
+    (hy : HasDerivAt y (ε⁻¹ * (x t₀ - y t₀)) t₀)
+    (hstay : ∀ᶠ t in 𝓝 t₀, y t = r5System.criticalMap (x t)) :
+    False := by
+  have hstay' : ∀ᶠ t in 𝓝 t₀, y t = x t := by
+    simpa [r5_criticalMap] using hstay
+  have hyt0 : y t₀ = x t₀ := hstay'.self_of_nhds
+  have hy_eq : HasDerivAt y 1 t₀ := hx.congr_of_eventuallyEq hstay'
+  have hderiv_eq : (1 : ℝ) = ε⁻¹ * (x t₀ - y t₀) := hy_eq.unique hy
+  rw [hyt0, sub_self, mul_zero] at hderiv_eq
+  norm_num at hderiv_eq
 
 end SlowFast
 
@@ -605,8 +621,7 @@ def tropicalEquilibrationCell (N : Network S) (a : N.R → ℝ) (σ : N.Equilibr
 theorem convex_tropicalEquilibrationCell (N : Network S) (a : N.R → ℝ)
     (σ : N.EquilibrationSelection) :
     Convex ℝ (N.tropicalEquilibrationCell a σ) := by
-  intro w₁ hw₁ w₂ hw₂ t₁ t₂ ht₁ ht₂ hsum
-  intro s hs
+  intro w₁ hw₁ w₂ hw₂ t₁ t₂ ht₁ ht₂ hsum s hs
   obtain ⟨hp₁, hm₁, hmin₁⟩ := hw₁ s hs
   obtain ⟨_, _, hmin₂⟩ := hw₂ s hs
   refine ⟨hp₁, hm₁, fun r hr => ?_⟩

@@ -1884,6 +1884,11 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.rankOne_dissipative_degree_eq_neg_one
 
+-- M9
+/-- info: 'CRNT.Network.rankOne_dissipative_three_steadyStates_of_pos_deriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.rankOne_dissipative_three_steadyStates_of_pos_deriv
+
 -- M10
 /-- info: 'CRNT.Network.hasMultistationarityCapacity_of_two_positive_zeros' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6525,6 +6530,11 @@ named in the field map is pinned to an axiom set contained in
 #print axioms CRNT.SlowFast.r5_critical_ne_perturbed
 
 -- A4
+/-- info: 'CRNT.SlowFast.r5_critical_not_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.SlowFast.r5_critical_not_invariant
+
+-- A4
 /-- info: 'CRNT.Network.convex_tropicalEquilibrationCell' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.convex_tropicalEquilibrationCell
@@ -7895,6 +7905,16 @@ named in the field map is pinned to an axiom set contained in
 #print axioms CRNT.Design.GeneralPlant.LinearPlant.molecularLoop_equilibrium_pos
 
 -- C3
+/-- info: 'CRNT.Antithetic.closedLoop_equilibrium_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Antithetic.closedLoop_equilibrium_iff
+
+-- C3
 /-- info: 'CRNT.Design.GeneralPlant.CascadePlant.cascade_exists_positive_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Design.GeneralPlant.CascadePlant.cascade_exists_positive_equilibrium
+
+-- C3
+/-- info: 'CRNT.Design.GeneralPlant.CascadePlant.cascade_existsUnique_positive_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Design.GeneralPlant.CascadePlant.cascade_existsUnique_positive_equilibrium

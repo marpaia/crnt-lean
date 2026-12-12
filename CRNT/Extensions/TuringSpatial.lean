@@ -670,7 +670,7 @@ theorem complexBalanced_no_turing_instability {S : Type} [Fintype S] [DecidableE
   have hnorm_pos : 0 < entropyHessianQuadratic xstar a + entropyHessianQuadratic xstar b := by
     have hne_ab : a ≠ 0 ∨ b ≠ 0 := by
       by_contra hboth
-      push_neg at hboth
+      push Not at hboth
       apply hh_ne
       funext s
       exact Complex.ext (congrFun hboth.1 s) (congrFun hboth.2 s)
@@ -730,7 +730,7 @@ theorem complexBalanced_no_turing_instability {S : Type} [Fintype S] [DecidableE
         entropyHessianPairing xstar b ((N.massActionJacobian κ xstar).mulVec b) < 0 := by
     have hne_ab : a ≠ 0 ∨ b ≠ 0 := by
       by_contra hboth
-      push_neg at hboth
+      push Not at hboth
       apply hh_ne
       funext s
       exact Complex.ext (congrFun hboth.1 s) (congrFun hboth.2 s)

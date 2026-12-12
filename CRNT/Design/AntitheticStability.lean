@@ -135,6 +135,21 @@ theorem closedLoop_existsUnique_positive_steadyState (κ : closedLoop.RateConsta
   funext s
   fin_cases s <;> simp [closedLoopEquilibrium, hx0, hx1, hx2]
 
+/-- Exact characterization of positive steady states of `CRNT.Antithetic.closedLoop`:
+a positive concentration `x` is a steady state iff `x = closedLoopEquilibrium κ`. -/
+theorem closedLoop_equilibrium_iff (κ : closedLoop.RateConstants) {x : Concentration (Fin 3)}
+    (hx : x.Positive) :
+    closedLoop.IsMassActionSteadyState κ x ↔ x = closedLoopEquilibrium κ := by
+  constructor
+  · intro hss
+    obtain ⟨_, _, huniq⟩ := closedLoop_existsUnique_positive_steadyState κ
+    have h1 := huniq x ⟨hx, hss⟩
+    have h2 := huniq (closedLoopEquilibrium κ)
+      ⟨closedLoopEquilibrium_pos κ, closedLoopEquilibrium_isSteadyState κ⟩
+    exact h1.trans h2.symm
+  · rintro rfl
+    exact closedLoopEquilibrium_isSteadyState κ
+
 /-- Explicit entrywise formula for the `3 × 3` mass-action Jacobian of `closedLoop` at `x`:
 ```
 J(x) = [ -η x₁   -η x₀    0  ]
@@ -487,6 +502,122 @@ theorem cascade_exists_positive_equilibrium {μ η θ : ℝ} (hμ : 0 < μ) (hη
   refine Prod.ext hfield (Prod.ext ?_ ?_)
   · dsimp; linarith [hprod]
   · dsimp; rw [hout, hprod]; field_simp [hθ.ne']; ring
+
+/-- Any steady state `(x, z₁)` of the `m`-stage cascade plant satisfies `x_j = z₁ * unitProfile j`. -/
+private theorem cascade_field_eq_zero_imp_profile {x : Fin m → ℝ} {z₁ : ℝ}
+    (hfield : C.toLinearPlant.field x z₁ = 0) :
+    ∀ (j : ℕ) (hj : j < m), x ⟨j, hj⟩ = z₁ * C.unitProfile j hj := by
+  intro j
+  induction j with
+  | zero =>
+      intro hj
+      have h0 := congrFun hfield ⟨0, hj⟩
+      simp only [LinearPlant.field, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+        Matrix.mulVec, dotProduct, toLinearPlant, Matrix.of_apply, add_mul,
+        Finset.sum_add_distrib] at h0
+      have hdiag : (∑ l : Fin m, (if (⟨0, hj⟩ : Fin m) = l then -C.exitRate ⟨0, hj⟩ else 0) * x l) =
+          -C.exitRate ⟨0, hj⟩ * x ⟨0, hj⟩ := by
+        rw [Finset.sum_eq_single ⟨0, hj⟩]
+        · simp
+        · intro l _ hne; simp [Ne.symm hne]
+        · intro habs; exact absurd (Finset.mem_univ _) habs
+      have hsub : (∑ l : Fin m,
+            (if h : l.val + 1 = 0 ∧ l.val < m - 1 then C.α ⟨l.val, h.2⟩ else 0) * x l) = 0 := by
+        apply Finset.sum_eq_zero
+        intro l _
+        simp
+      rw [hdiag, hsub] at h0
+      simp only [↓reduceIte, add_zero] at h0
+      have hne : C.exitRate ⟨0, hj⟩ ≠ 0 := (C.exitRate_pos _).ne'
+      simp only [unitProfile]
+      field_simp
+      linarith
+  | succ j ih =>
+      intro hj
+      have hrow := congrFun hfield ⟨j + 1, hj⟩
+      simp only [LinearPlant.field, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+        Matrix.mulVec, dotProduct, toLinearPlant, Matrix.of_apply, add_mul,
+        Finset.sum_add_distrib] at hrow
+      have hdiag : (∑ l : Fin m,
+            (if (⟨j + 1, hj⟩ : Fin m) = l then -C.exitRate ⟨j + 1, hj⟩ else 0) * x l) =
+          -C.exitRate ⟨j + 1, hj⟩ * x ⟨j + 1, hj⟩ := by
+        rw [Finset.sum_eq_single ⟨j + 1, hj⟩]
+        · simp
+        · intro l _ hne; simp [Ne.symm hne]
+        · intro habs; exact absurd (Finset.mem_univ _) habs
+      have hsub : (∑ l : Fin m,
+            (if h : l.val + 1 = j + 1 ∧ l.val < m - 1 then C.α ⟨l.val, h.2⟩ else 0) * x l) =
+          C.α ⟨j, by omega⟩ * x ⟨j, by omega⟩ := by
+        rw [Finset.sum_eq_single (⟨j, by omega⟩ : Fin m)]
+        · have hcond : j + 1 = j + 1 ∧ j < m - 1 := ⟨rfl, by omega⟩
+          simp [hcond]
+        · intro l _ hne
+          have hnc : ¬(l.val + 1 = j + 1 ∧ l.val < m - 1) := by
+            rintro ⟨heq, _⟩
+            exact hne (Fin.ext (show l.val = j by omega))
+          rw [dite_eq_right (fun h => absurd h hnc), zero_mul]
+        · intro habs; exact absurd (Finset.mem_univ _) habs
+      rw [hdiag, hsub] at hrow
+      have hne0 : (j + 1 : ℕ) ≠ 0 := Nat.succ_ne_zero j
+      simp only [hne0, ↓reduceIte, mul_zero, add_zero] at hrow
+      have hprev := ih (by omega)
+      rw [hprev] at hrow
+      have hne : C.exitRate ⟨j + 1, hj⟩ ≠ 0 := (C.exitRate_pos _).ne'
+      simp only [unitProfile]
+      field_simp at hrow ⊢
+      linarith
+
+/-- **Uniqueness of the positive closed-loop equilibrium for an arbitrary `m`-stage cascade.**
+Every positive closed-loop equilibrium `(x, z₁, z₂)` of `C.toLinearPlant.molecularLoop μ η θ`
+equals the closed-form profile `(z₁* · unitProfile, μ / (θ g), θ g / η)` with `x_{m-1} = μ / θ`. -/
+theorem cascade_existsUnique_positive_equilibrium {μ η θ : ℝ} (hμ : 0 < μ) (hη : 0 < η)
+    (hθ : 0 < θ) :
+    ∃! p : (Fin m → ℝ) × ℝ × ℝ,
+      (∀ i, 0 < p.1 i) ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧
+      C.toLinearPlant.molecularLoop μ η θ p = (0, 0, 0) := by
+  obtain ⟨xstar, z₁star, z₂star, hxstar, hz₁star, hz₂star, heqstar, _⟩ :=
+    C.cascade_exists_positive_equilibrium hμ hη hθ
+  refine ⟨(xstar, z₁star, z₂star), ⟨hxstar, hz₁star, hz₂star, heqstar⟩, ?_⟩
+  rintro ⟨x, z₁, z₂⟩ ⟨_, _, _, hloop⟩
+  have hfield : C.toLinearPlant.field x z₁ = 0 := congrArg Prod.fst hloop
+  have hz1_eq : μ - η * z₁ * z₂ = 0 := congrArg (fun p => p.2.1) hloop
+  have hz2_eq : θ * C.toLinearPlant.output x - η * z₁ * z₂ = 0 := congrArg (fun p => p.2.2) hloop
+  have hfieldstar : C.toLinearPlant.field xstar z₁star = 0 := congrArg Prod.fst heqstar
+  have hz1star_eq : μ - η * z₁star * z₂star = 0 := congrArg (fun p => p.2.1) heqstar
+  have hz2star_eq : θ * C.toLinearPlant.output xstar - η * z₁star * z₂star = 0 :=
+    congrArg (fun p => p.2.2) heqstar
+  have hx_prof := C.cascade_field_eq_zero_imp_profile hfield
+  have hxstar_prof := C.cascade_field_eq_zero_imp_profile hfieldstar
+  have hout_eq : ∀ y : Fin m → ℝ, C.toLinearPlant.output y = y ⟨m - 1, by omega⟩ := by
+    intro y
+    unfold LinearPlant.output
+    rw [dotProduct, Finset.sum_eq_single (⟨m - 1, by omega⟩ : Fin m)]
+    · simp [toLinearPlant]
+    · intro l _ hne
+      have : l.val ≠ m - 1 := fun heq => hne (Fin.ext heq)
+      simp [toLinearPlant, this]
+    · intro habs; exact absurd (Finset.mem_univ _) habs
+  have hxm : x ⟨m - 1, by omega⟩ = μ / θ := by
+    rw [← hout_eq x, eq_div_iff hθ.ne']
+    linarith
+  have hxm_star : xstar ⟨m - 1, by omega⟩ = μ / θ := by
+    rw [← hout_eq xstar, eq_div_iff hθ.ne']
+    linarith
+  have hg_ne : C.unitProfile (m - 1) (by omega) ≠ 0 := (C.unitProfile_pos (m - 1) (by omega)).ne'
+  have hz1_same : z₁ = z₁star := by
+    have h1 := hx_prof (m - 1) (by omega)
+    have h2 := hxstar_prof (m - 1) (by omega)
+    have hmul : z₁ * C.unitProfile (m - 1) (by omega) =
+        z₁star * C.unitProfile (m - 1) (by omega) := by linarith
+    exact mul_right_cancel₀ hg_ne hmul
+  have hz2_same : z₂ = z₂star := by
+    have hprod : η * z₁ * z₂ = η * z₁star * z₂star := by linarith
+    rw [hz1_same] at hprod
+    exact mul_left_cancel₀ (mul_ne_zero hη.ne' hz₁star.ne') hprod
+  have hx_same : x = xstar := by
+    funext i
+    rw [hx_prof i.val i.isLt, hxstar_prof i.val i.isLt, hz1_same]
+  exact Prod.ext hx_same (Prod.ext hz1_same hz2_same)
 
 end CascadePlant
 
