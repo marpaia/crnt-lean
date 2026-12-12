@@ -929,6 +929,16 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.card_nondegenerate_positiveSteadyStates_odd_iff_classDegree_odd
 
+-- S19
+/-- info: 'CRNT.Degree1D.dissipative_card_zeros_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Degree1D.dissipative_card_zeros_odd
+
+-- S19
+/-- info: 'CRNT.Network.rankOne_dissipative_card_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.rankOne_dissipative_card_odd
+
 -- S20
 /-- info: 'CRNT.Network.IsNilpotentJacobian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1843,6 +1853,36 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.CounterexampleQuadratic.classDegree_ne_sign_det' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.CounterexampleQuadratic.classDegree_ne_sign_det
+
+-- M9
+/-- info: 'CRNT.Degree1D.regular_zeros_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Degree1D.regular_zeros_finite
+
+-- M9
+/-- info: 'CRNT.Degree1D.signedCount_eq_of_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Degree1D.signedCount_eq_of_endpoints
+
+-- M9
+/-- info: 'CRNT.Degree1D.dissipative_signedCount_eq_neg_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Degree1D.dissipative_signedCount_eq_neg_one
+
+-- M9
+/-- info: 'CRNT.Degree1D.dissipative_three_zeros_of_pos_deriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Degree1D.dissipative_three_zeros_of_pos_deriv
+
+-- M9
+/-- info: 'CRNT.Degree1D.dissipative_degree_homotopy_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Degree1D.dissipative_degree_homotopy_invariant
+
+-- M9
+/-- info: 'CRNT.Network.rankOne_dissipative_degree_eq_neg_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.rankOne_dissipative_degree_eq_neg_one
 
 -- M10
 /-- info: 'CRNT.Network.hasMultistationarityCapacity_of_two_positive_zeros' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -17,6 +17,7 @@ import CRNT.Multistationarity.DegreeMultistationarity
 import CRNT.Multistationarity.DegreeProperConstant
 import CRNT.Multistationarity.DegreeStability
 import CRNT.Multistationarity.DegreeStructural
+import CRNT.Multistationarity.DissipativeDegree1D
 import CRNT.Multistationarity.EquilibriumSmoothness
 import CRNT.Multistationarity.GainPotential
 import CRNT.Multistationarity.GaleNikaido
