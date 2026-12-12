@@ -3374,6 +3374,51 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.OmegaOrderConvexCounterexample.not_generalClaim
 
+-- D14
+/-- info: 'CRNT.IsStronglyMonotoneFlow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.IsStronglyMonotoneFlow
+
+-- D14
+/-- info: 'CRNT.omegaLimit_eq_periodicOrbit_of_le_orbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.omegaLimit_eq_periodicOrbit_of_le_orbit
+
+-- D14
+/-- info: 'CRNT.not_stronglyBelow_on_periodicOrbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.not_stronglyBelow_on_periodicOrbit
+
+-- D14
+/-- info: 'CRNT.nonOrdering_principle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.nonOrdering_principle
+
+-- D14
+/-- info: 'CRNT.strong_nonOrdering_principle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.strong_nonOrdering_principle
+
+-- D14
+/-- info: 'CRNT.tendsto_equilibrium_of_strictly_ordered_orbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.tendsto_equilibrium_of_strictly_ordered_orbit
+
+-- D14
+/-- info: 'CRNT.omegaLimit_inter_subset_equilibria' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.omegaLimit_inter_subset_equilibria
+
+-- D14
+/-- info: 'CRNT.omegaLimit_le_implies_eq_and_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.omegaLimit_le_implies_eq_and_equilibrium
+
+-- D14
+/-- info: 'CRNT.interior_basin_nonEquilibrium_empty' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.interior_basin_nonEquilibrium_empty
+
 -- D15
 /-- info: 'CRNT.hurwitz_quadratic_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7064,6 +7109,66 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Examples.Dimerization.delayed_global_exists
 
+-- E3
+/-- info: 'CRNT.Network.delayLyapunov_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delayLyapunov_nonneg
+
+-- E3
+/-- info: 'CRNT.Network.delayLyapunov_deriv_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delayLyapunov_deriv_eq_zero_iff
+
+-- E3
+/-- info: 'CRNT.Network.delay_limit_isSteadyState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delay_limit_isSteadyState
+
+-- E3
+/-- info: 'CRNT.Network.delay_semistability' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delay_semistability
+
+-- E3
+/-- info: 'CRNT.Network.sq_div_two_mul_le_gibbs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.sq_div_two_mul_le_gibbs
+
+-- E3
+/-- info: 'CRNT.Network.barbalat_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.barbalat_tendsto_zero
+
+-- E3
+/-- info: 'CRNT.Network.delayField_eq_sum_sub_of_complexBalanced' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delayField_eq_sum_sub_of_complexBalanced
+
+-- E3
+/-- info: 'CRNT.Network.delayField_eq_zero_of_delayLyapunov_deriv_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delayField_eq_zero_of_delayLyapunov_deriv_eq_zero
+
+-- E3
+/-- info: 'CRNT.Network.neg_delayLyapunov_deriv_eq_sum_gibbs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.neg_delayLyapunov_deriv_eq_sum_gibbs
+
+-- E3
+/-- info: 'CRNT.Network.delayStaticConserved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delayStaticConserved
+
+-- E3
+/-- info: 'CRNT.Network.delay_complexBalanced_unique_of_conserved' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.delay_complexBalanced_unique_of_conserved
+
+-- E3
+/-- info: 'CRNT.Network.complexBalanced_delay_tendsto_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexBalanced_delay_tendsto_equilibrium
+
 -- C1
 /-- info: 'CRNT.Network.gac_of_singleLinkage_decide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7258,6 +7363,61 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Computation.isSemilinearFn_max' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Computation.isSemilinearFn_max
+
+-- C2
+/-- info: 'CRNT.Computation.StablyDecides' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.StablyDecides
+
+-- C2
+/-- info: 'CRNT.Computation.stablyDecides_of_terminating' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.stablyDecides_of_terminating
+
+-- C2
+/-- info: 'CRNT.Computation.stablyDecides_not' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.stablyDecides_not
+
+-- C2
+/-- info: 'CRNT.Computation.thresholdCRN_stablyDecides' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.thresholdCRN_stablyDecides
+
+-- C2
+/-- info: 'CRNT.Computation.modPredCRN_stablyDecides' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.modPredCRN_stablyDecides
+
+-- C2
+/-- info: 'CRNT.Computation.stablyDecides_and' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.stablyDecides_and
+
+-- C2
+/-- info: 'CRNT.Computation.stablyDecides_or' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.stablyDecides_or
+
+-- C2
+/-- info: 'CRNT.Computation.PresburgerPred' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.PresburgerPred
+
+-- C2
+/-- info: 'CRNT.Computation.presburgerPred_stablyDecides' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.presburgerPred_stablyDecides
+
+-- C2
+/-- info: 'CRNT.Computation.OutputNonConsuming' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.OutputNonConsuming
+
+-- C2
+/-- info: 'CRNT.Computation.stablyComputes_ite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.stablyComputes_ite
 
 -- C3
 /-- info: 'CRNT.Network.maxRPA_output_eq_between_steadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/

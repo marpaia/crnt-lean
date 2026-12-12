@@ -9,12 +9,15 @@ import CRNT.Computation.PiecewiseNatAffineMax
 import CRNT.Computation.PiecewiseNatAffineRealization
 import CRNT.Computation.Semilinear
 import CRNT.Computation.SemilinearDefect
+import CRNT.Computation.SemilinearMultiplexer
+import CRNT.Computation.SemilinearPredicates
 import CRNT.Computation.StableComposition
 import CRNT.Computation.StableComputation
 import CRNT.Decomposition.BlockDeficiency
 import CRNT.Decomposition.Deficiency
 import CRNT.Decomposition.Rank
 import CRNT.Decomposition.ReactionPartition
+import CRNT.Extensions.DelayConvergence
 import CRNT.Extensions.DelayLyapunov
 import CRNT.Extensions.DelayMassAction
 import CRNT.Extensions.DelaySemistability

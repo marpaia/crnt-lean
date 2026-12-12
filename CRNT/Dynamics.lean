@@ -177,6 +177,7 @@ import CRNT.Dynamics.SpectralSplittingReal
 import CRNT.Dynamics.StrictInflow
 import CRNT.Dynamics.StrongEndotacticTier
 import CRNT.Dynamics.StrongMonotone
+import CRNT.Dynamics.HirschMonotone
 import CRNT.Dynamics.StrongOrderConvex
 import CRNT.Dynamics.StrongOrderStrict
 import CRNT.Dynamics.SublevelInvariant
