@@ -46,6 +46,7 @@ import CRNT.Dynamics.FenichelContinuousMovingTarget
 import CRNT.Dynamics.FenichelCoupledBase
 import CRNT.Dynamics.FenichelGeneralDrift
 import CRNT.Dynamics.FenichelLogisticInstance
+import CRNT.Dynamics.FenichelLyapunovPerron
 import CRNT.Dynamics.FenichelManifold
 import CRNT.Dynamics.FenichelMovingGeneralDrift
 import CRNT.Dynamics.FenichelPersistence

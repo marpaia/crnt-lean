@@ -3924,6 +3924,36 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms ODE.contracting_graph_invariant_allTime
 
+-- D19
+/-- info: 'ODE.SlowFastSystem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.SlowFastSystem
+
+-- D19
+/-- info: 'ODE.SlowFastSystem.lyapunovPerronOp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.SlowFastSystem.lyapunovPerronOp
+
+-- D19
+/-- info: 'ODE.SlowFastSystem.lyapunovPerron_contracting' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.SlowFastSystem.lyapunovPerron_contracting
+
+-- D19
+/-- info: 'ODE.SlowFastSystem.exists_unique_slowManifold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.SlowFastSystem.exists_unique_slowManifold
+
+-- D19
+/-- info: 'ODE.SlowFastSystem.slowManifold_dist_critical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.SlowFastSystem.slowManifold_dist_critical
+
+-- D19
+/-- info: 'ODE.SlowFastSystem.slowManifold_continuous_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.SlowFastSystem.slowManifold_continuous_invariant
+
 -- D20
 /-- info: 'CRNT.Network.SingleIntermediateKineticData.intermediateSteadyConcentration_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
