@@ -3109,6 +3109,81 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.weaklyReversible_confined_varK_of_bounded
 
+-- D12
+/-- info: 'CRNT.Network.orbit_pos_and_bdd_of_lyapunov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.orbit_pos_and_bdd_of_lyapunov
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_lyapunov_persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_lyapunov_persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.complexBalanced_forward_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexBalanced_forward_bound
+
+-- D12
+/-- info: 'CRNT.Network.complexBalanced_persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexBalanced_persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.deficiencyZero_weaklyReversible_persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.deficiencyZero_weaklyReversible_persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.deficiencyZero_weaklyReversible_structurallyPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.deficiencyZero_weaklyReversible_structurallyPersistent
+
+-- D12
+/-- info: 'CRNT.Network.persistenceConjectureStrong_of_deficiencyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.persistenceConjectureStrong_of_deficiencyZero
+
+-- D12
+/-- info: 'CRNT.Network.persistenceConjecture_of_deficiencyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.persistenceConjecture_of_deficiencyZero
+
+-- D12
+/-- info: 'CRNT.Network.IsSubconservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.IsSubconservative
+
+-- D12
+/-- info: 'CRNT.Network.isSubconservative_of_isConservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.isSubconservative_of_isConservative
+
+-- D12
+/-- info: 'CRNT.Network.subconservative_forward_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.subconservative_forward_bound
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_subconservative_persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_subconservative_persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_subconservative_structurallyPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_subconservative_structurallyPersistent
+
+-- D12
+/-- info: 'CRNT.Network.persistenceConjectureStrong_of_subconservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.persistenceConjectureStrong_of_subconservative
+
+-- D12
+/-- info: 'CRNT.Network.persistenceConjecture_of_subconservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.persistenceConjecture_of_subconservative
+
 -- D13
 /-- info: 'CRNT.Network.isCompact_nonnegativeCompatibilityClass_of_strictPSemiflow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

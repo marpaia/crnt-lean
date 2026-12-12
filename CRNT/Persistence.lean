@@ -10,6 +10,7 @@ import CRNT.Persistence.EndotacticPersistence
 import CRNT.Persistence.FacetRepulsion
 import CRNT.Persistence.FirstOrderEndotacticPersistence
 import CRNT.Persistence.LinkageSpanPermanence
+import CRNT.Persistence.LyapunovWRPersistence
 import CRNT.Persistence.OrbitClosureSiphon
 import CRNT.Persistence.PlanarRegion
 import CRNT.Persistence.StronglyEndotacticConsequences
