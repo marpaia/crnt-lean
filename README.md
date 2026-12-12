@@ -1,8 +1,8 @@
 # Chemical Reaction Network Theory in Lean 4
 
 [![CI](https://github.com/marpaia/crnt-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/marpaia/crnt-lean/actions/workflows/ci.yml)
-![Lean](https://img.shields.io/badge/Lean-4.34.0-blue)
-![Mathlib](https://img.shields.io/badge/Mathlib-v4.34.0-blue)
+![Lean](https://img.shields.io/badge/Lean-4.36.0-blue)
+![Mathlib](https://img.shields.io/badge/Mathlib-v4.36.0-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![axioms: Mathlib only](https://img.shields.io/badge/axioms-Mathlib%20only-brightgreen)
 
@@ -32,8 +32,8 @@ semiflows with LaSalle's principle.
 
 - **Package:** `crnt-lean`
 - **Namespace:** `CRNT`
-- **Lean:** 4.34.0
-- **Mathlib:** v4.34.0
+- **Lean:** 4.36.0
+- **Mathlib:** v4.36.0
 - The default import (`import CRNT`) is **`sorry`-free** and introduces **no axioms beyond Mathlib's**
   (`[propext, Classical.choice, Quot.sound]`). CI enforces this with `test/AxiomAudit.lean`, which
   pins `#print axioms` on the headline results.

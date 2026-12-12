@@ -1679,6 +1679,16 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.fullyOpen_classDegree_of_affineLinear_eq_negOne_pow
 
+-- M9
+/-- info: 'CRNT.Network.fullyOpen_classDegree_of_quadraticGeneral_of_unique_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.fullyOpen_classDegree_of_quadraticGeneral_of_unique_zero
+
+-- M9
+/-- info: 'CRNT.Network.CounterexampleQuadratic.classDegree_ne_sign_det' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.CounterexampleQuadratic.classDegree_ne_sign_det
+
 -- M10
 /-- info: 'CRNT.Network.hasMultistationarityCapacity_of_two_positive_zeros' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3088,6 +3098,11 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.massAction_simplicialCone_preserving_of_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.massAction_simplicialCone_preserving_of_criterion
+
+-- D14
+/-- info: 'CRNT.OmegaOrderConvexCounterexample.not_generalClaim' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.OmegaOrderConvexCounterexample.not_generalClaim
 
 -- D15
 /-- info: 'CRNT.hurwitz_quadratic_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -4643,6 +4658,41 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Examples.CoupledTwoSpecies.next_deathB' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Examples.CoupledTwoSpecies.next_deathB
+
+-- P7
+/-- info: 'CRNT.BinaryFlows.fullyOpen_ergodic_of_classes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.BinaryFlows.fullyOpen_ergodic_of_classes
+
+-- P7
+/-- info: 'CRNT.BinaryFlows.binaryStronglyConnected_fullyOpen_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.BinaryFlows.binaryStronglyConnected_fullyOpen_ergodic
+
+-- P7
+/-- info: 'CRNT.BinaryFlows.andersonKim_fullyOpen_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.BinaryFlows.andersonKim_fullyOpen_ergodic
+
+-- P7
+/-- info: 'CRNT.BinaryFlowsMixed.sum_complexBalanced_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.BinaryFlowsMixed.sum_complexBalanced_eq_zero
+
+-- P7
+/-- info: 'CRNT.Examples.MixedExample.fullyOpen_ergodic_of_mixed_deficiencyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.MixedExample.fullyOpen_ergodic_of_mixed_deficiencyZero
+
+-- P7
+/-- info: 'CRNT.Examples.ACKTransient.no_foster_certificate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.ACKTransient.no_foster_certificate
+
+-- P7
+/-- info: 'CRNT.Examples.ACKEntropyObstruction.net_geometric_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Examples.ACKEntropyObstruction.net_geometric_ergodic
 
 -- P8
 /-- info: 'CRNT.Network.tendsto_scaledGenerator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -6739,6 +6789,16 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Computation.stablyComputes_comp
 
+-- C2
+/-- info: 'CRNT.Computation.modCRN_stablyComputes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.modCRN_stablyComputes
+
+-- C2
+/-- info: 'CRNT.Computation.not_semilinearStrict_mod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Computation.not_semilinearStrict_mod
+
 -- C3
 /-- info: 'CRNT.Network.maxRPA_output_eq_between_steadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6993,3 +7053,23 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Antithetic.wLyap2_no_exponentialDrift_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Antithetic.wLyap2_no_exponentialDrift_exists
+
+-- C3
+/-- info: 'CRNT.JumpSystem.exists_expSqrt_drift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.JumpSystem.exists_expSqrt_drift
+
+-- C3
+/-- info: 'CRNT.Antithetic.Geometric.closedLoop_expSqrt_drift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Antithetic.Geometric.closedLoop_expSqrt_drift
+
+-- C3
+/-- info: 'CRNT.Antithetic.Geometric.closedLoop_geometric_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Antithetic.Geometric.closedLoop_geometric_ergodic
+
+-- C3
+/-- info: 'CRNT.Antithetic.Geometric.unitRates_geometric_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Antithetic.Geometric.unitRates_geometric_ergodic
