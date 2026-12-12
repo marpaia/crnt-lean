@@ -25,7 +25,7 @@ private theorem rectPoint_affine (x y : ℝ) :
     rectPoint x y = x • rectXAxis + y • rectYAxis := by
   ext i
   fin_cases i <;>
-    simp [rectPoint, rectXAxis, rectYAxis, EuclideanSpace.single_apply,
+    simp [rectPoint, rectXAxis, rectYAxis, PiLp.single_apply,
       WithLp.ofLp_toLp]
 
 private theorem rectPoint_curve_contDiff_x (y : ℝ) :

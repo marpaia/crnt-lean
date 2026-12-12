@@ -467,7 +467,7 @@ theorem kac_formula {E : Set α}
     have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT
       (hψc.mono fun x hx => hx.1)
       (fun x hx => J.hasDerivAt_absorbed_mass hπ0 hπs hinv hq a hx.1)
-      ((continuousOn_const.mul (hRcont.mono fun x hx => hx.1)).intervalIntegrable_of_Icc hT)
+      ((continuousOn_const.mul (hRcont.mono fun x (hx : x ∈ Icc 0 T) => hx.1)).intervalIntegrable_of_Icc hT)
     rw [intervalIntegral.integral_const_mul, hψ0] at h
     field_simp
     linarith

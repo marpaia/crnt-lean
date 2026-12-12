@@ -65,10 +65,12 @@ noncomputable def simplexOfCorner (n : ℕ) (x : Fin n → ℝ) : Fin (n + 1) �
 theorem continuous_cornerOfSimplex : Continuous (cornerOfSimplex n) :=
   continuous_pi fun _ => continuous_const.mul (continuous_apply _)
 
-theorem continuous_simplexOfCorner : Continuous (simplexOfCorner n) :=
-  Continuous.finSnoc
+theorem continuous_simplexOfCorner : Continuous (simplexOfCorner n) := by
+  have hsum : Continuous (fun x : Fin n → ℝ => ∑ i, x i / (n : ℝ)) :=
+    continuous_finsetSum _ fun i _ => (continuous_apply i).div_const _
+  exact Continuous.finSnoc
     (continuous_pi fun i => (continuous_apply i).div_const _)
-    (continuous_const.sub (continuous_finsetSum _ fun i _ => (continuous_apply i).div_const _))
+    (continuous_const.sub hsum)
 
 /-- `cornerOfSimplex` is a left inverse of `simplexOfCorner` (when `n ≠ 0`). -/
 theorem cornerOfSimplex_simplexOfCorner (hn : (n : ℝ) ≠ 0) (x : Fin n → ℝ) :

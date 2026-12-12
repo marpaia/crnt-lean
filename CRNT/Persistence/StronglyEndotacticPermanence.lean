@@ -88,7 +88,7 @@ theorem continuousOn_tierDissipation (N : Network S) (κ : N.RateConstants) :
   have hmpos : ∀ y : Complex S, ∀ x : Concentration S, x.Positive → 0 < tierMonomial x y :=
     fun y x hx => Finset.prod_pos fun s _ => pow_pos (hx s) _
   unfold tierDissipation
-  refine continuousOn_finset_sum _ fun r _ => ?_
+  refine continuousOn_finsetSum _ fun r _ => ?_
   refine ((continuous_const.mul (hmon _)).continuousOn).mul ?_
   refine ContinuousOn.log ((hmon _).continuousOn.div (hmon _).continuousOn
     fun x hx => (hmpos _ x hx).ne') fun x hx => ?_

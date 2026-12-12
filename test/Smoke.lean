@@ -106,8 +106,8 @@ theorem interopRev_stoichRank : interopRevData.toNetwork.stoichRank = 1 := by
       simp [Network.reactionVector, Reaction.vector, NetworkData.toNetwork,
         NetworkData.toComplex, interopRevData]
   have hsub : interopRevData.toNetwork.stoichSubspace
-      = Submodule.span ℝ {interopRevData.toNetwork.reactionVector
-          (⟨0, by simp [interopRevData]⟩ : interopRevData.toNetwork.R)} := by
+      = Submodule.span ℝ ({(interopRevData.toNetwork.reactionVector
+          (⟨0, by simp [interopRevData]⟩ : interopRevData.toNetwork.R))}) := by
     apply le_antisymm
     · apply Submodule.span_le.2
       rintro x ⟨r, rfl⟩

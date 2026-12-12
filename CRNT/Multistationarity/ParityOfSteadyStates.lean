@@ -37,7 +37,7 @@ coordinates.**  A chart coordinate `y` belongs to this set when the reduced fiel
 `N.steadyStateMap κ c` vanishes at `y` and the corresponding concentration `N.affineChart c y` is
 strictly positive.  These are exactly the positive mass-action steady states of the compatibility
 class of `c` (`Network.mem_positiveSteadyStates_in_class_iff`). -/
-def positiveSteadyStates_in_class (N : Network S) (κ : N.RateConstants) (c : Concentration S) :
+noncomputable def positiveSteadyStates_in_class (N : Network S) (κ : N.RateConstants) (c : Concentration S) :
     Set (ClassCoord N) :=
   N.steadyStateMap κ c ⁻¹' {0} ∩ N.positiveClassRegion c
 

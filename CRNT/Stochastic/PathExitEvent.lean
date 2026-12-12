@@ -175,34 +175,15 @@ theorem Pexit_continuous (K : Finset α) (k : ℕ) : ∀ a b : α, Continuous fu
                  else if k = 0 ∧ J.next i a = b then 1 else 0)) := by
           have hExp : Continuous fun p : ℝ × ℝ => Real.exp (-(J.q a * p.2)) := by fun_prop
           refine continuous_finsetSum _ fun i _ => ?_
-          refine Continuous.mul (Continuous.mul hExp continuous_const) ?_
-          by_cases hi : J.next i a ∈ K
-          · have h1 : (fun p : ℝ × ℝ =>
-                (if J.next i a ∈ K then J.Pexit K k (p.1 - p.2) (J.next i a) b
-                 else if k = 0 ∧ J.next i a = b then 1 else 0))
-              = fun p : ℝ × ℝ => J.Pexit K k (p.1 - p.2) (J.next i a) b := by
-              funext p; rw [ite_eq_left hi]
-            rw [h1]
-            exact (ih (J.next i a) b).comp (continuous_fst.sub continuous_snd)
-          · have h1 : (fun p : ℝ × ℝ =>
-                (if J.next i a ∈ K then J.Pexit K k (p.1 - p.2) (J.next i a) b
-                 else if k = 0 ∧ J.next i a = b then 1 else 0))
-              = fun p : ℝ × ℝ => (if k = 0 ∧ J.next i a = b then 1 else 0) := by
-              funext p; rw [ite_eq_right hi]
-            rw [h1]
-            by_cases hk0 : k = 0 ∧ J.next i a = b
-            · have h2 : (fun p : ℝ × ℝ =>
-                  (if k = 0 ∧ J.next i a = b then (1 : ℝ) else (0 : ℝ)))
-                = fun _ : ℝ × ℝ => (1 : ℝ) := by
-                funext p; rw [ite_eq_left hk0]
-              rw [h2]
+          have hterm : Continuous (fun p : ℝ × ℝ =>
+              (if J.next i a ∈ K then J.Pexit K k (p.1 - p.2) (J.next i a) b
+               else if k = 0 ∧ J.next i a = b then 1 else 0)) := by
+            by_cases hi : J.next i a ∈ K
+            · simp only [hi, ite_true]
+              exact (ih (J.next i a) b).comp (continuous_fst.sub continuous_snd)
+            · simp only [hi, ite_false]
               exact continuous_const
-            · have h2 : (fun p : ℝ × ℝ =>
-                  (if k = 0 ∧ J.next i a = b then (1 : ℝ) else (0 : ℝ)))
-                = fun _ : ℝ × ℝ => (0 : ℝ) := by
-                funext p; rw [ite_eq_right hk0]
-              rw [h2]
-              exact (continuous_const : Continuous fun _ : ℝ × ℝ => (0 : ℝ))
+          exact (hExp.mul continuous_const).mul hterm
         exact continuous_parametric_intervalIntegral_of_continuous (a₀ := 0) hF continuous_id
 
 /-- **Non-negativity** of the exit-exact kernel. -/

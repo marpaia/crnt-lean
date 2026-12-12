@@ -579,7 +579,7 @@ inductive OneBitFanFaceDependency [CompleteSpace E] {ι : Type*} {m : ℕ} :
 /-- The geometric output attached to a one-bit fan-face task: a strip task returns the face patch
 inside that projected tile and fiber strip, while an endpoint task returns the face patch on the
 corresponding endpoint graph. -/
-def oneBitFanFaceTaskPatch {n m : ℕ} {ι : Type*}
+noncomputable def oneBitFanFaceTaskPatch {n m : ℕ} {ι : Type*}
     (facePatch : Set (Fin (n + 1) → ℝ))
     (baseTile : ProperCone ℝ (EuclideanSpace ℝ (Fin n)) × ι → Set (Fin n → ℝ))
     (lower upper : (Fin n → ℝ) → ℝ)
@@ -747,7 +747,7 @@ theorem properExposedFaceDependency_wellFounded [CompleteSpace E]
       coneSpanRank C = n → Acc (ProperExposedFaceDependency (E := E)) C := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro C hC
         apply Acc.intro
         intro D hdep
@@ -2676,7 +2676,7 @@ theorem compactSet_hyperplaneArrangement_patchCover [CompleteSpace E] [Decidable
 function space used by the one-bit fiber blueprint. The arrangement itself lives in
 `EuclideanSpace`, where the fan's inner-product geometry is available; `EuclideanSpace.equiv`
 transports its cells to the coordinate chart without changing their topology. -/
-def euclideanHyperplaneArrangementBaseTile {n : ℕ}
+noncomputable def euclideanHyperplaneArrangementBaseTile {n : ℕ}
     (base : Set (Fin n → ℝ)) (F : Fan (EuclideanSpace ℝ (Fin n)))
     (hFdual : HasDualFGCells F) :
     {C : ProperCone ℝ (EuclideanSpace ℝ (Fin n)) //
@@ -2688,7 +2688,7 @@ def euclideanHyperplaneArrangementBaseTile {n : ℕ}
 /-- The coordinate-space tile cut out by an arbitrary proper cone, before restricting its label
 to the finite arrangement family. Keeping this untagged form lets the well-founded face task
 retain its geometric output at every predecessor. -/
-def euclideanProperConeBaseTile {n : ℕ} (base : Set (Fin n → ℝ))
+noncomputable def euclideanProperConeBaseTile {n : ℕ} (base : Set (Fin n → ℝ))
     (C : ProperCone ℝ (EuclideanSpace ℝ (Fin n))) : Set (Fin n → ℝ) := by
   let e : EuclideanSpace ℝ (Fin n) ≃L[ℝ] (Fin n → ℝ) := EuclideanSpace.equiv (Fin n) ℝ
   let baseE : Set (EuclideanSpace ℝ (Fin n)) := e.symm '' base
@@ -2709,14 +2709,14 @@ theorem euclideanProperConeBaseTile_mono {n : ℕ}
 
 /-- Projected cone/small-tile patch for a pair label, used for the exact common seam of two
 incident small tiles. -/
-def euclideanProperConeSmallTilePairBaseTile {n : ℕ} {ι : Type*}
+noncomputable def euclideanProperConeSmallTilePairBaseTile {n : ℕ} {ι : Type*}
     (base : Set (Fin n → ℝ)) (smallTile : ι → Set (Fin n → ℝ)) :
     ProperCone ℝ (EuclideanSpace ℝ (Fin n)) × (ι × ι) → Set (Fin n → ℝ) :=
   fun p => euclideanProperConeBaseTile base p.1 ∩
     (smallTile p.2.1 ∩ smallTile p.2.2)
 
 /-- Single-tile strip labels and pair-labelled seam labels in one common task base family. -/
-def euclideanProperConeMixedTileBaseTile {n : ℕ} {ι : Type*}
+noncomputable def euclideanProperConeMixedTileBaseTile {n : ℕ} {ι : Type*}
     (base : Set (Fin n → ℝ)) (smallTile : ι → Set (Fin n → ℝ)) :
     ProperCone ℝ (EuclideanSpace ℝ (Fin n)) × Sum ι (ι × ι) → Set (Fin n → ℝ)
   | (C, .inl i) => euclideanProperConeBaseTile base C ∩ smallTile i
@@ -3686,6 +3686,7 @@ theorem exists_polyhedral_fan_refinement_forgetLastImage {n : ℕ}
   · exact hyperplaneArrangementFamily_refines_forgetLastImage G hG hGdual
 
 
+open scoped Pointwise in
 /-- Negating a cone preserves dual finite generation: negate the finite set of half-space normals. -/
 theorem negatedProperCone_hasDualFG [CompleteSpace E] (C : ProperCone ℝ E)
     (hC : (C : PointedCone ℝ E).DualFG (innerₗ E)) :

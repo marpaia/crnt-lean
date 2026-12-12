@@ -1134,7 +1134,7 @@ theorem exists_rootedInArborescence_of_weaklyReversible (N : Network S)
       exact hreach lc
     intro x
     induction hdx : dist x using Nat.strong_induction_on generalizing x with
-    | h n ih =>
+    | ind n ih =>
       by_cases hx : x.1 = root
       · have hrefl : N.SelectedReaches T root root := Relation.ReflTransGen.refl
         simpa [hx] using hrefl

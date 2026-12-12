@@ -539,7 +539,7 @@ theorem conservative_lln (N : Network S) (κ : RateConstants N) {w : S → ℝ}
   -- continuity
   have hDc : ContinuousOn D (Icc 0 T) := by
     refine continuousOn_finsetSum _ fun b _ => ?_
-    refine ((J.continuousOn_Pmin n b).mono fun τ hτ => hτ.1).mul ?_
+    refine ((J.continuousOn_Pmin n b).mono fun τ (hτ : τ ∈ Icc 0 T) => hτ.1).mul ?_
     refine continuousOn_finsetSum _ fun s _ => ?_
     exact (continuousOn_const.sub ((continuous_apply s).comp_continuousOn hxc)).pow 2
   have hD0 : D 0 = g 0 n := by

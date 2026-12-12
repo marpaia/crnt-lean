@@ -124,7 +124,9 @@ theorem reactionwiseDetailedBalanced_of_logRatio_mem_orthStoich
   have hrpos := N.massActionRate_pos κ r hx
   have hrevpos := N.massActionRate_pos κ (ρ.rev r) hx
   apply Real.log_injOn_pos hrpos hrevpos
-  rw [massActionRate, massActionRate,
+  change Real.log (κ.k r * (N.reaction r).source.massActionMonomial x) =
+    Real.log (κ.k (ρ.rev r) * (N.reaction (ρ.rev r)).source.massActionMonomial x)
+  rw [
     Real.log_mul (κ.positive r).ne' (Complex.massActionMonomial_pos hx _).ne',
     Real.log_mul (κ.positive (ρ.rev r)).ne' (Complex.massActionMonomial_pos hx _).ne',
     log_massActionMonomial_eq hx, log_massActionMonomial_eq hx,

@@ -139,7 +139,7 @@ theorem isOpen_positiveOrthant (S : Type) [Fintype S] :
       rw [Set.mem_iInter] at h
       exact h
   rw [hset]
-  exact isOpen_iInter_of_finite fun s => isOpen_Ioi.preimage (continuous_apply s)
+  exact isOpen_iInter_of_finite fun s => isOpen_lt continuous_const (continuous_apply s)
 
 /-- The **gradient** of the pseudo-Helmholtz free energy `relEntropy xstar ·` at `x`:
 `log x_s − log x*_s`.  This is the vector that appears in the dissipation identity

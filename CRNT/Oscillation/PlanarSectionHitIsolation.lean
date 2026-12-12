@@ -205,7 +205,7 @@ theorem exists_next_sectionHit
       dsimp [tnext] at htlt ⊢
       linarith
     have hzeroMem : tnext ∈ {t | sectionCrossingFunction D q t = 0} :=
-      closure_minimal (fun t ht => ht.2) (isClosed_sectionZeroSet D q) htnextClosure
+      closure_minimal (s := A) (fun t ht => ht.2) (isClosed_sectionZeroSet D q) htnextClosure
     exact hzeroMem
   have hpoint : D.trajectory q tnext ∈ canonicalSection field q :=
     (sectionCrossingFunction_eq_zero_iff D q tnext).mp hzeroNext

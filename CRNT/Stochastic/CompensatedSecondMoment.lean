@@ -389,20 +389,25 @@ theorem integral_sum_Pmin_mul_sq_le (V : α → ℝ) {M K Q : ℝ}
       ∑ b ∈ F, J.Pmin t a b * (V b) ^ 2 ≤ (V a) ^ 2 + (2 * M * K + M ^ 2 * Q) * t := by
     intro t ht
     exact J.sum_Pmin_mul_sq_le_bounded V hV hV' hK hM hK0 hQ hQ0 ht.1 a F
+  have hcontF : ContinuousOn (fun t => ∑ b ∈ F, J.Pmin t a b * (V b) ^ 2) (Ici 0) :=
+    continuousOn_finsetSum _ fun b _ => (J.continuousOn_Pmin a b).mul continuousOn_const
+  have hintF : IntervalIntegrable (fun t => ∑ b ∈ F, J.Pmin t a b * (V b) ^ 2) volume 0 T :=
+    (hcontF.mono (by rw [uIcc_of_le hT]; exact Icc_subset_Ici_self)).intervalIntegrable
+  have hintC : IntervalIntegrable (fun _ : ℝ => (V a) ^ 2) volume 0 T :=
+    intervalIntegrable_const
+  have hintL : IntervalIntegrable (fun t : ℝ => (2 * M * K + M ^ 2 * Q) * t) volume 0 T :=
+    (continuous_const.mul continuous_id).intervalIntegrable _ _
+  have hintR : IntervalIntegrable
+      (fun t : ℝ => (V a) ^ 2 + (2 * M * K + M ^ 2 * Q) * t) volume 0 T :=
+    hintC.add hintL
   have hmono := intervalIntegral.integral_mono_on (μ := volume) hT
-    ((continuousOn_finsetSum _ fun b _ =>
-      (J.continuousOn_Pmin a b).mul continuousOn_const).mono
-        (by rw [uIcc_of_le hT]; exact Icc_subset_Ici_self)).intervalIntegrable
-    (by apply Continuous.intervalIntegrable; fun_prop)
-    (fun t ht => hpoint t ht)
+    hintF hintR (fun t ht => hpoint t ht)
   have hint : (∫ t in (0 : ℝ)..T, ((V a) ^ 2 + (2 * M * K + M ^ 2 * Q) * t))
       = (V a) ^ 2 * T + (2 * M * K + M ^ 2 * Q) * (T ^ 2 / 2) := by
     calc (∫ t in (0 : ℝ)..T, ((V a) ^ 2 + (2 * M * K + M ^ 2 * Q) * t))
         = (∫ t in (0 : ℝ)..T, (V a) ^ 2) +
             ∫ t in (0 : ℝ)..T, (2 * M * K + M ^ 2 * Q) * t :=
-          intervalIntegral.integral_add (μ := volume)
-            (by apply Continuous.intervalIntegrable; fun_prop)
-            (by apply Continuous.intervalIntegrable; fun_prop)
+          intervalIntegral.integral_add (μ := volume) hintC hintL
       _ = (V a) ^ 2 * T + (2 * M * K + M ^ 2 * Q) * (T ^ 2 / 2) := by
           rw [intervalIntegral.integral_const]
           rw [show (fun t => (2 * M * K + M ^ 2 * Q) * t)

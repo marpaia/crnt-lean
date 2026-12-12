@@ -62,6 +62,16 @@ theorem finrank_ker_linkageStoichSumMap (N : Network S) :
   have hc := N.stoichRank_add_linkageCoupling_eq_sum
   omega
 
+private theorem exists_basis_of_submodule_finrank_eq_one {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (K : Submodule ℝ E) (h : Module.finrank ℝ K = 1) :
+    ∃ g : E, g ∈ K ∧ g ≠ 0 ∧ ∀ w : E, w ∈ K → ∃ a : ℝ, a • g = w := by
+  obtain ⟨b⟩ := (finrank_eq_one_iff (ι := Unit)).mp h
+  refine ⟨(b ()).val, (b ()).property, fun h0 => b.ne_zero () (Subtype.ext h0), fun w hw => ?_⟩
+  refine ⟨b.repr ⟨w, hw⟩ (), ?_⟩
+  have hrep := b.sum_repr ⟨w, hw⟩
+  simp only [Fintype.univ_punit, Finset.sum_singleton] at hrep
+  exact congrArg Subtype.val hrep
+
 /-- When the coupling deficiency is one, the classwise stoichiometric relations form a line. -/
 theorem exists_spanning_linkageStoichCoupling_of_coupling_one (N : Network S)
     (hc : N.linkageCouplingDeficiency = 1) :
@@ -70,15 +80,7 @@ theorem exists_spanning_linkageStoichCoupling_of_coupling_one (N : Network S)
         ∃ a : ℝ, a • g = w := by
   have hrank : Module.finrank ℝ (LinearMap.ker N.linkageStoichSumMap) = 1 := by
     rw [N.finrank_ker_linkageStoichSumMap, hc]
-  haveI : Nontrivial (LinearMap.ker N.linkageStoichSumMap) :=
-    Module.nontrivial_of_finrank_pos (by rw [hrank]; norm_num)
-  obtain ⟨g', hg'0⟩ := exists_ne (0 : LinearMap.ker N.linkageStoichSumMap)
-  have hg0 : (g' : N.LinkageStoichProduct) ≠ 0 := by simpa using hg'0
-  refine ⟨g'.val, g'.property, hg0, fun w hw => ?_⟩
-  obtain ⟨a, ha⟩ := exists_smul_eq_of_finrank_eq_one
-    (K := ℝ) (V := LinearMap.ker N.linkageStoichSumMap) hrank hg'0
-    (⟨w, hw⟩ : LinearMap.ker N.linkageStoichSumMap)
-  exact ⟨a, congrArg Subtype.val ha⟩
+  exact exists_basis_of_submodule_finrank_eq_one (LinearMap.ker N.linkageStoichSumMap) hrank
 
 /-- Restriction to a linkage class is additive. -/
 theorem restrictToClass_add (N : Network S) (q : Quotient N.linkedSetoid)

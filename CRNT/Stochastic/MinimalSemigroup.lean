@@ -68,10 +68,10 @@ theorem continuous_P (k : ℕ) : ∀ a b : α, Continuous fun t => J.P k t a b :
   | succ k ih =>
       intro a b
       simp only [P_succ]
-      refine Continuous.add (by fun_prop) ?_
+      refine Continuous.add ((Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).mul continuous_const) ?_
       have hF : Continuous (Function.uncurry fun (t s : ℝ) => Real.exp (-(J.q a * s)) *
           ∑ i, J.rate i a * J.P k (t - s) (J.next i a) b) := by
-        refine Continuous.mul (by fun_prop) (continuous_finset_sum _ fun i _ => ?_)
+        refine Continuous.mul (Real.continuous_exp.comp (continuous_const.mul continuous_snd).neg) (continuous_finsetSum _ fun i _ => ?_)
         exact continuous_const.mul ((ih (J.next i a) b).comp (continuous_fst.sub continuous_snd))
       exact continuous_parametric_intervalIntegral_of_continuous (a₀ := 0) hF continuous_id
 
@@ -89,7 +89,7 @@ theorem integrable_term (k : ℕ) (t : ℝ) (a b : α) :
     IntervalIntegrable (fun s => Real.exp (-(J.q a * s)) *
       ∑ i, J.rate i a * J.P k (t - s) (J.next i a) b) volume 0 t := by
   apply Continuous.intervalIntegrable
-  refine Continuous.mul (by fun_prop) (continuous_finset_sum _ fun i _ => ?_)
+  refine Continuous.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id).neg) (continuous_finsetSum _ fun i _ => ?_)
   exact continuous_const.mul ((J.continuous_P k (J.next i a) b).comp (continuous_const.sub
     continuous_id))
 

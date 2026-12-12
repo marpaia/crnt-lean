@@ -83,9 +83,10 @@ theorem integral_logDeriv_eq_zero (P : N.PositivePeriodicOrbit κ) (s : S) :
     have : (fun t => N.massActionVectorField κ (P.orbit t) s) =
         fun t => ∑ r : N.R, N.massActionRate κ r (P.orbit t) * N.reactionVector r s := by
       funext t; rw [massActionVectorField_apply]
-    refine Continuous.div ?_ (P.continuous_coord s) fun t => (P.positive t s).ne'
-    rw [this]
-    exact continuous_finsetSum _ fun r _ => (P.continuous_rate r).mul continuous_const
+    have hnum : Continuous fun t => N.massActionVectorField κ (P.orbit t) s := by
+      rw [this]
+      exact continuous_finsetSum _ fun r _ => (P.continuous_rate r).mul continuous_const
+    exact hnum.div (P.continuous_coord s) fun t => (P.positive t s).ne'
   rw [integral_eq_sub_of_hasDerivAt (fun t _ => hder t) (hcont.intervalIntegrable _ _), P.closes,
     sub_self]
 

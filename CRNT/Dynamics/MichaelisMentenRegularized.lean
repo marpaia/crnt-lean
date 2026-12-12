@@ -139,7 +139,7 @@ lemma mmRegDen_hasDerivAt (Km : ℝ) (hKm : 0 < Km) (s : ℝ) :
           have hlin : HasDerivAt (fun u : ℝ => 2 * u / Km) (2 / Km) 0 := by
             simpa [mul_comm, mul_div_assoc] using
               ((hasDerivAt_id (0 : ℝ)).const_mul (2 : ℝ)).div_const Km
-          simpa [Function.comp_def] using (Real.hasDerivAt_exp (2 * (0 : ℝ) / Km)).comp 0 hlin
+          exact hlin.exp
         have := (he.const_mul (Km / 2)).const_add (Km / 2)
         have hcoef : Km / 2 * (Real.exp (2 * (0 : ℝ) / Km) * (2 / Km))
             = Real.exp (2 * (0 : ℝ) / Km) := by field_simp

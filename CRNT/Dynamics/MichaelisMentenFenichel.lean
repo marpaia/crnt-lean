@@ -129,7 +129,7 @@ omit [CompleteSpace E] in
 @[simp] theorem movingContractOp_apply (rate : ℝ) (c : Y →ᵇ E) (τ : ℝ≥0) (σ : Y →ᵇ E) (y : Y) :
     movingContractOp rate c τ σ y = c y + Real.exp (-rate * (τ : ℝ)) • (σ y - c y) := by
   simp only [movingContractOp, BoundedContinuousFunction.coe_add, BoundedContinuousFunction.coe_smul,
-    BoundedContinuousFunction.coe_sub, Pi.add_apply, Pi.sub_apply]
+    BoundedContinuousFunction.coe_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply]
 
 omit [CompleteSpace E] in
 /-- The difference of two moving-target operator values is the scaled difference of the inputs:

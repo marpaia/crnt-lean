@@ -648,16 +648,18 @@ theorem continuous_stoichDissipation (N : Network S) (κ : N.RateConstants)
   have hcoord : ∀ s : S, Continuous fun h : N.stoichSubspace => (h : Concentration S) s :=
     fun s => (continuous_apply s).comp continuous_subtype_val
   unfold stoichDissipation entropyHessianPairing
-  refine continuous_finset_sum _ fun s _ => ?_
-  refine Continuous.mul ((hcoord s).div_const (x s)) ?_
-  have : (fun h : N.stoichSubspace =>
-      ((N.massActionJacobian κ x).mulVec (h : Concentration S)) s)
-      = fun h : N.stoichSubspace =>
-        ∑ j : S, N.massActionJacobian κ x s j * (h : Concentration S) j := by
-    funext h
-    simp only [Matrix.mulVec, dotProduct]
-  rw [this]
-  exact continuous_finset_sum _ fun j _ => continuous_const.mul (hcoord j)
+  refine continuous_finsetSum _ fun s _ => ?_
+  have hjac : Continuous fun h : N.stoichSubspace =>
+      ((N.massActionJacobian κ x).mulVec (h : Concentration S)) s := by
+    have : (fun h : N.stoichSubspace =>
+        ((N.massActionJacobian κ x).mulVec (h : Concentration S)) s)
+        = fun h : N.stoichSubspace =>
+          ∑ j : S, N.massActionJacobian κ x s j * (h : Concentration S) j := by
+      funext h
+      simp only [Matrix.mulVec, dotProduct]
+    rw [this]
+    exact continuous_finsetSum _ fun j _ => continuous_const.mul (hcoord j)
+  exact ((hcoord s).div_const (x s)).mul hjac
 
 /-- **Uniform decay rate.**  Pointwise strict negativity of the entropy-metric dissipation on
 the stoichiometric subspace upgrades, by compactness of the unit sphere, to a uniform rate
@@ -688,7 +690,7 @@ theorem exists_stoich_decay_rate (N : Network S) (κ : N.RateConstants)
       have hcoord : ∀ s : S, Continuous fun h : N.stoichSubspace => (h : Concentration S) s :=
         fun s => (continuous_apply s).comp continuous_subtype_val
       unfold entropyHessianQuadratic
-      exact continuous_finset_sum _ fun s _ =>
+      exact continuous_finsetSum _ fun s _ =>
         ((hcoord s).pow 2).div_const (x s)
     obtain ⟨a, haK, hamax⟩ :=
       hKcpt.exists_isMaxOn hKne (N.continuous_stoichDissipation κ x).continuousOn

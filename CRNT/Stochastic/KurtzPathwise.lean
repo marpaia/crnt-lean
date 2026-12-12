@@ -162,10 +162,11 @@ theorem exit_mass_le (N : Network S) (κ : RateConstants N) {T Rx δ : ℝ} (hRx
   obtain ⟨L, hL⟩ := ((N.contDiff_massActionVectorField κ).contDiffOn
     (s := Icc (0 : Concentration S) fun _ => R₁)).exists_lipschitzOnWith
     (by simp) (convex_Icc _ _) isCompact_Icc
+  have hF2cont : Continuous (fun z : Concentration S => ∑ s, N.massActionVectorField κ z s ^ 2) :=
+    continuous_finsetSum _ fun s _ =>
+      ((continuous_apply s).comp (N.contDiff_massActionVectorField κ).continuous).pow 2
   obtain ⟨F2, hF2⟩ := (isCompact_Icc (a := (0 : Concentration S)) (b := fun _ => R₁)).exists_bound_of_continuousOn
-    (f := fun z => ∑ s, N.massActionVectorField κ z s ^ 2)
-    (continuous_finsetSum _ fun s _ =>
-      ((continuous_apply s).comp (N.contDiff_massActionVectorField κ).continuous).pow 2).continuousOn
+    hF2cont.continuousOn
   set F := max F2 0 with hFdef
   have hF0 : 0 ≤ F := le_max_right _ _
   have hFbox : ∀ z ∈ Icc (0 : Concentration S) (fun _ => R₁),
@@ -325,7 +326,7 @@ theorem exit_mass_le (N : Network S) (κ : RateConstants N) {T Rx δ : ℝ} (hRx
           nlinarith
   have hDc : ContinuousOn D (Icc 0 h) := by
     refine continuousOn_finsetSum _ fun b _ => ?_
-    refine ((Js.continuousOn_Pmin c b).mono fun σ hσ => hσ.1).mul ?_
+    refine ((Js.continuousOn_Pmin c b).mono fun σ (hσ : σ ∈ Icc 0 h) => hσ.1).mul ?_
     refine continuousOn_finsetSum _ fun s _ => ?_
     refine (continuousOn_const.sub ?_).pow 2
     have hc1 : ContinuousOn (fun σ : ℝ => τ₀ + σ) (Icc 0 h) := (continuous_const.add continuous_id).continuousOn
@@ -524,7 +525,7 @@ theorem kurtz_lln_uniform (N : Network S) (κ : RateConstants N) {T Rx δ : ℝ}
         _ ≤ A' * ∑' c, J.Pmin (i * h) (n k) c * min (ψ c) 1 + 4 / δ ^ 2 * (C₂ * B) / V := by
             have : 0 ≤ 4 / δ ^ 2 * (C₂ * B) / V := by positivity
             nlinarith
-  have htot := tendsto_finset_sum (Finset.range m) fun i hi => hterm i (Finset.mem_range.mp hi)
+  have htot := tendsto_finsetSum (Finset.range m) fun i hi => hterm i (Finset.mem_range.mp hi)
   simpa using htot
 
 end Network

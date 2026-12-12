@@ -22,7 +22,7 @@ namespace Network
 variable {S : Type} [DecidableEq S] [Fintype S]
 
 /-- Symmetric logarithmic coordinate box `exp(-R) ≤ x_s ≤ exp(R)` for all species. -/
-def logBox (R : ℝ) : Set (Concentration S) :=
+noncomputable def logBox (R : ℝ) : Set (Concentration S) :=
   coordinateBox (S := S) (Real.exp (-R)) (Real.exp R)
 
 /-- Log boxes are compact. -/

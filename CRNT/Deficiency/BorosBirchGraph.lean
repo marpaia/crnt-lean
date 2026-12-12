@@ -286,7 +286,7 @@ theorem exists_continuous_borosBirchGraph
     apply contDiff_pi.mpr
     intro s
     exact (Real.contDiff_exp (n := 1)).comp
-      ((contDiff_apply ℝ ℝ s).comp sectionCLM.contDiff)
+      ((contDiff_apply ℝ (fun _ : S => ℝ) s).comp sectionCLM.contDiff)
   have hxstarpos : ∀ z s, 0 < xstar z s := fun _ _ => Real.exp_pos _
   let c : E → (S → ℝ) := fun _ => x₀
   have hc : ContDiff ℝ 1 c := contDiff_const

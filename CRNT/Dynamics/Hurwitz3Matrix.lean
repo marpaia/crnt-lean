@@ -136,9 +136,9 @@ theorem hurwitz_matrix_fin_three_iff (M : Matrix (Fin 3) (Fin 3) ℝ) :
     ring
   have ecoeff : (M.trace : ℂ) = z₁ + z₂ + z₃ ∧
       (M.c₂Fin3 : ℂ) = z₁ * z₂ + z₁ * z₃ + z₂ * z₃ ∧ (M.det : ℂ) = z₁ * z₂ * z₃ := by
-    have h2 := congrArg (fun q => Polynomial.coeff q 2) hexpand
-    have h1 := congrArg (fun q => Polynomial.coeff q 1) hexpand
-    have h0 := congrArg (fun q => Polynomial.coeff q 0) hexpand
+    have h2 := congrArg (fun q => q.coeff 2) hexpand
+    have h1 := congrArg (fun q => q.coeff 1) hexpand
+    have h0 := congrArg (fun q => q.coeff 0) hexpand
     simp only [coeff_add, coeff_sub, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X] at h2 h1 h0
     norm_num at h2 h1 h0
     refine ⟨by linear_combination -h2, by linear_combination h1, by linear_combination h0⟩

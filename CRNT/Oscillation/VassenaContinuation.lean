@@ -276,7 +276,7 @@ theorem continuationRateValue_contDiff (w : FluxJacobianStabilityTransition N)
     ContDiff ℝ n (fun μ : ℝ => w.continuationRateValue μ r) := by
   have hcoord : ∀ s : S, ContDiff ℝ n (fun μ : ℝ => w.continuationState μ s) := by
     intro s
-    exact (contDiff_apply ℝ ℝ s).comp
+    exact (contDiff_apply ℝ (fun _ : S => ℝ) s).comp
       (exponentialDiagonalState_contDiff w.transition.stablePositive)
   have hmon : ContDiff ℝ n (fun μ : ℝ =>
       (N.reaction r).source.massActionMonomial (w.continuationState μ)) := by
@@ -323,7 +323,7 @@ theorem continuationField_contDiff (w : FluxJacobianStabilityTransition N)
       (N.reaction r).source.massActionMonomial p.2) := by
     show ContDiff ℝ n (fun p : ℝ × Concentration S =>
       ∏ j : S, p.2 j ^ (N.reaction r).source j)
-    exact contDiff_prod fun j _ => (((contDiff_apply ℝ ℝ j).comp contDiff_snd).pow _)
+    exact contDiff_prod fun j _ => (((contDiff_apply ℝ (fun _ : S => ℝ) j).comp contDiff_snd).pow _)
   exact (hk.mul hmon).mul contDiff_const
 
 /-- At parameter zero the continuation Jacobian is the certified Hurwitz endpoint. -/

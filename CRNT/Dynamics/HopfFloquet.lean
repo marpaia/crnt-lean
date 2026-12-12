@@ -396,7 +396,7 @@ representation the cycle carries the trivial multiplier `1` (tangent to the orbi
 the nontrivial multiplier computed above.  This is the object the oscillation layer calls the
 Floquet data of a periodic orbit (`CRNT.Oscillation.Floquet.MassActionFloquetData`),
 specialized to the two-dimensional Hopf cycle. -/
-def hopfFloquetMultipliers (Rstar : ℝ) : Set ℂ := {1, H.hopfNontrivialMultiplier Rstar}
+noncomputable def hopfFloquetMultipliers (Rstar : ℝ) : Set ℂ := {1, H.hopfNontrivialMultiplier Rstar}
 
 /-- The trivial multiplier `1` is a Floquet multiplier of the Hopf cycle. -/
 theorem one_mem_hopfFloquetMultipliers (Rstar : ℝ) :

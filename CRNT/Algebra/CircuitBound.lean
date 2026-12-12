@@ -119,7 +119,7 @@ theorem circuitPoly_eval_eq_zero (p q μ : Fin n → ℝ) {t : ℝ} (ht : t ∈ 
   have heval : (circuitPoly p q μ).eval t =
       t * ∑ k, μ k * q k * ∏ l ∈ univ.erase k, (p l + t * q l) - ∏ k, (p k + t * q k) := by
     unfold circuitPoly
-    simp only [eval_sub, eval_mul, eval_X, eval_finset_sum, eval_prod, eval_add, eval_C]
+    simp only [eval_sub, eval_mul, eval_X, eval_finsetSum, eval_prod, eval_add, eval_C]
     congr 1
     · congr 1
       refine Finset.sum_congr rfl fun k _ => ?_
@@ -257,7 +257,7 @@ theorem rmono_monoMap (E : Matrix (Fin n) (Fin n) ℝ) (μ : Fin n → ℝ) {x :
   have hmpos : ∀ k, 0 < monoMap E x k := fun k =>
     Finset.prod_pos fun i _ => Real.rpow_pos_of_pos (hx i) _
   refine Real.log_injOn_pos hpos hpos' ?_
-  unfold rmono
+  change Real.log (∏ k, monoMap E x k ^ μ k) = Real.log (∏ i, x i ^ (E.transpose.mulVec μ) i)
   rw [Real.log_prod fun k _ => (Real.rpow_pos_of_pos (hmpos k) _).ne',
     Real.log_prod fun i _ => (Real.rpow_pos_of_pos (hx i) _).ne']
   simp only [Real.log_rpow (hmpos _), Real.log_rpow (hx _), log_monoMap E hx, Matrix.mulVec,

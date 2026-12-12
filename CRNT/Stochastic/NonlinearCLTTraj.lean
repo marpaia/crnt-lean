@@ -542,13 +542,16 @@ theorem clt_error_traj (N : Network S) (κ : RateConstants N) {w : S → ℝ}
     refine ContinuousOn.mul ?_ ?_
     · exact (Complex.continuous_ofReal.comp_continuousOn
         ((J.continuousOn_Pmin n b).mono fun u hu => hu.1))
-    · simp only [hF, hth, zeta]
-      refine Continuous.comp_continuousOn Complex.continuous_exp ?_
-      refine ContinuousOn.sub (continuousOn_const.mul (Complex.continuous_ofReal.comp_continuousOn ?_))
-        (Complex.continuous_ofReal.comp_continuousOn (hIc.div_const 2))
-      refine continuousOn_finsetSum _ fun s _ => ?_
-      exact ((continuous_apply s).comp_continuousOn hθc).mul (continuousOn_const.mul
-        (continuousOn_const.sub ((continuous_apply s).comp_continuousOn hxc)))
+    · have hthc : ContinuousOn (fun u => th u b) (Icc 0 T) := by
+        simp only [hth, zeta]
+        exact continuousOn_finsetSum _ fun s _ =>
+          ((continuous_apply s).comp_continuousOn hθc).mul (continuousOn_const.mul
+            (continuousOn_const.sub ((continuous_apply s).comp_continuousOn hxc)))
+      have harg : ContinuousOn (fun u =>
+          I * ((th u b : ℝ) : ℂ) - ((_ / 2 : ℝ) : ℂ)) (Icc 0 T) :=
+        (continuousOn_const.mul (Complex.continuous_ofReal.comp_continuousOn hthc)).sub
+          (Complex.continuous_ofReal.comp_continuousOn (hIc.div_const 2))
+      exact Complex.continuous_exp.comp_continuousOn harg
   -- mean value inequality, away from `0`, then `ε → 0`
   have hmv : ∀ ε ∈ Ioo 0 T, ‖E T - E ε‖ ≤ B * (T - ε) := by
     intro ε hε

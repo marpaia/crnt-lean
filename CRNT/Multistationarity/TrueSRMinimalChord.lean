@@ -100,7 +100,7 @@ theorem exists_chord_with_interior_off_cycle {C : N.TrueSRCycle n}
     ∃ M : ℕ, ∃ Q : N.TrueSRPath M, C.IsChord Q ∧
       ∀ p : Fin (M + 1), p.1 ≠ 0 → p.1 ≠ M → ¬ C.HasVertex (Q.vertex p) := by
   induction L using Nat.strong_induction_on with
-  | h L ih =>
+  | ind L ih =>
       classical
       by_cases hclean : ∀ p : Fin (L + 1),
           p.1 ≠ 0 → p.1 ≠ L → ¬ C.HasVertex (P.vertex p)

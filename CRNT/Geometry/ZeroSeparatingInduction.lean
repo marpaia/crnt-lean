@@ -6228,7 +6228,7 @@ theorem projectionFiberSubdivisionTiles_intersection_eq_over_base_intersection {
       projectionFiberSubdivisionTile (base₁ ∩ base₂) lower upper i ∩
         projectionFiberSubdivisionTile (base₁ ∩ base₂) lower upper j := by
   ext x
-  simp [projectionFiberSubdivisionTile, Set.mem_inter_iff, and_assoc, and_left_comm, and_comm]
+  simp only [projectionFiberSubdivisionTile, Set.mem_inter_iff, Set.mem_setOf_eq]; tauto
 
 /-- Across two old projected faces, neighboring one-bit strips meet on the same endpoint graph
 over their common projected face. This is the overlap compatibility for applying Case 1.2 on

@@ -191,7 +191,7 @@ theorem exists_offs_monotone (β : ℕ → ℝ) (m : ℕ)
   have ht : Tendsto (fun C : ℝ => ∑ j ∈ range (m - 1), g j * C ^ (θ j - 1)) atTop (𝓝 0) := by
     have : (0 : ℝ) = ∑ j ∈ range (m - 1), g j * 0 := by simp
     rw [this]
-    refine tendsto_finset_sum _ fun j hj => ?_
+    refine tendsto_finsetSum _ fun j hj => ?_
     have hj' : j + 1 < m := by simp at hj; omega
     have hy : 0 < 1 - θ j := by have := hθ j hj'; simp only [hθd]; linarith
     have h := (tendsto_rpow_neg_atTop hy).const_mul (g j)

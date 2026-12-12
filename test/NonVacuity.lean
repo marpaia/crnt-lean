@@ -84,8 +84,8 @@ theorem revPair_stoichRank : revPair.toNetwork.stoichRank = 1 := by
       simp [Network.reactionVector, Reaction.vector, NetworkData.toNetwork,
         NetworkData.toComplex, revPair]
   have hsub : revPair.toNetwork.stoichSubspace
-      = Submodule.span ℝ {revPair.toNetwork.reactionVector
-          (⟨0, by simp [revPair]⟩ : revPair.toNetwork.R)} := by
+      = Submodule.span ℝ ({(revPair.toNetwork.reactionVector
+          (⟨0, by simp [revPair]⟩ : revPair.toNetwork.R))}) := by
     apply le_antisymm
     · apply Submodule.span_le.2
       rintro x ⟨r, rfl⟩

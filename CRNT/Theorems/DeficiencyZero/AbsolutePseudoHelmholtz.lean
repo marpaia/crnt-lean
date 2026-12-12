@@ -392,7 +392,7 @@ theorem absolutePseudoHelmholtz_isClassMinimizer_iff (N : Network S) (κ : RateC
         rw [Set.mem_iInter]
         intro s
         exact hxs s
-      exact (isOpen_iInter_of_finite fun s => isOpen_Ioi.preimage (continuous_apply s)).mem_nhds hmem
+      exact (isOpen_iInter_of_finite fun s => isOpen_lt continuous_const (continuous_apply s)).mem_nhds hmem
     · intro y hy hclass
       have h1 := (absolutePseudoHelmholtz_ge_at_logarithmicallyBalanced N κ hxs horth
         (fun s => (hy s).le) hclass).1

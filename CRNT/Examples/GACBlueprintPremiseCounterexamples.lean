@@ -31,7 +31,7 @@ theorem wellFounded_of_decreasing_rank {α : Type*} (rank : α → ℕ)
   have hacc : ∀ n : ℕ, ∀ face, rank face = n → Acc depends face := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro face hface
         apply Acc.intro
         intro required hdep
@@ -52,7 +52,7 @@ theorem fill_by_decreasing_rank {α : Type*} (rank : α → ℕ)
   have hfill : ∀ n : ℕ, ∀ face, rank face = n → P face := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro face hface
         apply extend face
         intro required hdep

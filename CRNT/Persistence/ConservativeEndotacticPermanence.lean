@@ -377,7 +377,7 @@ theorem endotacticStd_conservative_permanent_varK (N : Network S) [Nonempty S]
       intro j l₁ hl₁ l₂ hl₂ h12
       simp only [hc₂, neg_le_neg_iff]
       exact hbmono j (show (0:ℝ) < -l₂ by linarith [hl₂.2]) (show (0:ℝ) < -l₁ by linarith [hl₁.2])
-        (by linarith))
+        (neg_le_neg h12))
     Γ hΓd hvD A hAcpt htrajγ
     ⟨0, le_rfl, fun τ hτ i => by
       have := hhi₂ τ hτ i
