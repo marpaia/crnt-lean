@@ -1664,6 +1664,56 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.TwoWay.univ_Species
 
+-- M7
+/-- info: 'CRNT.Network.kShelf_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kShelf_decomposition
+
+-- M7
+/-- info: 'CRNT.Network.kShelf_shelfDependenceFamily' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kShelf_shelfDependenceFamily
+
+-- M7
+/-- info: 'CRNT.Network.vandermondeExpMatrix_det_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.vandermondeExpMatrix_det_ne_zero
+
+-- M7
+/-- info: 'CRNT.Network.kShelf_vandermonde_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kShelf_vandermonde_decomposition
+
+-- M7
+/-- info: 'CRNT.Network.ShelfRationalCert.isValid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ShelfRationalCert.isValid
+
+-- M7
+/-- info: 'CRNT.Network.ShelfRationalCert.sound_doaFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ShelfRationalCert.sound_doaFeasible
+
+-- M7
+/-- info: 'CRNT.Network.ShelfRationalCert.sound_hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ShelfRationalCert.sound_hasMultistationarityCapacity
+
+-- M7
+/-- info: 'CRNT.Network.ShelfRationalCert.sound_shelfDependenceFamily' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ShelfRationalCert.sound_shelfDependenceFamily
+
+-- M7
+/-- info: 'CRNT.Network.DOARationalExample.cert_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DOARationalExample.cert_valid
+
+-- M7
+/-- info: 'CRNT.Network.DOARationalExample.hasCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DOARationalExample.hasCapacity
+
 -- M8
 /-- info: 'CRNT.Network.stoichSubspace_ne_bot_of_adaAffirmsCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1713,6 +1763,26 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.ADAAffirmsCapacityStrong_ne_exists_signCompatible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.ADAAffirmsCapacityStrong_ne_exists_signCompatible
+
+-- M8
+/-- info: 'CRNT.Network.kShelf_adaFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kShelf_adaFeasible
+
+-- M8
+/-- info: 'CRNT.Network.kShelf_hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kShelf_hasMultistationarityCapacity
+
+-- M8
+/-- info: 'CRNT.Network.ShelfRationalCert.sound_adaFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ShelfRationalCert.sound_adaFeasible
+
+-- M8
+/-- info: 'CRNT.Network.DOARationalExample.adaFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DOARationalExample.adaFeasible
 
 -- M9
 /-- info: 'CRNT.Network.exists_isMassActionSteadyState_of_reducedDegree_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/

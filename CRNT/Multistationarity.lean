@@ -40,6 +40,7 @@ import CRNT.Multistationarity.JacobianInjectivity
 import CRNT.Multistationarity.LinearDegree
 import CRNT.Multistationarity.LocalDegreeOn
 import CRNT.Multistationarity.MMatrixDeterminant
+import CRNT.Multistationarity.MultiShelfAlgorithm
 import CRNT.Multistationarity.MultiShelfConverse
 import CRNT.Multistationarity.MultiShelfMoments
 import CRNT.Multistationarity.MultistationarityRegion
