@@ -26,6 +26,7 @@ import CRNT.Multistationarity.GaleNikaido
 import CRNT.Multistationarity.GaleNikaidoBox
 import CRNT.Multistationarity.GaleNikaidoUniv
 import CRNT.Multistationarity.GeneralFieldDegree
+import CRNT.Multistationarity.HigherRankDissipativeDegree
 import CRNT.Multistationarity.InfluenceConcordance
 import CRNT.Multistationarity.InheritanceAddReactions
 import CRNT.Multistationarity.InheritanceAddSpecies

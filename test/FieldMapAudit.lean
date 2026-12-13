@@ -949,6 +949,31 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.TriangularDegree.Cascade2DExample.degree_odd_and_three_zeros
 
+-- S19
+/-- info: 'CRNT.AnalyticDegree.dissipative_card_zeros_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.dissipative_card_zeros_odd
+
+-- S19
+/-- info: 'CRNT.Network.compactClass_card_positiveSteadyStates_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.compactClass_card_positiveSteadyStates_odd
+
+-- S19
+/-- info: 'CRNT.Network.conservative_card_positiveSteadyStates_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.conservative_card_positiveSteadyStates_odd
+
+-- S19
+/-- info: 'CRNT.Network.boxDissipative_card_zeros_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.boxDissipative_card_zeros_odd
+
+-- S19
+/-- info: 'CRNT.NonTriangular2DExample.degree_odd_and_three_positiveSteadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.NonTriangular2DExample.degree_odd_and_three_positiveSteadyStates
+
 -- S20
 /-- info: 'CRNT.Network.IsNilpotentJacobian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2054,6 +2079,146 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.homotopy_invariant
 
+-- M9
+/-- info: 'CRNT.AnalyticDegree.piola_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.piola_identity
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.pullback_divergence_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.pullback_divergence_identity
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.homotopy_piola_div_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.homotopy_piola_div_zero
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.box_poincare_lemma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.box_poincare_lemma
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.analyticDegree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.analyticDegree
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.analyticDegree_eq_with' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.analyticDegree_eq_with
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.analyticDegree_homotopy_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.analyticDegree_homotopy_invariant
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.analyticDegree_neg_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.analyticDegree_neg_sub
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.exists_mem_of_analyticDegree_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.exists_mem_of_analyticDegree_ne_zero
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.regular_preimage_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.regular_preimage_finite
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.analyticDegree_eq_localDegreeOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.analyticDegree_eq_localDegreeOn
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.analyticDegree_eq_neg_one_pow_of_homotopy_to_inward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.analyticDegree_eq_neg_one_pow_of_homotopy_to_inward
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.localDegreeOn_dissipative_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.localDegreeOn_dissipative_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.exists_other_zero_of_analyticDegree_eq_neg_one_pow_of_opposite_det' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.exists_other_zero_of_analyticDegree_eq_neg_one_pow_of_opposite_det
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.three_zeros_of_localDegreeOn_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.three_zeros_of_localDegreeOn_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.AnalyticDegree.unique_zero_of_localDegreeOn_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.AnalyticDegree.unique_zero_of_localDegreeOn_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.Network.compactClass_analyticDegree_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.compactClass_analyticDegree_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.Network.compactClass_positiveClassDegree_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.compactClass_positiveClassDegree_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.Network.compactClass_nonnegativeClassDegree_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.compactClass_nonnegativeClassDegree_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.Network.compactClass_exists_two_positiveSteadyStates_of_opposite_det_sign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.compactClass_exists_two_positiveSteadyStates_of_opposite_det_sign
+
+-- M9
+/-- info: 'CRNT.Network.compactClass_three_positiveSteadyStates_of_opposite_det_sign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.compactClass_three_positiveSteadyStates_of_opposite_det_sign
+
+-- M9
+/-- info: 'CRNT.Network.compactClass_unique_positiveSteadyState_of_same_det_sign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.compactClass_unique_positiveSteadyState_of_same_det_sign
+
+-- M9
+/-- info: 'CRNT.Network.conservative_nonnegativeClassDegree_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.conservative_nonnegativeClassDegree_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.Network.boxDissipative_analyticDegree_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.boxDissipative_analyticDegree_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.Network.boxDissipative_localDegreeOn_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.boxDissipative_localDegreeOn_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.Network.boxDissipative_three_positiveSteadyStates_of_opposite_det_sign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.boxDissipative_three_positiveSteadyStates_of_opposite_det_sign
+
+-- M9
+/-- info: 'CRNT.Network.boxDissipative_unique_positiveSteadyState_of_same_det_sign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.boxDissipative_unique_positiveSteadyState_of_same_det_sign
+
+-- M9
+/-- info: 'CRNT.NonTriangular2DExample.nonTriangular_at_xStar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.NonTriangular2DExample.nonTriangular_at_xStar
+
 -- M10
 /-- info: 'CRNT.Network.hasMultistationarityCapacity_of_two_positive_zeros' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2643,6 +2808,21 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.rankOne_fluxCone_unique_of_all_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.rankOne_fluxCone_unique_of_all_neg
+
+-- M13
+/-- info: 'CRNT.Network.higherRank_compactClass_fluxCone_three_positiveSteadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.higherRank_compactClass_fluxCone_three_positiveSteadyStates
+
+-- M13
+/-- info: 'CRNT.Network.higherRank_compactClass_fluxCone_ray_three_positiveSteadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.higherRank_compactClass_fluxCone_ray_three_positiveSteadyStates
+
+-- M13
+/-- info: 'CRNT.Network.higherRank_boxDissipative_fluxCone_three_positiveSteadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.higherRank_boxDissipative_fluxCone_three_positiveSteadyStates
 
 -- D1
 /-- info: 'CRNT.Network.orbit_pos_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/

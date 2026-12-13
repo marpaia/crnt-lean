@@ -1,3 +1,5 @@
+import CRNT.Analysis.AnalyticBrouwerDegree
+import CRNT.Analysis.BoxPoincareLemma
 import CRNT.Analysis.BrouwerConvex
 import CRNT.Analysis.BrouwerZero
 import CRNT.Analysis.ConcentrationZero
@@ -5,6 +7,7 @@ import CRNT.Analysis.ConvexProjection
 import CRNT.Analysis.FixedPoint
 import CRNT.Analysis.LinearODE
 import CRNT.Analysis.NegDerivAtZeros
+import CRNT.Analysis.PiolaIdentity
 import CRNT.Analysis.Sperner
 import CRNT.Analysis.Sperner2D
 import CRNT.Analysis.Sperner2DMulti
