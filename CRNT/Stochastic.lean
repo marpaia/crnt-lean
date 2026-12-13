@@ -10,6 +10,8 @@ import CRNT.Stochastic.BinaryFlowsMixedExample
 import CRNT.Stochastic.BirthDeathExhaustive
 import CRNT.Stochastic.CLTWeak
 import CRNT.Stochastic.CTMC
+import CRNT.Stochastic.CanonicalBrownianMotion
+import CRNT.Stochastic.CanonicalLNAProcess
 import CRNT.Stochastic.ClosedSetAbsorption
 import CRNT.Stochastic.CompensatedSecondMoment
 import CRNT.Stochastic.ComplexBalancedNonExplosion
@@ -65,6 +67,7 @@ import CRNT.Stochastic.KernelProductForm
 import CRNT.Stochastic.KernelStationary
 import CRNT.Stochastic.KernelSupport
 import CRNT.Stochastic.KurtzFluidLimit
+import CRNT.Stochastic.KurtzFunctionalCLT
 import CRNT.Stochastic.KurtzLLN
 import CRNT.Stochastic.KurtzLangevinProcess
 import CRNT.Stochastic.KurtzPathwise
@@ -101,9 +104,11 @@ import CRNT.Stochastic.NonlinearCLTOpen
 import CRNT.Stochastic.NonlinearCLTTraj
 import CRNT.Stochastic.OpenLLN
 import CRNT.Stochastic.PathExitEvent
+import CRNT.Stochastic.PoissonBrownianCoupling
 import CRNT.Stochastic.PoissonCLT
 import CRNT.Stochastic.PoissonClockFamily
 import CRNT.Stochastic.PoissonFluctuation
+import CRNT.Stochastic.PoissonQuantileCLT
 import CRNT.Stochastic.ProductForm
 import CRNT.Stochastic.ProductFormConvergence
 import CRNT.Stochastic.ProductFormConverse

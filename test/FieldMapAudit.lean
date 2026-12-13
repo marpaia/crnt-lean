@@ -6839,6 +6839,186 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.lnaCovariance_posSemidef
 
+-- P9
+/-- info: 'CRNT.Stochastic.wienerPreMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.wienerPreMeasure
+
+-- P9
+/-- info: 'CRNT.Stochastic.isPreBrownianReal_eval' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.isPreBrownianReal_eval
+
+-- P9
+/-- info: 'CRNT.Stochastic.isKolmogorovProcess_preBrownian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.isKolmogorovProcess_preBrownian
+
+-- P9
+/-- info: 'CRNT.Stochastic.canonicalBM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.canonicalBM
+
+-- P9
+/-- info: 'CRNT.Stochastic.canonicalBM_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.canonicalBM_continuous
+
+-- P9
+/-- info: 'CRNT.Stochastic.isBrownianReal_canonicalBM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.isBrownianReal_canonicalBM
+
+-- P9
+/-- info: 'CRNT.Stochastic.canonicalBM_modulus_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.canonicalBM_modulus_tendsto_zero
+
+-- P9
+/-- info: 'CRNT.Stochastic.canonicalBM_sup_tail_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.canonicalBM_sup_tail_tendsto_zero
+
+-- P9
+/-- info: 'CRNT.Stochastic.multiWienerMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.multiWienerMeasure
+
+-- P9
+/-- info: 'CRNT.Stochastic.isBrownianReal_multiBM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.isBrownianReal_multiBM
+
+-- P9
+/-- info: 'CRNT.Stochastic.iIndepFun_multiBM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.iIndepFun_multiBM
+
+-- P9
+/-- info: 'CRNT.Stochastic.FundamentalPair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.FundamentalPair
+
+-- P9
+/-- info: 'CRNT.Stochastic.exists_fundamental_pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.exists_fundamental_pair
+
+-- P9
+/-- info: 'CRNT.Stochastic.lnaPath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.lnaPath
+
+-- P9
+/-- info: 'CRNT.Stochastic.lnaPath_solves_integralEq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.lnaPath_solves_integralEq
+
+-- P9
+/-- info: 'CRNT.Stochastic.lnaPath_solves_network_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.lnaPath_solves_network_eq
+
+-- P9
+/-- info: 'CRNT.Stochastic.canonicalLNAProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.canonicalLNAProcess
+
+-- P9
+/-- info: 'CRNT.Stochastic.canonicalLNAProcess_sup_tail_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.canonicalLNAProcess_sup_tail_tendsto_zero
+
+-- P9
+/-- info: 'CRNT.Stochastic.stdNormalCDF' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.stdNormalCDF
+
+-- P9
+/-- info: 'CRNT.Stochastic.poissonQuantile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.poissonQuantile
+
+-- P9
+/-- info: 'CRNT.Stochastic.hasLaw_poissonQuantile_stdNormalCDF' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.hasLaw_poissonQuantile_stdNormalCDF
+
+-- P9
+/-- info: 'CRNT.Stochastic.tendsto_lintegral_sq_poissonStdQuantile_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.tendsto_lintegral_sq_poissonStdQuantile_sub
+
+-- P9
+/-- info: 'CRNT.Stochastic.kolmogorov_maximal_inequality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.kolmogorov_maximal_inequality
+
+-- P9
+/-- info: 'CRNT.Stochastic.coupledSingleMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.coupledSingleMeasure
+
+-- P9
+/-- info: 'CRNT.Stochastic.isBrownianReal_coupledBM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.isBrownianReal_coupledBM
+
+-- P9
+/-- info: 'CRNT.Stochastic.coupledPoissonNat_hasLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.coupledPoissonNat_hasLaw
+
+-- P9
+/-- info: 'CRNT.Stochastic.coupledUnitRateClock' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.coupledUnitRateClock
+
+-- P9
+/-- info: 'CRNT.Stochastic.coupledPoisson_strong_approx_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.coupledPoisson_strong_approx_tendsto_zero
+
+-- P9
+/-- info: 'CRNT.Stochastic.coupledMultiMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.coupledMultiMeasure
+
+-- P9
+/-- info: 'CRNT.Stochastic.isBrownianReal_coupledMultiBM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.isBrownianReal_coupledMultiBM
+
+-- P9
+/-- info: 'CRNT.Stochastic.iIndepFun_coupledMultiBM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.iIndepFun_coupledMultiBM
+
+-- P9
+/-- info: 'CRNT.Stochastic.coupledMultiPoisson_strong_approx_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Stochastic.coupledMultiPoisson_strong_approx_tendsto_zero
+
+-- P9
+/-- info: 'CRNT.Network.kurtz_fluctuation_lna_bootstrap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kurtz_fluctuation_lna_bootstrap
+
+-- P9
+/-- info: 'CRNT.Network.kurtz_functional_clt_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kurtz_functional_clt_uniform
+
+-- P9
+/-- info: 'CRNT.Network.functional_weak_convergence_of_uniform_prob' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.functional_weak_convergence_of_uniform_prob
+
+-- P9
+/-- info: 'CRNT.Network.InflowFunctionalCLTExample.kurtz_functional_clt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.InflowFunctionalCLTExample.kurtz_functional_clt
+
 -- P10
 /-- info: 'CRNT.Network.canFire_iff_stochasticMassActionRate_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
