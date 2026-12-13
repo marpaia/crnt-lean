@@ -192,6 +192,7 @@ theorem sum_infTransform_log (hn : 1 ≤ n) (Λ : ℝ) (hΛ : 0 < Λ) (h y : Fin
   simp only [infTransform, show 0 < n by omega, ↓reduceDIte, hlog]
   ring
 
+set_option maxHeartbeats 400000 in
 /-- **Compact polyhedral trapping region in arbitrary dimension.**
 For any `n ≥ 1`, any permutation-symmetric finite set `H ⊆ ℝⁿ`, any slack `δ`, and any positive
 initial point `x₀`, there exists a finite family of half-spaces `b i ≤ ⟨a i, x⟩` such that:
@@ -208,14 +209,12 @@ theorem exists_compact_wr_region (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
       0 < R' ∧ 0 < η ∧ η ≤ M ∧
       (∀ i, b i ≤ fdot (a i) x₀) ∧
       (∀ x, (∀ i, b i ≤ fdot (a i) x) → ∀ q, η ≤ x q ∧ x q ≤ M) ∧
-      (∀ x, (∀ i, b i - R' ≤ fdot (a i) x) → ∀ q, 0 < x q) ∧
+      (∀ x, (∀ i, b i - R' ≤ fdot (a i) x) → ∀ q, 0 < x q ∧ x q ≤ 2 * M) ∧
       (∀ σ, 0 ≤ σ → σ ≤ R' → ∀ x : Fin n → ℝ,
         (∀ i, b i - σ ≤ fdot (a i) x) → ∀ i, fdot (a i) x = b i - σ →
         ∀ h ∈ H, fdot (a i) h < 0 → δ ≤ ∑ q, h q * log (x q)) := by
   -- 1. Polynomial-scale zero-separating region (lower barrier)
   obtain ⟨ι₁, hF₁, hN₁, a₁, bf₁, C₁, hC₁pos, hpoly⟩ := exists_zsh_poly hn H hsym
-  haveI := hF₁
-  haveI := hN₁
   obtain ⟨Λ₀, hΛ₀1, hΛ₀⟩ := hpoly δ
   -- 2. Infinity blueprint tree with fixed box exponent B = C₁ * eexp H 0 + 5
   set B : ℝ := C₁ * eexp H 0 + 5 with hBdef
@@ -295,7 +294,7 @@ theorem exists_compact_wr_region (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
   have hR'pos : 0 < R' := by positivity
   have hηlt1 : η < 1 := rpow_lt_one hε₁0.le hε₁1 (eexp_pos H 0)
   have hR'leΛ : R' ≤ Λ / 4 := by linarith
-  refine ⟨ι₁ ⊕ ι₂, inferInstance, ⟨Sum.inl (Classical.arbitrary ι₁)⟩,
+  refine ⟨ι₁ ⊕ ι₂, @instFintypeSum _ _ hF₁ inferInstance, ⟨Sum.inl hN₁.some⟩,
     Sum.elim a₁ a₂, Sum.elim (bf₁ ε₁) b₂, R', η, Λ,
     hR'pos, hηpos, by linarith, ?_, ?_, ?_, ?_⟩
   · -- Start point x₀ satisfies all facets
@@ -342,9 +341,17 @@ theorem exists_compact_wr_region (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
       have hle : x q ≤ ∑ r : Fin n, x r :=
         single_le_sum (f := x) (fun r _ => hnn r) (mem_univ q)
       linarith
-  · -- Every point in the R'-band is strictly positive
+  · -- Every point in the R'-band is strictly positive and bounded by 2 * Λ
     intro x hx q
-    have h1 := hband₁ x (fun i₁ => hx (Sum.inl i₁)) q
+    have hxpos : ∀ r, 0 < x r := fun r => by
+      have h1 := hband₁ x (fun i₁ => hx (Sum.inl i₁)) r
+      linarith
+    refine ⟨hxpos q, ?_⟩
+    have hwall := hx (Sum.inr ⟨kwall, 1⟩)
+    simp only [Sum.elim_inr] at hwall
+    rw [hwall_dot, hwall_b] at hwall
+    have hle : x q ≤ ∑ r : Fin n, x r :=
+      single_le_sum (f := x) (fun r _ => (hxpos r).le) (mem_univ q)
     linarith
   · -- Validity on every active facet of every shifted band σ ∈ [0, R']
     intro σ hσ0 hσ x hxfac i hact h hh hneg
@@ -466,36 +473,42 @@ theorem exists_compact_wr_region (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
           · exact one_pos
         have hwdesc : ∀ i, i < n - 1 → w (i + 1) ≤ w i := fun i hi => by
           dsimp only [w]
-          rw [dif_pos (show i + 1 < n by omega), dif_pos (show i < n by omega)]
-          exact mul_le_mul_of_nonneg_left
-            (hanti (show (⟨i, by omega⟩ : Fin n) ≤ ⟨i + 1, by omega⟩ from Nat.le_succ i))
-            (sq_nonneg Λ⁻¹)
+          split_ifs with h1 h2
+          · exact mul_le_mul_of_nonneg_left
+              (hanti (show (⟨i, h2⟩ : Fin n) ≤ ⟨i + 1, h1⟩ from Nat.le_succ i))
+              (sq_nonneg Λ⁻¹)
+          · omega
+          · omega
+          · omega
         have hw0_low : s / (2 * (((n - 1 : ℕ) : ℝ) + 1)) ≤ w 0 := by
           dsimp only [w]
-          rw [dif_pos (show 0 < n by omega)]
-          have hn_cast : ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) := by
-            have : (n - 1) + 1 = n := by omega
-            exact_mod_cast this
-          rw [hn_cast]
-          have h1 : Λ⁻¹ ^ 2 * (Λ / (2 * (n : ℝ))) ≤ Λ⁻¹ ^ 2 * z ⟨0, hn⟩ :=
-            mul_le_mul_of_nonneg_left hz0_low (sq_nonneg Λ⁻¹)
-          have h2 : Λ⁻¹ ^ 2 * (Λ / (2 * (n : ℝ))) = s / (2 * (n : ℝ)) := by
-            rw [hsdef]; field_simp
-          linarith
+          split_ifs with h0
+          · have hn_cast : ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) := by
+              have : (n - 1) + 1 = n := by omega
+              exact_mod_cast this
+            rw [hn_cast]
+            have h1 : Λ⁻¹ ^ 2 * (Λ / (2 * (n : ℝ))) ≤ Λ⁻¹ ^ 2 * z ⟨0, h0⟩ :=
+              mul_le_mul_of_nonneg_left hz0_low (sq_nonneg Λ⁻¹)
+            have h2 : Λ⁻¹ ^ 2 * (Λ / (2 * (n : ℝ))) = s / (2 * (n : ℝ)) := by
+              rw [hsdef]; field_simp
+            linarith
+          · omega
         have hw0_up : w 0 ≤ 2 * s := by
           dsimp only [w]
-          rw [dif_pos (show 0 < n by omega)]
-          have h1 : Λ⁻¹ ^ 2 * z ⟨0, hn⟩ ≤ Λ⁻¹ ^ 2 * (2 * Λ) :=
-            mul_le_mul_of_nonneg_left (hz2Λ _) (sq_nonneg Λ⁻¹)
-          have h2 : Λ⁻¹ ^ 2 * (2 * Λ) = 2 * s := by rw [hsdef]; field_simp
-          linarith
+          split_ifs with h0
+          · have h1 : Λ⁻¹ ^ 2 * z ⟨0, h0⟩ ≤ Λ⁻¹ ^ 2 * (2 * Λ) :=
+              mul_le_mul_of_nonneg_left (hz2Λ _) (sq_nonneg Λ⁻¹)
+            have h2 : Λ⁻¹ ^ 2 * (2 * Λ) = 2 * s := by rw [hsdef]; field_simp
+            linarith
+          · omega
         have hwbox : w 0 ^ B ≤ w (n - 1) := by
           have hw0_le : w 0 ^ B ≤ (2 * s) ^ B :=
             rpow_le_rpow (hwpos 0).le hw0_up (by linarith)
           have hwm_ge : Λ⁻¹ ^ 2 * R' ≤ w (n - 1) := by
             dsimp only [w]
-            rw [dif_pos (show n - 1 < n by omega)]
-            exact mul_le_mul_of_nonneg_left (hzfloor _) (sq_nonneg Λ⁻¹)
+            split_ifs with h1
+            · exact mul_le_mul_of_nonneg_left (hzfloor _) (sq_nonneg Λ⁻¹)
+            · omega
           have hpow1 : (2 * s) ^ B = (2 : ℝ) ^ B * Λ ^ (-B) := by
             rw [mul_rpow (by norm_num) hs_pos.le, hsdef, inv_rpow hΛpos.le, rpow_neg hΛpos.le]
           have hpow2 : Λ⁻¹ ^ 2 * R' = (1 / 2) * Λ ^ (-(C₁ * eexp H 0 + 2)) := by
@@ -533,7 +546,7 @@ theorem exists_compact_wr_region (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
           have hQfac := hzall Q hQ
           have hws : ∀ l, l < n - 1 → w (l + 1) = Λ⁻¹ ^ 2 * extZ z (l + 1) := fun l hl => by
             dsimp only [w]; unfold extZ
-            rw [dif_pos (show l + 1 < n by omega), dif_pos (show l + 1 < n by omega)]
+            split_ifs <;> [rfl; omega]
           have hPeq := fdot_infNormal_add_pathD hn t Λ hΛne P hP z (fun l => w (l + 1)) hws
           have hQeq := fdot_infNormal_add_pathD hn t Λ hΛne Q hQ z (fun l => w (l + 1)) hws
           simp only [infOffset] at hzact hQfac
@@ -595,8 +608,7 @@ theorem exists_compact_wr_region (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
         linarith only [hκlog, hκw, hlv', hprod_le]
       have hVy := sort_reduce N hNmono V hVswap y hmin_perm hsorted 1 (by simp)
       have hVy' : V y := by simpa using hVy
-      have hdotπ : fdot (a₂ ⟨k, pm⟩) h = fdot N (h ∘ pm.symm) := by
-        rw [fdot_comp_perm]; simp [a₂, hNdef, hPdef]
+      have hdotπ : fdot (a₂ ⟨k, pm⟩) h = fdot N (h ∘ pm.symm) := hadot₂ ⟨k, pm⟩ h
       simp only [Sum.elim_inr] at hneg
       rw [hdotπ] at hneg
       have := hVy' (h ∘ pm.symm) (hsym h hh _) hneg

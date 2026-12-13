@@ -1,7 +1,9 @@
 import CRNT.Persistence.CompactWRRegion
 import CRNT.Persistence.WeaklyReversibleField
+import CRNT.Persistence.LyapunovWRPersistence
 import CRNT.Geometry.PolyhedralBarrier
 import CRNT.Dynamics.GlobalPersistenceFrontier
+import CRNT.Dynamics.GenuineConfinement
 
 /-!
 # Unconditional boundedness and persistence for all weakly reversible mass-action systems
@@ -99,8 +101,8 @@ theorem weaklyReversible_confined_varK_uniform (N : Network S)
   -- compact trapping region in Fin n
   obtain ⟨ι, hFι, hNι, a, b, R', η, M, hR', hη, hηM, hstart, hbox, hbandpos, hvalid⟩ :=
     exists_compact_wr_region (by omega : 1 ≤ n) H hsym δ (x₀ ∘ e.symm) (fun q => hx₀ _)
-  haveI := hFι
-  haveI := hNι
+  have : Fintype ι := hFι
+  have : Nonempty ι := hNι
   refine ⟨η, M, hη, hηM, fun κ γ hκband hγx hsol => ?_⟩
   -- inward normals in species coordinates
   let aS : ι → S → ℝ := fun i s => a i (e s)
@@ -141,7 +143,7 @@ theorem weaklyReversible_confined_varK_uniform (N : Network S)
         simp only [b'] at hact
         linarith
       have hxpos : x.Positive := fun s => by
-        have h1 := hbandpos (x ∘ e.symm) (fun i' => by linarith [hall i']) (e s)
+        have h1 := (hbandpos (x ∘ e.symm) (fun i' => by linarith [hall i']) (e s)).1
         simpa using h1
       have hv := hvalid σ hlev hband (x ∘ e.symm) hall i hacteq
       have hnn := N.dot_massActionField_nonneg_of_weaklyReversible (κ t) hwr hxpos (aS i) δ
@@ -214,6 +216,190 @@ theorem weaklyReversible_confined_uniform (N : Network S) (κ : N.RateConstants)
       linarith
   obtain ⟨η, M, hη, hηM, hconf⟩ := N.weaklyReversible_confined_varK_uniform hwr hρpos hx₀
   exact ⟨η, M, hη, hηM, fun γ hγ0 hsol => hconf (fun _ => κ) γ (fun _ _ => hκband) hγ0 hsol⟩
+
+/-- **Unconditional global existence and compact confinement for weakly reversible systems.**
+For any finite weakly reversible mass-action network `N`, any positive rate vector `κ`, and any
+positive initial state `x₀`, there exists a **genuine global forward solution** `γ : ℝ → Concentration S`
+defined on all of `[0, ∞)` (ruling out finite-time blowup) together with `0 < η ≤ M` such that
+`γ 0 = x₀` and `γ t ∈ [η, M]^S` for all `t ≥ 0`.
+
+Constructed by applying `ODE.exists_isIntegralCurve` to the globally bounded Lipschitz cutoff
+`N.massActionVectorField κ ∘ clampBox (2 * M)` (`exists_cutoff`), trapping the cutoff orbit inside
+the compact polyhedral region `P ⊆ [η, M]^S` via `exists_compact_wr_region` (where the enlarged
+band lies in `(0, 2 * M]^S`, so `clampBox (2 * M)` is the identity throughout the band), and hence
+collapsing the clamp along the entire forward orbit. -/
+theorem weaklyReversible_exists_global_confined_solution (N : Network S) (κ : N.RateConstants)
+    (hwr : N.WeaklyReversible) {x₀ : Concentration S} (hx₀ : x₀.Positive) :
+    ∃ (γ : ℝ → Concentration S) (η M : ℝ),
+      0 < η ∧ η ≤ M ∧ γ 0 = x₀ ∧
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt γ (N.massActionVectorField κ (γ t)) t) ∧
+      (∀ t : ℝ, 0 ≤ t → ∀ s : S, η ≤ γ t s ∧ γ t s ≤ M) := by
+  set n := Fintype.card S with hn
+  rcases Nat.eq_zero_or_pos n with hn0 | hnpos
+  · refine ⟨fun _ => x₀, 1, 1, one_pos, le_rfl, rfl, fun t _ => ?_, fun _ _ s => ?_⟩
+    · have hzero : N.massActionVectorField κ x₀ = 0 := by
+        funext s; exact absurd (Fintype.card_pos_iff.mpr ⟨s⟩) (by omega)
+      rw [hzero]; exact hasDerivAt_const t x₀
+    · exact absurd (Fintype.card_pos_iff.mpr ⟨s⟩) (by omega)
+  obtain ⟨e⟩ : Nonempty (S ≃ Fin n) := ⟨Fintype.equivFin S⟩
+  let D : Complex S × Complex S → Fin n → ℝ :=
+    fun p q => ((p.1 (e.symm q) : ℝ) - p.2 (e.symm q))
+  let H : Finset (Fin n → ℝ) :=
+    (Finset.univ : Finset (Equiv.Perm (Fin n))).biUnion
+      fun ρp => (N.complexes ×ˢ N.complexes).image fun p => D p ∘ ρp
+  have hsym : ∀ h ∈ H, ∀ ρ' : Equiv.Perm (Fin n), h ∘ ρ' ∈ H := by
+    intro h hh ρ'
+    simp only [H, mem_biUnion, mem_univ, true_and, mem_image] at hh ⊢
+    obtain ⟨ρp, p, hp, rfl⟩ := hh
+    exact ⟨ρp * ρ', p, hp, by funext q; simp⟩
+  have hDmem : ∀ c ∈ N.complexes, ∀ c' ∈ N.complexes, D (c, c') ∈ H := by
+    intro c hc c' hc'
+    simp only [H, mem_biUnion, mem_univ, true_and, mem_image]
+    exact ⟨1, (c, c'), mem_product.mpr ⟨hc, hc'⟩, by funext q; simp⟩
+  set Krate : ℝ := (∑ r : N.R, κ.k r) + 1
+  set Lrate : ℝ := (∑ r : N.R, 1 / κ.k r) + 1
+  have hKpos : 0 < Krate := by
+    have : 0 ≤ ∑ r : N.R, κ.k r := sum_nonneg fun r _ => (κ.positive r).le
+    linarith
+  have hLpos : 0 < Lrate := by
+    have : 0 ≤ ∑ r : N.R, 1 / κ.k r := sum_nonneg fun r _ => (one_div_pos.mpr (κ.positive r)).le
+    linarith
+  set ρ : ℝ := min (1 / Krate) (1 / Lrate)
+  have hρpos : 0 < ρ := lt_min (one_div_pos.mpr hKpos) (one_div_pos.mpr hLpos)
+  set δ : ℝ := (Fintype.card N.R : ℝ) / ρ ^ 2 with hδdef
+  have hδ : ∀ i j : N.R, (Fintype.card N.R : ℝ) * κ.k i ≤ exp δ * κ.k j := by
+    intro i j
+    have hR : (0 : ℝ) ≤ (Fintype.card N.R : ℝ) := Nat.cast_nonneg _
+    have hki : κ.k i ≤ 1 / ρ := by
+      have h1 : κ.k i ≤ Krate := by
+        have := single_le_sum (f := fun r => κ.k r) (fun r _ => (κ.positive r).le) (mem_univ i)
+        linarith
+      have h2 : Krate ≤ 1 / ρ := by
+        rw [le_div_iff₀ hρpos]
+        have := (le_div_iff₀ hKpos).mp (min_le_left (1 / Krate) (1 / Lrate))
+        linarith
+      linarith
+    have hkj : ρ ≤ κ.k j := by
+      have h1 : 1 / κ.k j ≤ Lrate := by
+        have := single_le_sum (f := fun r => 1 / κ.k r)
+          (fun r _ => (one_div_pos.mpr (κ.positive r)).le) (mem_univ j)
+        linarith
+      have h2 : 1 / Lrate ≤ κ.k j := by
+        rw [div_le_iff₀ hLpos]
+        have := (div_le_iff₀ (κ.positive j)).mp h1
+        linarith
+      exact le_trans (min_le_right _ _) h2
+    have hδle : δ ≤ exp δ := by linarith [add_one_le_exp δ]
+    have h1 : (Fintype.card N.R : ℝ) * κ.k i ≤ (Fintype.card N.R : ℝ) * (1 / ρ) :=
+      mul_le_mul_of_nonneg_left hki hR
+    have h2 : (Fintype.card N.R : ℝ) * (1 / ρ) = δ * ρ := by rw [hδdef]; field_simp
+    have h3 : δ * ρ ≤ exp δ * κ.k j := mul_le_mul hδle hkj hρpos.le (exp_pos δ).le
+    linarith
+  have htr : ∀ (a x : S → ℝ), fdot (a ∘ e.symm) (x ∘ e.symm) = ∑ s, a s * x s := by
+    intro a x; unfold fdot; exact Equiv.sum_comp e.symm (fun s => a s * x s)
+  have htrlog : ∀ (h : Fin n → ℝ) (x : S → ℝ),
+      ∑ q, h q * log (x (e.symm q)) = ∑ s, h (e s) * log (x s) := by
+    intro h x; rw [← Equiv.sum_comp e (fun q => h q * log (x (e.symm q)))]; simp
+  obtain ⟨ι, hFι, hNι, a, b, R', η, M, hR', hη, hηM, hstart, hbox, hband, hvalid⟩ :=
+    exists_compact_wr_region (by omega : 1 ≤ n) H hsym δ (x₀ ∘ e.symm) (fun q => hx₀ _)
+  have : Fintype ι := hFι
+  have : Nonempty ι := hNι
+  set B : ℝ := 2 * M with hBdef
+  have hBnn : 0 ≤ B := by linarith
+  obtain ⟨Klip, Mbd, hlip, hbd⟩ := N.exists_cutoff κ hBnn
+  obtain ⟨γ, hγ0, hγd⟩ := ODE.exists_isIntegralCurve hlip hbd x₀
+  let aS : ι → S → ℝ := fun i s => a i (e s)
+  have hdotS : ∀ i (x : S → ℝ), fdot (a i) (x ∘ e.symm) = ∑ s, aS i s * x s := by
+    intro i x
+    have : a i = aS i ∘ e.symm := by funext q; simp [aS]
+    rw [this, htr]
+  let L : ι → ((S → ℝ) →L[ℝ] ℝ) := fun i =>
+    -∑ s, aS i s • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : S => ℝ) s
+  have hLapp : ∀ i (x : S → ℝ), L i x = -∑ s, aS i s * x s := by
+    intro i x; simp [L, smul_eq_mul]
+  let b' : ι → ℝ := fun i => -b i
+  have hγcont : ContinuousOn γ (Set.Ici 0) := fun t _ =>
+    (hγd t).continuousAt.continuousWithinAt
+  have hinv := barrier_le_of_local_descent_in_band (L := L) (b := b') (R := 0) (R' := R') hR'
+    hγcont (fun t _ => hγd t) (by
+      rw [barrier_le_iff]
+      intro i
+      rw [hLapp]
+      have := hstart i
+      rw [← hγ0] at this
+      rw [hdotS] at this
+      simp only [b']
+      linarith) (by
+      intro t _ hlev hband_t i hact
+      set x := γ t with hx
+      set σ := barrier L b' x with hσ
+      have hall : ∀ i', b i' - σ ≤ fdot (a i') (x ∘ e.symm) := by
+        intro i'
+        have := le_barrier L b' x i'
+        rw [hLapp, hdotS] at *
+        simp only [b'] at this
+        linarith
+      have hacteq : fdot (a i) (x ∘ e.symm) = b i - σ := by
+        rw [hLapp] at hact
+        rw [hdotS]
+        simp only [b'] at hact
+        linarith
+      have hband_x : ∀ s : S, 0 < x s ∧ x s ≤ B := fun s => by
+        have h1 := hband (x ∘ e.symm) (fun i' => by linarith [hall i']) (e s)
+        simpa [hBdef] using h1
+      have hxpos : Concentration.Positive x := fun s => (hband_x s).1
+      have hclamp : clampBox B x = x := clampBox_eq_of_mem fun s => by
+        rw [abs_le]; exact ⟨by linarith [(hband_x s).1], (hband_x s).2⟩
+      have hv := hvalid σ hlev hband_t (x ∘ e.symm) hall i hacteq
+      have hnn := N.dot_massActionField_nonneg_of_weaklyReversible κ hwr hxpos (aS i) δ hδ (by
+        intro c hc c' hc' hneg
+        have hmem := hDmem c hc c' hc'
+        have hdot : fdot (a i) (D (c, c')) = ∑ s, aS i s * ((c s : ℝ) - c' s) := by
+          have : D (c, c') = (fun s => ((c s : ℝ) - c' s)) ∘ e.symm := rfl
+          rw [this, hdotS]
+        have := hv (D (c, c')) hmem (by rw [hdot]; exact hneg)
+        simp only [Function.comp_apply] at this
+        rw [htrlog] at this
+        simpa [D] using this)
+      rw [hLapp, Function.comp_apply, hclamp]
+      linarith)
+  have hconf : ∀ t : ℝ, 0 ≤ t → ∀ s : S, η ≤ γ t s ∧ γ t s ≤ M := by
+    intro t ht s
+    have hb := hinv t ht
+    rw [barrier_le_iff] at hb
+    have hin : ∀ i, b i ≤ fdot (a i) (γ t ∘ e.symm) := by
+      intro i
+      have := hb i
+      rw [hLapp] at this
+      rw [hdotS]
+      simp only [b'] at this
+      linarith
+    have := hbox _ hin (e s)
+    simpa using this
+  refine ⟨γ, η, M, hη, hηM, hγ0, fun t ht => ?_, hconf⟩
+  have hclamp : clampBox B (γ t) = γ t := clampBox_eq_of_mem fun s => by
+    have ⟨hlo, hhi⟩ := hconf t ht s
+    rw [abs_le]; exact ⟨by linarith, by linarith⟩
+  have hd := hγd t
+  simpa only [Function.comp_apply, hclamp] using hd
+
+/-- **Unconditional uniqueness of forward solutions for weakly reversible mass-action systems.**
+Any two genuine forward solutions from the same positive initial state `x₀` agree for all `t ≥ 0`. -/
+theorem weaklyReversible_unique_forward_solution (N : Network S) (κ : N.RateConstants)
+    (hwr : N.WeaklyReversible) {x₀ : Concentration S} (hx₀ : x₀.Positive)
+    {γ₁ γ₂ : ℝ → Concentration S} (hγ₁0 : γ₁ 0 = x₀) (hγ₂0 : γ₂ 0 = x₀)
+    (hsol₁ : ∀ t : ℝ, 0 ≤ t → HasDerivAt γ₁ (N.massActionVectorField κ (γ₁ t)) t)
+    (hsol₂ : ∀ t : ℝ, 0 ≤ t → HasDerivAt γ₂ (N.massActionVectorField κ (γ₂ t)) t) :
+    ∀ t : ℝ, 0 ≤ t → γ₁ t = γ₂ t := by
+  obtain ⟨η, M, hη, hηM, hconf⟩ := N.weaklyReversible_confined_uniform κ hwr hx₀
+  have hMnn : 0 ≤ M := by linarith
+  have hboxOf : ∀ γ : ℝ → Concentration S, γ 0 = x₀ →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt γ (N.massActionVectorField κ (γ t)) t) →
+      ∀ t : ℝ, 0 ≤ t → ∀ s : S, |γ t s| ≤ M := fun γ h0 hsol t ht s => by
+    have ⟨hlo, hhi⟩ := hconf γ h0 hsol t ht s
+    rw [abs_le]; exact ⟨by linarith, hhi⟩
+  exact N.genuineOrbit_unique_of_box κ hMnn hsol₁ hsol₂
+    (hboxOf γ₁ hγ₁0 hsol₁) (hboxOf γ₂ hγ₂0 hsol₂) (by rw [hγ₁0, hγ₂0])
 
 /-- **The Boundedness Conjecture for weakly reversible mass-action systems.**
 Every forward solution starting at a positive state is bounded above for all `t ≥ 0`. -/
@@ -353,6 +539,29 @@ theorem N_bounded_and_persistent (κ : N.RateConstants) {γ : ℝ → Concentrat
     ∃ η M : ℝ, 0 < η ∧ η ≤ M ∧ ∀ t : ℝ, 0 ≤ t → ∀ s : Fin 3, η ≤ γ t s ∧ γ t s ≤ M := by
   obtain ⟨η, M, hη, hηM, hconf⟩ := N.weaklyReversible_confined_uniform κ N_weaklyReversible hγ0
   exact ⟨η, M, hη, hηM, hconf γ rfl hsol⟩
+
+/-- `N` is not subconservative: reaction `0` (`0 → A`) strictly increases every positive weight. -/
+theorem N_not_isSubconservative : ¬ N.IsSubconservative := by
+  rintro ⟨w, hwpos, hwnonpos⟩
+  have h0 := hwnonpos ⟨0, by decide⟩
+  simp only [Fin.sum_univ_three, reactionVector_apply, N, c0, cA] at h0
+  have : 0 < w 0 := hwpos 0
+  norm_num at h0
+  linarith
+
+/-- `N` is not conservative. -/
+theorem N_not_isConservative : ¬ N.IsConservative :=
+  fun hcons => N_not_isSubconservative (N.isSubconservative_of_isConservative hcons)
+
+/-- Every positive initial state of `N` has a genuine global forward solution confined to a
+compact positive box `[η, M]³`. -/
+theorem N_exists_global_confined_solution (κ : N.RateConstants) {x₀ : Concentration (Fin 3)}
+    (hx₀ : x₀.Positive) :
+    ∃ (γ : ℝ → Concentration (Fin 3)) (η M : ℝ),
+      0 < η ∧ η ≤ M ∧ γ 0 = x₀ ∧
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt γ (N.massActionVectorField κ (γ t)) t) ∧
+      (∀ t : ℝ, 0 ≤ t → ∀ s : Fin 3, η ≤ γ t s ∧ γ t s ≤ M) :=
+  N.weaklyReversible_exists_global_confined_solution κ N_weaklyReversible hx₀
 
 end ThreeSpeciesRankThreeTwoLinkageExample
 

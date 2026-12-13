@@ -3904,6 +3904,101 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.ThreeSpeciesRankTwoCatalyticExample.N_structurallyPersistent
 
+-- D12
+/-- info: 'CRNT.Persistence.exists_compact_wr_region' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Persistence.exists_compact_wr_region
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_confined_varK_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_confined_varK_uniform
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_confined_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_confined_uniform
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_forward_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_forward_bounded
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_forward_floor_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_forward_floor_unconditional
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_omegaPoint_positive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_omegaPoint_positive
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_structurallyPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_structurallyPersistent
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_structurallyPersistentStd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_structurallyPersistentStd
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_structurallyOmegaPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_structurallyOmegaPersistent
+
+-- D12
+/-- info: 'CRNT.Network.persistenceConjectureStrong_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.persistenceConjectureStrong_unconditional
+
+-- D12
+/-- info: 'CRNT.Network.persistenceConjecture_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.persistenceConjecture_unconditional
+
+-- D12
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_structurallyPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_structurallyPersistent
+
+-- D12
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_bounded_and_persistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_bounded_and_persistent
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_exists_global_confined_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_exists_global_confined_solution
+
+-- D12
+/-- info: 'CRNT.Network.weaklyReversible_unique_forward_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_unique_forward_solution
+
+-- D12
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isSubconservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isSubconservative
+
+-- D12
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isConservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isConservative
+
+-- D12
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_exists_global_confined_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_exists_global_confined_solution
+
 -- D13
 /-- info: 'CRNT.Network.isCompact_nonnegativeCompatibilityClass_of_strictPSemiflow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

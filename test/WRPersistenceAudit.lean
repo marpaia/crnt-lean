@@ -149,3 +149,23 @@ systems in arbitrary dimension (resolving D12). -/
 /-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_bounded_and_persistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_bounded_and_persistent
+
+/-- info: 'CRNT.Network.weaklyReversible_exists_global_confined_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_exists_global_confined_solution
+
+/-- info: 'CRNT.Network.weaklyReversible_unique_forward_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.weaklyReversible_unique_forward_solution
+
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isSubconservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isSubconservative
+
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isConservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_not_isConservative
+
+/-- info: 'CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_exists_global_confined_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankThreeTwoLinkageExample.N_exists_global_confined_solution
