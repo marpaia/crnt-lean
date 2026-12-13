@@ -4689,6 +4689,81 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Oscillation.AnnularLimitCycleExample.exists_periodicTrajectory
 
+-- D18
+/-- info: 'CRNT.Planar.canonicalFlowRegularityTarget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.canonicalFlowRegularityTarget
+
+-- D18
+/-- info: 'CRNT.Dynamics.massActionFlowSmoothDependence_of_family' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Dynamics.massActionFlowSmoothDependence_of_family
+
+-- D18
+/-- info: 'CRNT.Planar.rectangle_crossing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.rectangle_crossing
+
+-- D18
+/-- info: 'CRNT.Planar.janiszewski_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.janiszewski_unbounded
+
+-- D18
+/-- info: 'CRNT.Planar.arc_non_separation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.arc_non_separation
+
+-- D18
+/-- info: 'CRNT.Planar.jordanSeparationTarget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.jordanSeparationTarget
+
+-- D18
+/-- info: 'CRNT.Planar.basicStraightEdgeJordanSideTarget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.basicStraightEdgeJordanSideTarget
+
+-- D18
+/-- info: 'CRNT.Planar.consecutiveCrossings_laterReturn_same_sign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.consecutiveCrossings_laterReturn_same_sign
+
+-- D18
+/-- info: 'CRNT.Planar.straightEdgeJordanSideTarget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.straightEdgeJordanSideTarget
+
+-- D18
+/-- info: 'CRNT.Planar.canonicalPoincareBendixsonKernelBundle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.canonicalPoincareBendixsonKernelBundle
+
+-- D18
+/-- info: 'CRNT.Planar.unconditional_omegaSet_contains_periodicOrbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.unconditional_omegaSet_contains_periodicOrbit
+
+-- D18
+/-- info: 'CRNT.Planar.unconditional_eq_orbitSet_of_minimal_invariant_subset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.unconditional_eq_orbitSet_of_minimal_invariant_subset
+
+-- D18
+/-- info: 'CRNT.Planar.unconditional_omegaSet_no_nonregular_minimal_subset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Planar.unconditional_omegaSet_no_nonregular_minimal_subset
+
+-- D18
+/-- info: 'CRNT.Oscillation.unconditional_rankTwo_no_nonregular_minimal_subset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.unconditional_rankTwo_no_nonregular_minimal_subset
+
+-- D18
+/-- info: 'CRNT.Oscillation.unconditional_lotka_longTimeBehaviour_is_periodicOrbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.unconditional_lotka_longTimeBehaviour_is_periodicOrbit
+
 -- D19
 /-- info: 'ODE.graphTransform_discrete_invariant_and_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

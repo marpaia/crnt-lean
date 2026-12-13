@@ -61,6 +61,7 @@ import CRNT.Dynamics.FirstOrderGAC
 import CRNT.Dynamics.FlowConstruction
 import CRNT.Dynamics.FlowDifferentiable
 import CRNT.Dynamics.FlowSmoothDependence
+import CRNT.Dynamics.FlowSmoothDependenceComplete
 import CRNT.Dynamics.FlowSmoothDependenceProof
 import CRNT.Dynamics.ForwardInvariance
 import CRNT.Dynamics.GACCertificate

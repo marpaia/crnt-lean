@@ -35,6 +35,7 @@ import CRNT.Oscillation.PlanarDulac
 import CRNT.Oscillation.PlanarFloquetAttraction
 import CRNT.Oscillation.PlanarFlowBox
 import CRNT.Oscillation.PlanarFrontier
+import CRNT.Oscillation.PlanarJordanLocalSide
 import CRNT.Oscillation.PlanarJordanSeparation
 import CRNT.Oscillation.PlanarLateSectionReturn
 import CRNT.Oscillation.PlanarMinimalSet
