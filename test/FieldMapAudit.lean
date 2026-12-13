@@ -6019,6 +6019,26 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.fluctuation_uniform_concentration_and_second_moment
 
+-- P9
+/-- info: 'CRNT.Network.kurtz_cle_fluid_pathwise_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kurtz_cle_fluid_pathwise_bound
+
+-- P9
+/-- info: 'CRNT.Network.kurtz_fluctuation_lna_pathwise_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.kurtz_fluctuation_lna_pathwise_bound
+
+-- P9
+/-- info: 'CRNT.Network.lnaDiffusionMatrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.lnaDiffusionMatrix
+
+-- P9
+/-- info: 'CRNT.Network.lnaDiffusionMatrix_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.lnaDiffusionMatrix_posSemidef
+
 -- P10
 /-- info: 'CRNT.Network.canFire_iff_stochasticMassActionRate_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

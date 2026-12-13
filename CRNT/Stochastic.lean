@@ -66,6 +66,7 @@ import CRNT.Stochastic.KernelStationary
 import CRNT.Stochastic.KernelSupport
 import CRNT.Stochastic.KurtzFluidLimit
 import CRNT.Stochastic.KurtzLLN
+import CRNT.Stochastic.KurtzLangevinProcess
 import CRNT.Stochastic.KurtzPathwise
 import CRNT.Stochastic.KurtzProcessLLN
 import CRNT.Stochastic.KurtzScaling
