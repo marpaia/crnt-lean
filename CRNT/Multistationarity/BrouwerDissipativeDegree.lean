@@ -52,8 +52,8 @@ slices are dissipative (`F(x[i ↦ a i])_i > 0`, `F(x[i ↦ b i])_i < 0`) and re
 * `CRNT.TriangularDegree.TriangularDissipativeSystem.three_zeros_of_opposite_sign`: if any zero
   has Jacobian determinant sign opposite to `(-1)^n`, there are at least 3 distinct zeros.
 * `CRNT.TriangularDegree.TriangularDissipativeSystem.homotopy_invariant`: any two `n`-dimensional
-  triangular dissipative systems on the same box have the same signed degree `(-1)^n`, even across
-  singular intermediate slices.
+  triangular dissipative systems have the same signed degree `(-1)^n`, even across singular
+  intermediate slices.
 -/
 
 open Filter Set Topology
@@ -311,9 +311,9 @@ theorem exists_positiveSteadyState_of_conservative_noBoundary
     (N.isCompact_nonnegativeCompatibilityClass_of_strictPSemiflow hw hx₀) hnoBdry
 
 /-- **Arbitrary-dimension Brouwer steady-state existence for box-dissipative CRNs.**
-If `B = {x | ∀ s, 0 ≤ x s ∧ x s ≤ U s}` is a compact coordinate box containing `x₀` and the
-mass-action field points inward on every upper face (`x s = U s → F(x)_s ≤ 0`) throughout
-`K = N.nonnegativeCompatibilityClass x₀ ∩ {x | ∀ s, x s ≤ U s}`, then `K` contains a nonnegative
+If `Box = {x | ∀ s, 0 ≤ x s ∧ x s ≤ U s}` is a compact coordinate box containing `x₀` and the
+mass-action field points inward on every upper face of `Box` (`x ∈ Box → x s = U s → F(x)_s ≤ 0`),
+then `K = N.nonnegativeCompatibilityClass x₀ ∩ {x | ∀ s, x s ≤ U s}` contains a nonnegative
 mass-action steady state. -/
 theorem exists_nonnegativeSteadyState_of_boxDissipative
     (N : Network S) (κ : N.RateConstants) {x₀ U : Concentration S}
@@ -1034,6 +1034,123 @@ theorem homotopy_invariant {n : ℕ}
   rw [sys₀.signedCount_eq_neg_one_pow Z₀ hZ₀, sys₁.signedCount_eq_neg_one_pow Z₁ hZ₁]
 
 end TriangularDissipativeSystem
+
+/-! ### Concrete 2D cascade non-vacuity example with 3 zeros -/
+
+namespace Cascade2DExample
+
+/-- Concrete 2D lower-triangular dissipative system on `[0, 4] × [0, 6]`:
+`F₀(x₀, x₁) = -(x₀ - 1)(x₀ - 2)(x₀ - 3)`, `F₁(x₀, x₁) = (x₀ + 1) - x₁`,
+with three regular interior zeros `(1, 2)`, `(2, 3)`, `(3, 4)` and opposite-sign zero `(2, 3)`. -/
+def sys : TriangularDissipativeSystem 2 where
+  a := ![0, 0]
+  b := ![4, 6]
+  hab := fun i => by fin_cases i <;> norm_num
+  F := fun x => ![-(x 0 - 1) * (x 0 - 2) * (x 0 - 3), (x 0 + 1) - x 1]
+  dF := fun x => ![
+    -((x 0 - 2) * (x 0 - 3) + (x 0 - 1) * (x 0 - 3) + (x 0 - 1) * (x 0 - 2)),
+    -1]
+  triangular := fun x y i h => by
+    fin_cases i
+    · have h0 : x 0 = y 0 := h 0 (le_refl 0)
+      simp [h0]
+    · have h0 : x 0 = y 0 := h 0 (by decide)
+      have h1 : x 1 = y 1 := h 1 (le_refl 1)
+      simp [h0, h1]
+  dF_triangular := fun x y i h => by
+    fin_cases i
+    · have h0 : x 0 = y 0 := h 0 (le_refl 0)
+      simp [h0]
+    · simp
+  hasDerivAt_diag := fun x _ i => by
+    fin_cases i
+    · dsimp only
+      have hfun : (fun t : ℝ =>
+          (![-(Function.update x 0 t 0 - 1) * (Function.update x 0 t 0 - 2) *
+              (Function.update x 0 t 0 - 3),
+            Function.update x 0 t 0 + 1 - Function.update x 0 t 1] : Fin 2 → ℝ) 0) =
+          fun t => -(t - 1) * (t - 2) * (t - 3) := by
+        ext t; simp
+      change HasDerivAt (fun t : ℝ =>
+          (![-(Function.update x 0 t 0 - 1) * (Function.update x 0 t 0 - 2) *
+              (Function.update x 0 t 0 - 3),
+            Function.update x 0 t 0 + 1 - Function.update x 0 t 1] : Fin 2 → ℝ) 0)
+        (-((x 0 - 2) * (x 0 - 3) + (x 0 - 1) * (x 0 - 3) + (x 0 - 1) * (x 0 - 2))) (x 0)
+      rw [hfun]
+      have h1 : HasDerivAt (fun t : ℝ => t - 1) 1 (x 0) := (hasDerivAt_id (x 0)).sub_const 1
+      have h2 : HasDerivAt (fun t : ℝ => t - 2) 1 (x 0) := (hasDerivAt_id (x 0)).sub_const 2
+      have h3 : HasDerivAt (fun t : ℝ => t - 3) 1 (x 0) := (hasDerivAt_id (x 0)).sub_const 3
+      have hd := ((h1.neg.mul h2).mul h3)
+      convert hd using 1
+      simp only [Pi.neg_apply, Pi.mul_apply]
+      ring
+    · dsimp only
+      have hfun : (fun t : ℝ =>
+          (![-(Function.update x 1 t 0 - 1) * (Function.update x 1 t 0 - 2) *
+              (Function.update x 1 t 0 - 3),
+            Function.update x 1 t 0 + 1 - Function.update x 1 t 1] : Fin 2 → ℝ) 1) =
+          fun t => (x 0 + 1) - t := by
+        ext t; simp
+      change HasDerivAt (fun t : ℝ =>
+          (![-(Function.update x 1 t 0 - 1) * (Function.update x 1 t 0 - 2) *
+              (Function.update x 1 t 0 - 3),
+            Function.update x 1 t 0 + 1 - Function.update x 1 t 1] : Fin 2 → ℝ) 1)
+        (-1) (x 1)
+      rw [hfun]
+      have hd : HasDerivAt (fun t : ℝ => (x 0 + 1) - t) (0 - 1) (x 1) :=
+        (hasDerivAt_const (x 1) (x 0 + 1)).sub (hasDerivAt_id (x 1))
+      convert hd using 1
+      norm_num
+  dissipative_left := fun x hx i => by
+    fin_cases i
+    · simp
+    · have hx0 : 0 ≤ x 0 := (hx 0).1
+      simp; linarith
+  dissipative_right := fun x hx i => by
+    fin_cases i
+    · simp; norm_num
+    · have hx0 : x 0 ≤ 4 := (hx 0).2
+      simp; linarith
+  regular := fun x _ h0 i => by
+    have h00 : -(x 0 - 1) * (x 0 - 2) * (x 0 - 3) = 0 := by simpa using h0 0
+    have hcases : x 0 = 1 ∨ x 0 = 2 ∨ x 0 = 3 := by
+      rcases mul_eq_zero.mp h00 with h12 | h3
+      · rcases mul_eq_zero.mp h12 with h1 | h2
+        · left; linarith
+        · right; left; linarith
+      · right; right; linarith
+    fin_cases i
+    · rcases hcases with hx | hx | hx <;> (simp [hx]; norm_num)
+    · simp
+
+/-- The middle zero `x₀ = (2, 3)` lies in `sys.zeroSet` and has opposite sign `detSign = -1`. -/
+theorem middle_zero_opposite_sign :
+    (![(2 : ℝ), 3] : Fin 2 → ℝ) ∈ sys.zeroSet ∧
+    sys.detSign ![(2 : ℝ), 3] = -((-1 : ℤ) ^ 2) := by
+  refine ⟨⟨fun i => ?_, fun i => ?_⟩, ?_⟩
+  · fin_cases i
+    · simp [sys]; norm_num
+    · simp [sys]; norm_num
+  · fin_cases i
+    · simp [sys]
+    · simp [sys]; norm_num
+  · simp [TriangularDissipativeSystem.detSign, sys, Fin.prod_univ_two]
+    norm_num
+
+/-- **Non-vacuity**: `Cascade2DExample.sys` has exact signed degree `(-1)^2 = 1`, an odd number
+of zeros, and at least 3 distinct zeros via `three_zeros_of_opposite_sign`. -/
+theorem degree_odd_and_three_zeros :
+    ∃ Z : Finset (Fin 2 → ℝ), (∀ x, x ∈ Z ↔ x ∈ sys.zeroSet) ∧
+      (∑ x ∈ Z, sys.detSign x) = 1 ∧ Odd Z.card ∧ 3 ≤ Z.card := by
+  classical
+  let Z : Finset (Fin 2 → ℝ) := sys.zeros_finite.toFinset
+  have hZ : ∀ x, x ∈ Z ↔ x ∈ sys.zeroSet := fun x => Set.Finite.mem_toFinset _
+  have hmid := middle_zero_opposite_sign
+  refine ⟨Z, hZ, ?_, sys.card_zeros_odd Z hZ,
+    sys.three_zeros_of_opposite_sign Z hZ ((hZ _).mpr hmid.1) hmid.2⟩
+  simpa using sys.signedCount_eq_neg_one_pow Z hZ
+
+end Cascade2DExample
 
 end TriangularDegree
 

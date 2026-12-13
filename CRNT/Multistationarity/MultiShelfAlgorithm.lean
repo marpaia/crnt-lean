@@ -29,8 +29,9 @@ Algorithm) in three directions:
    `ShelfRationalCert.isValid`) with proved soundness theorems
    (`ShelfRationalCert.sound_doaFeasible`, `ShelfRationalCert.sound_adaFeasible`,
    `ShelfRationalCert.sound_hasMultistationarityCapacity`,
-   `ShelfRationalCert.sound_shelfDependenceFamily`) and a `decide`-verified concrete instance
-   (`DOARationalExample.cert_valid`, `DOARationalExample.hasCapacity`).
+   `ShelfRationalCert.sound_shelfDependenceFamily`) and kernel-verified concrete 1-shelf and
+   2-shelf instances (`DOARationalExample.cert_valid`, `DOARationalExample.hasCapacity`,
+   `TwoShelfRationalExample.cert_valid`, `TwoShelfRationalExample.hasCapacity`).
 -/
 
 namespace CRNT
@@ -427,7 +428,7 @@ theorem sound_shelfDependenceFamily {N : Network S} {k : ℕ}
 
 end ShelfRationalCert
 
-/-! ## Part 4: Concrete `decide`-verified rational DOA / ADA certificate (non-vacuity) -/
+/-! ## Part 4: Concrete kernel-verified rational DOA / ADA certificates (non-vacuity) -/
 
 namespace DOARationalExample
 
@@ -489,6 +490,86 @@ theorem adaFeasible : N.ADAFeasible :=
   cert.sound_adaFeasible cert_valid
 
 end DOARationalExample
+
+namespace TwoShelfRationalExample
+
+/-- A 2-species, 6-reaction, 2-shelf network:
+- Shelf 0 (pairing `0` at `μ = (1, -1)`): `0 → A`, `0 → B`, `A + B → 0`
+- Shelf 1 (pairing `1` at `μ = (1, -1)`): `A → 2A`, `A → A + B`, `2A + B → A`. -/
+def N : Network (Fin 2) where
+  R := Fin 6
+  decEqR := inferInstance
+  fintypeR := inferInstance
+  reaction
+    | 0 => ⟨fun _ => 0, fun i => if i = 0 then 1 else 0⟩
+    | 1 => ⟨fun _ => 0, fun i => if i = 1 then 1 else 0⟩
+    | 2 => ⟨fun _ => 1, fun _ => 0⟩
+    | 3 => ⟨fun i => if i = 0 then 1 else 0, fun i => if i = 0 then 2 else 0⟩
+    | 4 => ⟨fun i => if i = 0 then 1 else 0, fun _ => 1⟩
+    | 5 => ⟨fun i => if i = 0 then 2 else 1, fun i => if i = 0 then 1 else 0⟩
+
+/-- A genuine 2-shelf (`k = 2`) rational certificate with distinct shelf pairings `0` and `1`. -/
+def cert : N.ShelfRationalCert 2 where
+  μ := ![1, -1]
+  σCoeff := ![1, -1, 0, 0, 0, 0]
+  flux := ![1, 1, 1, 1, 1, 1]
+  shelfOf := ![0, 0, 0, 1, 1, 1]
+  pairingVal := ![0, 1]
+
+/-- Verified by kernel reduction (no `native_decide`), exercising `k = 2` distinct shelves. -/
+theorem cert_valid : cert.isValid = true := by
+  simp only [ShelfRationalCert.isValid, decide_eq_true_eq]
+  refine ⟨⟨0, by decide⟩, ?_, ?_, ?_, ?_, ?_⟩
+  · intro s
+    fin_cases s
+    · dsimp only
+      have h0 : cert.stoichVec 0 = 1 := by
+        change ∑ r : Fin 6, cert.σCoeff r * N.reactionVectorQ r 0 = 1
+        simp [cert, reactionVectorQ, N, Fin.sum_univ_six]
+      change (0 < cert.stoichVec 0 ↔ 0 < cert.μ 0) ∧ (cert.stoichVec 0 < 0 ↔ cert.μ 0 < 0)
+      rw [h0]; simp [cert]
+    · dsimp only
+      have h1 : cert.stoichVec 1 = -1 := by
+        change ∑ r : Fin 6, cert.σCoeff r * N.reactionVectorQ r 1 = -1
+        simp [cert, reactionVectorQ, N, Fin.sum_univ_six]
+      change (0 < cert.stoichVec 1 ↔ 0 < cert.μ 1) ∧ (cert.stoichVec 1 < 0 ↔ cert.μ 1 < 0)
+      rw [h1]; simp [cert]
+  · intro r; fin_cases r <;> simp [cert]
+  · intro i
+    fin_cases i
+    · exact ⟨(0 : Fin 6), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
+    · exact ⟨(3 : Fin 6), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
+  · intro r
+    fin_cases r
+    · simp [cert, complexPairingQ, N]
+    · simp [cert, complexPairingQ, N]
+    · simp [cert, complexPairingQ, N, Fin.sum_univ_two]
+    · simp [cert, complexPairingQ, N]
+    · simp [cert, complexPairingQ, N]
+    · simp [cert, complexPairingQ, N, Fin.sum_univ_two]; norm_num
+  · intro i s
+    fin_cases i
+    · rw [ShelfRationalCert.shelf, Finset.sum_filter]
+      change ∑ r : Fin 6, (if cert.shelfOf r = 0 then cert.flux r * N.reactionVectorQ r s else 0) = 0
+      fin_cases s <;> simp [cert, reactionVectorQ, N, Fin.sum_univ_six]
+    · rw [ShelfRationalCert.shelf, Finset.sum_filter]
+      change ∑ r : Fin 6, (if cert.shelfOf r = 1 then cert.flux r * N.reactionVectorQ r s else 0) = 0
+      fin_cases s <;> simp [cert, reactionVectorQ, N, Fin.sum_univ_six]
+
+/-- Non-vacuity: the 2-shelf certificate proves multistationarity capacity for `N`. -/
+theorem hasCapacity : N.HasMultistationarityCapacity :=
+  cert.sound_hasMultistationarityCapacity cert_valid
+
+/-- Non-vacuity: the 2-shelf certificate proves `ADAFeasible` for `N`. -/
+theorem adaFeasible : N.ADAFeasible :=
+  cert.sound_adaFeasible cert_valid
+
+/-- Non-vacuity of the exponential Vandermonde criterion on the 2 distinct shelf pairings `0, 1`. -/
+theorem vandermonde_det_ne_zero : (vandermondeExpMatrix ![(0 : ℝ), 1]).det ≠ 0 := by
+  refine vandermondeExpMatrix_det_ne_zero fun i j hij => ?_
+  fin_cases i <;> fin_cases j <;> simp_all
+
+end TwoShelfRationalExample
 
 end Network
 

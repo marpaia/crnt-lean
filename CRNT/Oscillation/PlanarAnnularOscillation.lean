@@ -168,8 +168,127 @@ theorem minimal_invariant_eq_singleton_of_monotone_Icc {P : ℝ → ℝ} {a b : 
 
 /-! ## Part 2: Unconditional annular Poincaré–Bendixson periodic-orbit existence -/
 
-/-- A flow semigroup on a Banach space `E` equipped with a continuous Poincaré first-return map
-`P : [a, b] → [a, b]` on an equilibrium-free transversal section `r ↦ sectionPt r`. -/
+/-- Shift lemma for derivatives of `E`-valued curves: if `f` has derivative `f'` at `t - c`,
+then `s ↦ f (s - c)` has derivative `f'` at `t`. -/
+private theorem hasDerivAt_shift {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} {f' : E} {t c : ℝ} (hf : HasDerivAt f f' (t - c)) :
+    HasDerivAt (fun s => f (s - c)) f' t := by
+  have hd := hf.scomp t ((hasDerivAt_id t).sub_const c)
+  simpa only [Function.comp_def, id_eq, one_smul] using hd
+
+/-- Extend a forward-time closed orbit (`flow x₀ 0 = x₀`, `flow x₀ T = x₀`, `T > 0`, solving the
+autonomous ODE on `[0, ∞)`) to a global-in-`ℝ` smooth `PeriodicTrajectory`. -/
+private noncomputable def periodicTrajectoryOfClosedForwardOrbit {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {field : E → E} {flow : E → ℝ → E} {x₀ : E} {T : ℝ}
+    (hT : 0 < T) (h0 : flow x₀ 0 = x₀) (hclose : flow x₀ T = x₀)
+    (hsol : ∀ t : ℝ, 0 ≤ t → HasDerivAt (flow x₀) (field (flow x₀ t)) t)
+    (hne : field x₀ ≠ 0) : PeriodicTrajectory field := by
+  let γ : ℝ → E := fun t => flow x₀ (t - (⌊t / T⌋ : ℝ) * T)
+  have hγ_per : Function.Periodic γ T := by
+    intro t
+    dsimp [γ]
+    have hdiv : (t + T) / T = t / T + 1 := by field_simp [hT.ne']
+    rw [hdiv, Int.floor_add_one]
+    push_cast
+    ring_nf
+  have hγ_zero : γ 0 = x₀ := by
+    dsimp [γ]
+    simp [h0]
+  have hγ_sol : ∀ t : ℝ, HasDerivAt γ (field (γ t)) t := by
+    intro t
+    set k : ℤ := ⌊t / T⌋
+    have hk_le : (k : ℝ) * T ≤ t := (le_div_iff₀ hT).mp (Int.floor_le (t / T))
+    have hk_lt : t < ((k : ℝ) + 1) * T := (div_lt_iff₀ hT).mp (Int.lt_floor_add_one (t / T))
+    rcases eq_or_lt_of_le hk_le with hkt | hkt
+    · -- Case `t = k * T`: combine left derivative (`Iic t`) and right derivative (`Ici t`)
+      have hγt : γ t = x₀ := by
+        dsimp [γ]
+        have hsub : t - (k : ℝ) * T = 0 := by linarith
+        rw [hsub, h0]
+      have hright : HasDerivWithinAt γ (field x₀) (Set.Ici t) t := by
+        have hbase : HasDerivAt (fun s => flow x₀ (s - (k : ℝ) * T)) (field x₀) t := by
+          have hsub : t - (k : ℝ) * T = 0 := by linarith
+          have hf : HasDerivAt (flow x₀) (field x₀) (t - (k : ℝ) * T) := by
+            rw [hsub]; simpa [h0] using hsol 0 le_rfl
+          exact hasDerivAt_shift hf
+        have hev : γ =ᶠ[𝓝[Set.Ici t] t] fun s => flow x₀ (s - (k : ℝ) * T) := by
+          have hmem : Set.Ico t (t + T) ∈ 𝓝[Set.Ici t] t := Ico_mem_nhdsGE (by linarith)
+          filter_upwards [hmem] with s hs
+          dsimp [γ]
+          have hfl : ⌊s / T⌋ = k := by
+            rw [Int.floor_eq_iff]
+            exact ⟨(le_div_iff₀ hT).mpr (by linarith [hs.1]),
+              (div_lt_iff₀ hT).mpr (by linarith [hs.2])⟩
+          rw [hfl]
+        exact hbase.hasDerivWithinAt.congr_of_eventuallyEq hev (by
+          have hsub : t - (k : ℝ) * T = 0 := by linarith
+          rw [hγt, hsub, h0])
+      have hleft : HasDerivWithinAt γ (field x₀) (Set.Iic t) t := by
+        have hbase : HasDerivAt (fun s => flow x₀ (s - ((k : ℝ) - 1) * T)) (field x₀) t := by
+          have hsub : t - ((k : ℝ) - 1) * T = T := by linarith
+          have hf : HasDerivAt (flow x₀) (field x₀) (t - ((k : ℝ) - 1) * T) := by
+            rw [hsub]; simpa [hclose] using hsol T hT.le
+          exact hasDerivAt_shift hf
+        have hev : γ =ᶠ[𝓝[Set.Iic t] t] fun s => flow x₀ (s - ((k : ℝ) - 1) * T) := by
+          have hmem : Set.Ioc (t - T) t ∈ 𝓝[Set.Iic t] t := Ioc_mem_nhdsLE (by linarith)
+          filter_upwards [hmem] with s hs
+          rcases eq_or_lt_of_le hs.2 with heq | hslt
+          · rw [heq]
+            have hsub : t - ((k : ℝ) - 1) * T = T := by linarith
+            rw [hγt, hsub, hclose]
+          · dsimp [γ]
+            have hfl : ⌊s / T⌋ = k - 1 := by
+              rw [Int.floor_eq_iff]
+              exact ⟨(le_div_iff₀ hT).mpr (by push_cast; linarith [hs.1]),
+                (div_lt_iff₀ hT).mpr (by push_cast; linarith)⟩
+            rw [hfl]
+            push_cast
+            rfl
+        exact hbase.hasDerivWithinAt.congr_of_eventuallyEq hev (by
+          have hsub : t - ((k : ℝ) - 1) * T = T := by linarith
+          rw [hγt, hsub, hclose])
+      rw [hγt]
+      have hunion := hleft.union hright
+      rw [Set.Iic_union_Ici] at hunion
+      exact hunion.hasDerivAt Filter.univ_mem
+    · -- Case `(k : ℝ) * T < t < ((k : ℝ) + 1) * T`: `⌊s / T⌋` is locally constant
+      have hbase : HasDerivAt (fun s => flow x₀ (s - (k : ℝ) * T))
+          (field (flow x₀ (t - (k : ℝ) * T))) t :=
+        hasDerivAt_shift (hsol (t - (k : ℝ) * T) (by linarith))
+      have hev : γ =ᶠ[𝓝 t] fun s => flow x₀ (s - (k : ℝ) * T) := by
+        have hmem : Set.Ioo ((k : ℝ) * T) (((k : ℝ) + 1) * T) ∈ 𝓝 t := Ioo_mem_nhds hkt hk_lt
+        filter_upwards [hmem] with s hs
+        dsimp [γ]
+        have hfl : ⌊s / T⌋ = k := by
+          rw [Int.floor_eq_iff]
+          exact ⟨(le_div_iff₀ hT).mpr (by linarith [hs.1]),
+            (div_lt_iff₀ hT).mpr (by linarith [hs.2])⟩
+        rw [hfl]
+      exact hbase.congr_of_eventuallyEq hev
+  have hγ_nonconst : ∃ t : ℝ, γ t ≠ γ 0 := by
+    by_contra hcon
+    push Not at hcon
+    have hconst : γ = fun _ => γ 0 := funext hcon
+    have hd1 := hγ_sol 0
+    have hd0 : HasDerivAt γ 0 0 := by rw [hconst]; exact hasDerivAt_const 0 _
+    have h0' : field (γ 0) = 0 := hd1.unique hd0
+    rw [hγ_zero] at h0'
+    exact hne h0'
+  exact {
+    orbit := γ
+    period := T
+    period_pos := hT
+    solution := hγ_sol
+    periodic := hγ_per
+    nonconstant := hγ_nonconst
+  }
+
+/-- A forward-time flow semiflow on a Banach space `E` equipped with a continuous Poincaré
+first-return map `P : [a, b] → [a, b]` on an equilibrium-free transversal section `r ↦ sectionPt r`.
+Only forward-time existence (`0 ≤ t`) is required, so nonlinear polynomial ODEs (such as
+Stuart–Landau and mass-action kinetics, which may blow up in finite backward time) instantiate this
+structure directly. -/
 structure AnnularReturnFlow (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
   field : E → E
   flow : E → ℝ → E
@@ -183,8 +302,8 @@ structure AnnularReturnFlow (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ 
   returnMap_mapsTo : Set.MapsTo returnMap (Set.Icc a b) (Set.Icc a b)
   returnTime_pos : ∀ r ∈ Set.Icc a b, 0 < returnTime r
   flow_zero : ∀ x : E, flow x 0 = x
-  flow_solution : ∀ x : E, ∀ t : ℝ, HasDerivAt (flow x) (field (flow x t)) t
-  flow_semigroup : ∀ x : E, ∀ s t : ℝ, flow x (s + t) = flow (flow x s) t
+  flow_solution : ∀ x : E, ∀ t : ℝ, 0 ≤ t → HasDerivAt (flow x) (field (flow x t)) t
+  flow_semigroup : ∀ x : E, ∀ s t : ℝ, 0 ≤ s → 0 ≤ t → flow x (s + t) = flow (flow x s) t
   realizes : ∀ r ∈ Set.Icc a b, flow (sectionPt r) (returnTime r) = sectionPt (returnMap r)
   field_ne_zero : ∀ r ∈ Set.Icc a b, field (sectionPt r) ≠ 0
 
@@ -194,28 +313,13 @@ namespace AnnularReturnFlow
 `PeriodicTrajectory` of `F.field`. -/
 noncomputable def periodicTrajectoryOfFixedPoint {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (F : AnnularReturnFlow E) {r : ℝ} (hr : r ∈ Set.Icc F.a F.b)
-    (hfix : F.returnMap r = r) : PeriodicTrajectory F.field where
-  orbit := F.flow (F.sectionPt r)
-  period := F.returnTime r
-  period_pos := F.returnTime_pos r hr
-  solution := F.flow_solution (F.sectionPt r)
-  periodic := fun t => by
-    have hclose : F.flow (F.sectionPt r) (F.returnTime r) = F.sectionPt r := by
-      rw [F.realizes r hr, hfix]
-    calc F.flow (F.sectionPt r) (t + F.returnTime r)
-        = F.flow (F.sectionPt r) (F.returnTime r + t) := by rw [add_comm]
-      _ = F.flow (F.flow (F.sectionPt r) (F.returnTime r)) t := F.flow_semigroup _ _ _
-      _ = F.flow (F.sectionPt r) t := by rw [hclose]
-  nonconstant := by
-    by_contra hcon
-    push Not at hcon
-    have hconst : F.flow (F.sectionPt r) = fun _ => F.flow (F.sectionPt r) 0 := funext hcon
-    have hd1 := F.flow_solution (F.sectionPt r) 0
-    have hd0 : HasDerivAt (F.flow (F.sectionPt r)) 0 0 := by
-      rw [hconst]; exact hasDerivAt_const 0 _
-    have h0 : F.field (F.flow (F.sectionPt r) 0) = 0 := hd1.unique hd0
-    rw [F.flow_zero] at h0
-    exact F.field_ne_zero r hr h0
+    (hfix : F.returnMap r = r) : PeriodicTrajectory F.field :=
+  periodicTrajectoryOfClosedForwardOrbit
+    (F.returnTime_pos r hr)
+    (F.flow_zero (F.sectionPt r))
+    (by rw [F.realizes r hr, hfix])
+    (F.flow_solution (F.sectionPt r))
+    (F.field_ne_zero r hr)
 
 /-- **Unconditional annular Poincaré–Bendixson periodic-orbit existence.**
 Any flow with a continuous return map `P : [a, b] → [a, b]` on an equilibrium-free transversal
@@ -495,6 +599,226 @@ theorem orbit_converges_to_one {r₀ : ℝ} (hr₀ : r₀ ∈ Set.Icc (1 / 2 : �
       linarith
     nlinarith
   rwa [hr_eq_one] at hlim
+
+/-- Exact closed-form forward-time semiflow (`t ≥ 0`) of the Stuart–Landau vector field `field`. -/
+noncomputable def flow (p : ℝ × ℝ) (t : ℝ) : ℝ × ℝ :=
+  let s := p.1 ^ 2 + p.2 ^ 2
+  let q := Real.sqrt (s + (1 - s) * Real.exp (-2 * t))
+  ((p.1 * Real.cos t - p.2 * Real.sin t) / q,
+   (p.1 * Real.sin t + p.2 * Real.cos t) / q)
+
+private theorem flow_denom_pos (p : ℝ × ℝ) {t : ℝ} (ht : 0 ≤ t) :
+    0 < (p.1 ^ 2 + p.2 ^ 2) + (1 - (p.1 ^ 2 + p.2 ^ 2)) * Real.exp (-2 * t) := by
+  have hs : 0 ≤ p.1 ^ 2 + p.2 ^ 2 := by positivity
+  have he_pos : 0 < Real.exp (-2 * t) := Real.exp_pos _
+  have he_le : Real.exp (-2 * t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hrew : (p.1 ^ 2 + p.2 ^ 2) + (1 - (p.1 ^ 2 + p.2 ^ 2)) * Real.exp (-2 * t) =
+      (p.1 ^ 2 + p.2 ^ 2) * (1 - Real.exp (-2 * t)) + Real.exp (-2 * t) := by ring
+  rw [hrew]
+  have h1 : 0 ≤ (p.1 ^ 2 + p.2 ^ 2) * (1 - Real.exp (-2 * t)) := mul_nonneg hs (by linarith)
+  linarith
+
+theorem flow_zero (p : ℝ × ℝ) : flow p 0 = p := by
+  simp [flow]
+
+theorem flow_solution (p : ℝ × ℝ) (t : ℝ) (ht : 0 ≤ t) :
+    HasDerivAt (flow p) (field (flow p t)) t := by
+  set s : ℝ := p.1 ^ 2 + p.2 ^ 2
+  set D : ℝ → ℝ := fun τ => s + (1 - s) * Real.exp (-2 * τ)
+  have hD_pos : 0 < D t := flow_denom_pos p ht
+  have hq_pos : 0 < Real.sqrt (D t) := Real.sqrt_pos.mpr hD_pos
+  have hq_ne : Real.sqrt (D t) ≠ 0 := hq_pos.ne'
+  have hD_deriv : HasDerivAt D (-2 * (1 - s) * Real.exp (-2 * t)) t := by
+    have h1 : HasDerivAt (fun τ => -2 * τ) (-2) t := by
+      simpa using (hasDerivAt_id t).const_mul (-2 : ℝ)
+    have h2 : HasDerivAt (fun τ => Real.exp (-2 * τ)) (Real.exp (-2 * t) * (-2)) t :=
+      (Real.hasDerivAt_exp (-2 * t)).comp t h1
+    have h3 := (h2.const_mul (1 - s)).const_add s
+    convert h3 using 1
+    ring
+  have hq_deriv : HasDerivAt (fun τ => Real.sqrt (D τ))
+      (-(1 - s) * Real.exp (-2 * t) / Real.sqrt (D t)) t := by
+    have hsq := hD_deriv.sqrt hD_pos.ne'
+    convert hsq using 1
+    field_simp [hq_ne]
+  have hu_deriv : HasDerivAt (fun τ => p.1 * Real.cos τ - p.2 * Real.sin τ)
+      (-(p.1 * Real.sin t + p.2 * Real.cos t)) t := by
+    have h1 := (Real.hasDerivAt_cos t).const_mul p.1
+    have h2 := (Real.hasDerivAt_sin t).const_mul p.2
+    convert h1.sub h2 using 1
+    ring
+  have hv_deriv : HasDerivAt (fun τ => p.1 * Real.sin τ + p.2 * Real.cos τ)
+      (p.1 * Real.cos t - p.2 * Real.sin t) t := by
+    have h1 := (Real.hasDerivAt_sin t).const_mul p.1
+    have h2 := (Real.hasDerivAt_cos t).const_mul p.2
+    convert h1.add h2 using 1
+    ring
+  have h1_deriv := hu_deriv.div hq_deriv hq_ne
+  have h2_deriv := hv_deriv.div hq_deriv hq_ne
+  have hpair := h1_deriv.prodMk h2_deriv
+  -- Identify the derivative with `field (flow p t)`
+  have hnorm_sq : ((p.1 * Real.cos t - p.2 * Real.sin t) / Real.sqrt (D t)) ^ 2 +
+      ((p.1 * Real.sin t + p.2 * Real.cos t) / Real.sqrt (D t)) ^ 2 = s / D t := by
+    rw [div_pow, div_pow, ← add_div, Real.sq_sqrt hD_pos.le]
+    have hrot : (p.1 * Real.cos t - p.2 * Real.sin t) ^ 2 +
+        (p.1 * Real.sin t + p.2 * Real.cos t) ^ 2 = s := by
+      have hsc := Real.cos_sq_add_sin_sq t
+      dsimp [s]
+      nlinarith
+    rw [hrot]
+  have h1sub : 1 - s / D t = (1 - s) * Real.exp (-2 * t) / D t := by
+    have hD_ne : D t ≠ 0 := hD_pos.ne'
+    rw [eq_div_iff hD_ne, sub_mul, one_mul, div_mul_cancel₀ _ hD_ne]
+    dsimp [D]
+    ring
+  have hD_sq : Real.sqrt (D t) ^ 2 = D t := Real.sq_sqrt hD_pos.le
+  have hvf_eq : field (flow p t) =
+      ((-(p.1 * Real.sin t + p.2 * Real.cos t) * Real.sqrt (D t) -
+          (p.1 * Real.cos t - p.2 * Real.sin t) * (-(1 - s) * Real.exp (-2 * t) / Real.sqrt (D t))) /
+        Real.sqrt (D t) ^ 2,
+       ((p.1 * Real.cos t - p.2 * Real.sin t) * Real.sqrt (D t) -
+          (p.1 * Real.sin t + p.2 * Real.cos t) * (-(1 - s) * Real.exp (-2 * t) / Real.sqrt (D t))) /
+        Real.sqrt (D t) ^ 2) := by
+    have hD_ne : D t ≠ 0 := hD_pos.ne'
+    ext
+    · dsimp [field, flow]
+      change (1 - (((p.1 * Real.cos t - p.2 * Real.sin t) / Real.sqrt (D t)) ^ 2 +
+          ((p.1 * Real.sin t + p.2 * Real.cos t) / Real.sqrt (D t)) ^ 2)) *
+          ((p.1 * Real.cos t - p.2 * Real.sin t) / Real.sqrt (D t)) -
+          (p.1 * Real.sin t + p.2 * Real.cos t) / Real.sqrt (D t) = _
+      rw [hnorm_sq, h1sub, hD_sq]
+      rw [eq_div_iff hD_ne]
+      have h1 : ((1 - s) * Real.exp (-2 * t) / D t * ((p.1 * Real.cos t - p.2 * Real.sin t) / Real.sqrt (D t)) -
+          (p.1 * Real.sin t + p.2 * Real.cos t) / Real.sqrt (D t)) * D t =
+          ((1 - s) * Real.exp (-2 * t) * (p.1 * Real.cos t - p.2 * Real.sin t) -
+            (p.1 * Real.sin t + p.2 * Real.cos t) * D t) / Real.sqrt (D t) := by
+        field_simp [hq_ne, hD_ne]
+      rw [h1, div_eq_iff hq_ne]
+      have h2 : (-(p.1 * Real.sin t + p.2 * Real.cos t) * Real.sqrt (D t) -
+          (p.1 * Real.cos t - p.2 * Real.sin t) * (-(1 - s) * Real.exp (-2 * t) / Real.sqrt (D t))) *
+          Real.sqrt (D t) =
+          -(p.1 * Real.sin t + p.2 * Real.cos t) * Real.sqrt (D t) ^ 2 +
+            (p.1 * Real.cos t - p.2 * Real.sin t) * ((1 - s) * Real.exp (-2 * t)) := by
+        field_simp [hq_ne]; ring
+      rw [h2, hD_sq]; ring
+    · dsimp [field, flow]
+      change (p.1 * Real.cos t - p.2 * Real.sin t) / Real.sqrt (D t) +
+          (1 - (((p.1 * Real.cos t - p.2 * Real.sin t) / Real.sqrt (D t)) ^ 2 +
+          ((p.1 * Real.sin t + p.2 * Real.cos t) / Real.sqrt (D t)) ^ 2)) *
+          ((p.1 * Real.sin t + p.2 * Real.cos t) / Real.sqrt (D t)) = _
+      rw [hnorm_sq, h1sub, hD_sq]
+      rw [eq_div_iff hD_ne]
+      have h1 : ((p.1 * Real.cos t - p.2 * Real.sin t) / Real.sqrt (D t) +
+          (1 - s) * Real.exp (-2 * t) / D t * ((p.1 * Real.sin t + p.2 * Real.cos t) / Real.sqrt (D t))) * D t =
+          ((p.1 * Real.cos t - p.2 * Real.sin t) * D t +
+            (1 - s) * Real.exp (-2 * t) * (p.1 * Real.sin t + p.2 * Real.cos t)) / Real.sqrt (D t) := by
+        field_simp [hq_ne, hD_ne]
+      rw [h1, div_eq_iff hq_ne]
+      have h2 : ((p.1 * Real.cos t - p.2 * Real.sin t) * Real.sqrt (D t) -
+          (p.1 * Real.sin t + p.2 * Real.cos t) * (-(1 - s) * Real.exp (-2 * t) / Real.sqrt (D t))) *
+          Real.sqrt (D t) =
+          (p.1 * Real.cos t - p.2 * Real.sin t) * Real.sqrt (D t) ^ 2 +
+            (p.1 * Real.sin t + p.2 * Real.cos t) * ((1 - s) * Real.exp (-2 * t)) := by
+        field_simp [hq_ne]; ring
+      rw [h2, hD_sq]; ring
+  rw [hvf_eq]
+  exact hpair
+
+theorem flow_semigroup (p : ℝ × ℝ) {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (ht₂ : 0 ≤ t₂) :
+    flow p (t₁ + t₂) = flow (flow p t₁) t₂ := by
+  set s : ℝ := p.1 ^ 2 + p.2 ^ 2
+  have hD1 : 0 < s + (1 - s) * Real.exp (-2 * t₁) := flow_denom_pos p ht₁
+  have hD12 : 0 < s + (1 - s) * Real.exp (-2 * (t₁ + t₂)) := flow_denom_pos p (add_nonneg ht₁ ht₂)
+  have hq1 : 0 < Real.sqrt (s + (1 - s) * Real.exp (-2 * t₁)) := Real.sqrt_pos.mpr hD1
+  have hq12 : 0 < Real.sqrt (s + (1 - s) * Real.exp (-2 * (t₁ + t₂))) := Real.sqrt_pos.mpr hD12
+  have hs1 : (flow p t₁).1 ^ 2 + (flow p t₁).2 ^ 2 = s / (s + (1 - s) * Real.exp (-2 * t₁)) := by
+    dsimp [flow]
+    rw [div_pow, div_pow, ← add_div, Real.sq_sqrt hD1.le]
+    congr 1
+    have hsc := Real.cos_sq_add_sin_sq t₁
+    dsimp [s]
+    nlinarith
+  have hD2_eq : ((flow p t₁).1 ^ 2 + (flow p t₁).2 ^ 2) +
+      (1 - ((flow p t₁).1 ^ 2 + (flow p t₁).2 ^ 2)) * Real.exp (-2 * t₂) =
+      (s + (1 - s) * Real.exp (-2 * (t₁ + t₂))) / (s + (1 - s) * Real.exp (-2 * t₁)) := by
+    rw [hs1]
+    have hexp : Real.exp (-2 * (t₁ + t₂)) = Real.exp (-2 * t₁) * Real.exp (-2 * t₂) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [hexp]
+    set d1 : ℝ := s + (1 - s) * Real.exp (-2 * t₁)
+    have hd1 : d1 ≠ 0 := hD1.ne'
+    have hcalc : s / d1 + (1 - s / d1) * Real.exp (-2 * t₂) =
+        (s + (1 - s) * (Real.exp (-2 * t₁) * Real.exp (-2 * t₂))) / d1 := by
+      rw [eq_div_iff hd1, add_mul, mul_right_comm, sub_mul, one_mul, div_mul_cancel₀ _ hd1]
+      dsimp [d1]
+      ring
+    exact hcalc
+  have hsqrt_prod : Real.sqrt (s + (1 - s) * Real.exp (-2 * t₁)) *
+      Real.sqrt (((flow p t₁).1 ^ 2 + (flow p t₁).2 ^ 2) +
+        (1 - ((flow p t₁).1 ^ 2 + (flow p t₁).2 ^ 2)) * Real.exp (-2 * t₂)) =
+      Real.sqrt (s + (1 - s) * Real.exp (-2 * (t₁ + t₂))) := by
+    rw [hD2_eq, Real.sqrt_div hD12.le, mul_div_cancel₀ _ hq1.ne']
+  have hq2_pos : 0 < Real.sqrt (((flow p t₁).1 ^ 2 + (flow p t₁).2 ^ 2) +
+      (1 - ((flow p t₁).1 ^ 2 + (flow p t₁).2 ^ 2)) * Real.exp (-2 * t₂)) := by
+    rw [hD2_eq]
+    exact Real.sqrt_pos.mpr (div_pos hD12 hD1)
+  set p₁ : ℝ × ℝ := flow p t₁
+  set q1 : ℝ := Real.sqrt (s + (1 - s) * Real.exp (-2 * t₁))
+  set q2 : ℝ := Real.sqrt ((p₁.1 ^ 2 + p₁.2 ^ 2) + (1 - (p₁.1 ^ 2 + p₁.2 ^ 2)) * Real.exp (-2 * t₂))
+  set q12 : ℝ := Real.sqrt (s + (1 - s) * Real.exp (-2 * (t₁ + t₂)))
+  have hp1_1 : p₁.1 = (p.1 * Real.cos t₁ - p.2 * Real.sin t₁) / q1 := rfl
+  have hp1_2 : p₁.2 = (p.1 * Real.sin t₁ + p.2 * Real.cos t₁) / q1 := rfl
+  have hprod : q1 * q2 = q12 := hsqrt_prod
+  ext
+  · change (p.1 * Real.cos (t₁ + t₂) - p.2 * Real.sin (t₁ + t₂)) / q12 =
+        (p₁.1 * Real.cos t₂ - p₁.2 * Real.sin t₂) / q2
+    rw [hp1_1, hp1_2, Real.cos_add, Real.sin_add, ← hprod]
+    field_simp [hq1.ne', hq2_pos.ne']
+    ring
+  · change (p.1 * Real.sin (t₁ + t₂) + p.2 * Real.cos (t₁ + t₂)) / q12 =
+        (p₁.1 * Real.sin t₂ + p₁.2 * Real.cos t₂) / q2
+    rw [hp1_1, hp1_2, Real.sin_add, Real.cos_add, ← hprod]
+    field_simp [hq1.ne', hq2_pos.ne']
+    ring
+
+theorem flow_realizes_returnMap (r : ℝ) :
+    flow (r, 0) (2 * Real.pi) = (returnMap r, 0) := by
+  ext
+  · dsimp [flow, returnMap]
+    have hcos : Real.cos (2 * Real.pi) = 1 := Real.cos_two_pi
+    have hsin : Real.sin (2 * Real.pi) = 0 := Real.sin_two_pi
+    rw [hcos, hsin]
+    ring_nf
+  · dsimp [flow]
+    simp [Real.sin_two_pi, Real.cos_two_pi]
+
+/-- Concrete verified `AnnularReturnFlow (ℝ × ℝ)` instantiation for the Stuart–Landau
+limit-cycle ODE on `[1/2, 2]`, proving non-vacuity of `AnnularReturnFlow`. -/
+noncomputable def annularReturnFlow : AnnularReturnFlow (ℝ × ℝ) where
+  field := field
+  flow := flow
+  a := 1 / 2
+  b := 2
+  hab := by norm_num
+  sectionPt := fun r => (r, 0)
+  returnMap := returnMap
+  returnTime := fun _ => 2 * Real.pi
+  returnMap_cont := returnMap_continuousOn
+  returnMap_mapsTo := returnMap_mapsTo
+  returnTime_pos := fun _ _ => by positivity
+  flow_zero := flow_zero
+  flow_solution := flow_solution
+  flow_semigroup := fun p _ _ ht₁ ht₂ => flow_semigroup p ht₁ ht₂
+  realizes := fun r _ => flow_realizes_returnMap r
+  field_ne_zero := fun r hr h0 => by
+    have h2 : (field (r, 0)).2 = 0 := congrArg Prod.snd h0
+    dsimp [field] at h2
+    linarith [hr.1]
+
+/-- **Non-vacuity**: `annularReturnFlow.exists_periodicTrajectory` produces a genuine nonconstant
+`PeriodicTrajectory` of the Stuart–Landau vector field `field`. -/
+theorem exists_periodicTrajectory : Nonempty (PeriodicTrajectory field) :=
+  annularReturnFlow.exists_periodicTrajectory
 
 end AnnularLimitCycleExample
 

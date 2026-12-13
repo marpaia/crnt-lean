@@ -944,6 +944,11 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.card_zeros_odd
 
+-- S19
+/-- info: 'CRNT.TriangularDegree.Cascade2DExample.degree_odd_and_three_zeros' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.TriangularDegree.Cascade2DExample.degree_odd_and_three_zeros
+
 -- S20
 /-- info: 'CRNT.Network.IsNilpotentJacobian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1714,6 +1719,21 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.DOARationalExample.hasCapacity
 
+-- M7
+/-- info: 'CRNT.Network.TwoShelfRationalExample.cert_valid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.TwoShelfRationalExample.cert_valid
+
+-- M7
+/-- info: 'CRNT.Network.TwoShelfRationalExample.hasCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.TwoShelfRationalExample.hasCapacity
+
+-- M7
+/-- info: 'CRNT.Network.TwoShelfRationalExample.vandermonde_det_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.TwoShelfRationalExample.vandermonde_det_ne_zero
+
 -- M8
 /-- info: 'CRNT.Network.stoichSubspace_ne_bot_of_adaAffirmsCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1783,6 +1803,11 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.DOARationalExample.adaFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.DOARationalExample.adaFeasible
+
+-- M8
+/-- info: 'CRNT.Network.TwoShelfRationalExample.adaFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.TwoShelfRationalExample.adaFeasible
 
 -- M9
 /-- info: 'CRNT.Network.exists_isMassActionSteadyState_of_reducedDegree_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -3940,6 +3965,11 @@ named in the field map is pinned to an axiom set contained in
 #print axioms CRNT.Hopf.HopfReturnMapData.exists_fixedPoint_branch
 
 -- D16
+/-- info: 'CRNT.Hopf.HopfReturnMapData.exists_fixedPoint_of_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.HopfReturnMapData.exists_fixedPoint_of_hasDerivAt
+
+-- D16
 /-- info: 'CRNT.Hopf.HopfReturnMapFlow.exists_periodicTrajectory_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Hopf.HopfReturnMapFlow.exists_periodicTrajectory_branch
@@ -3953,6 +3983,16 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Hopf.QuinticHopfExample.exists_periodicTrajectory_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Hopf.QuinticHopfExample.exists_periodicTrajectory_branch
+
+-- D16
+/-- info: 'CRNT.Hopf.StuartLandauHopfFlow.hopfFlow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.StuartLandauHopfFlow.hopfFlow
+
+-- D16
+/-- info: 'CRNT.Hopf.StuartLandauHopfFlow.exists_periodicTrajectory_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.StuartLandauHopfFlow.exists_periodicTrajectory_branch
 
 -- D17
 /-- info: 'CRNT.Network.neverPositivePeriodic_of_weaklyReversible_deficiencyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -4138,6 +4178,16 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Oscillation.AnnularLimitCycleExample.orbit_converges_to_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Oscillation.AnnularLimitCycleExample.orbit_converges_to_one
+
+-- D18
+/-- info: 'CRNT.Oscillation.AnnularLimitCycleExample.annularReturnFlow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.AnnularLimitCycleExample.annularReturnFlow
+
+-- D18
+/-- info: 'CRNT.Oscillation.AnnularLimitCycleExample.exists_periodicTrajectory' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.AnnularLimitCycleExample.exists_periodicTrajectory
 
 -- D19
 /-- info: 'ODE.graphTransform_discrete_invariant_and_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -29,6 +29,7 @@ import CRNT.Oscillation.MinimalSetClassification
 import CRNT.Oscillation.OscillatoryCoreEndToEnd
 import CRNT.Oscillation.ParameterRich
 import CRNT.Oscillation.ParameterRichDHopfContinuation
+import CRNT.Oscillation.PlanarAnnularOscillation
 import CRNT.Oscillation.PlanarCanonicalReturn
 import CRNT.Oscillation.PlanarDulac
 import CRNT.Oscillation.PlanarFloquetAttraction
