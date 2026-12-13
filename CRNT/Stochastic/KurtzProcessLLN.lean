@@ -52,7 +52,7 @@ If `e : ℝ → ℝ` is bounded by `E` and interval-integrable on `[0, T]` and s
 `e t ≤ Γ * Real.exp (K * t)` for all `t ∈ [0, T]`.
 Works for discontinuous / càdlàg jump paths with no continuity assumption on `e`. -/
 theorem integral_gronwall_bounded {e : ℝ → ℝ} {T Γ K E : ℝ}
-    (hT : 0 ≤ T) (hΓ : 0 ≤ Γ) (hK : 0 ≤ K) (hE : 0 ≤ E)
+    (hT : 0 ≤ T) (hΓ : 0 ≤ Γ) (hK : 0 ≤ K) (_hE : 0 ≤ E)
     (hint : IntervalIntegrable e volume 0 T)
     (hbdd : ∀ t ∈ Icc (0 : ℝ) T, e t ≤ E)
     (hineq : ∀ t ∈ Icc (0 : ℝ) T, e t ≤ Γ + K * ∫ u in (0 : ℝ)..t, e u) :

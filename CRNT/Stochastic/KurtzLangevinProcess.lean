@@ -1,5 +1,7 @@
 import CRNT.Stochastic.KurtzProcessLLN
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Analysis.Normed.Algebra.Exponential
 
 /-!
 # Process-Level Chemical Langevin & Linear Noise Approximation Bounds
@@ -434,6 +436,278 @@ theorem lnaDiffusionMatrix_posSemidef (N : Network S) (κ : N.RateConstants)
     rw [hrew]
     refine Finset.sum_nonneg fun r _ => mul_nonneg ?_ (sq_nonneg _)
     exact mul_nonneg (κ.positive r).le (Complex.massActionMonomial_nonneg hx _)
+
+/-- Matrix exponential `exp(t • J)` realized via the operator exponential on `S → ℝ`. -/
+noncomputable def lnaMatExp (J : Matrix S S ℝ) (t : ℝ) : Matrix S S ℝ :=
+  LinearMap.toMatrix' (NormedSpace.exp (t • J.toLin'.toContinuousLinearMap)).toLinearMap
+
+private theorem lnaMatExp_apply (J : Matrix S S ℝ) (t : ℝ) (i j : S) :
+    lnaMatExp J t i j = (NormedSpace.exp (t • J.toLin'.toContinuousLinearMap) (Pi.single j 1)) i := by
+  simp [lnaMatExp, LinearMap.toMatrix'_apply]
+
+private theorem lnaMatExp_zero (J : Matrix S S ℝ) : lnaMatExp J 0 = 1 := by
+  simp [lnaMatExp]
+
+private theorem lnaMatExp_mul_neg (J : Matrix S S ℝ) (t : ℝ) :
+    lnaMatExp J t * lnaMatExp J (-t) = 1 := by
+  let A : (S → ℝ) →L[ℝ] (S → ℝ) := J.toLin'.toContinuousLinearMap
+  let f : ℝ → (S → ℝ) →L[ℝ] (S → ℝ) := fun s => NormedSpace.exp (s • A) * NormedSpace.exp ((-s) • A)
+  have hf_deriv : ∀ s : ℝ, HasDerivAt f 0 s := by
+    intro s
+    have h1 : HasDerivAt (fun x : ℝ => NormedSpace.exp (x • A)) (NormedSpace.exp (s • A) * A) s :=
+      hasDerivAt_exp_smul_const (𝕂 := ℝ) A s
+    have h2 : HasDerivAt (fun x : ℝ => NormedSpace.exp ((-x) • A)) (-(A * NormedSpace.exp ((-s) • A))) s := by
+      have hneg : HasDerivAt (fun x : ℝ => -x) (-1) s := (hasDerivAt_id s).neg
+      simpa only [neg_one_smul, Function.comp_def] using
+        (hasDerivAt_exp_smul_const' (𝕂 := ℝ) A (-s)).scomp s hneg
+    have hmul := h1.mul h2
+    convert hmul using 1
+    rw [mul_assoc, ← mul_add, add_neg_cancel, mul_zero]
+  have hconst : f t = f 0 := is_const_of_deriv_eq_zero
+    (fun s => (hf_deriv s).differentiableAt) (fun s => (hf_deriv s).deriv) t 0
+  have hid : NormedSpace.exp (t • A) * NormedSpace.exp ((-t) • A) = 1 := by
+    simpa [f] using hconst
+  ext i j
+  rw [Matrix.mul_apply]
+  have hvec : NormedSpace.exp ((-t) • A) (Pi.single j 1) =
+      ∑ k : S, (NormedSpace.exp ((-t) • A) (Pi.single j 1) k) • Pi.single k (1 : ℝ) := by
+    funext m
+    simp [Finset.sum_apply, Pi.single_apply]
+  have h1 : (NormedSpace.exp (t • A) * NormedSpace.exp ((-t) • A)) (Pi.single j 1) i =
+      (1 : Matrix S S ℝ) i j := by
+    rw [hid]
+    simp [Matrix.one_apply, Pi.single_apply]
+  rw [← h1]
+  simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, lnaMatExp_apply]
+  conv_rhs => rw [hvec, map_sum]
+  simp only [Finset.sum_apply, map_smul, Pi.smul_apply, smul_eq_mul, mul_comm, A]
+
+private theorem lnaMatExp_hasDerivAt_entry (J : Matrix S S ℝ) (t : ℝ) (i j : S) :
+    HasDerivAt (fun s => lnaMatExp J s i j) ((J * lnaMatExp J t) i j) t := by
+  let A : (S → ℝ) →L[ℝ] (S → ℝ) := J.toLin'.toContinuousLinearMap
+  have h1 : HasDerivAt (fun s : ℝ => NormedSpace.exp (s • A)) (A * NormedSpace.exp (t • A)) t :=
+    hasDerivAt_exp_smul_const' (𝕂 := ℝ) A t
+  have h2 : HasDerivAt (fun s : ℝ => NormedSpace.exp (s • A) (Pi.single j 1))
+      ((A * NormedSpace.exp (t • A)) (Pi.single j 1)) t := by
+    simpa [Function.comp_def] using
+      (ContinuousLinearMap.apply ℝ (S → ℝ) (Pi.single j 1)).hasFDerivAt.comp_hasDerivAt t h1
+  have h3 := (hasDerivAt_pi.mp h2) i
+  have hfun : (fun s => lnaMatExp J s i j) = fun s => (NormedSpace.exp (s • A) (Pi.single j 1)) i := by
+    funext s; exact lnaMatExp_apply J s i j
+  rw [hfun]
+  convert h3 using 1
+  simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, A,
+    LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    Matrix.mul_apply, lnaMatExp_apply]
+
+private theorem lnaMatExp_continuous_entry (J : Matrix S S ℝ) (i j : S) :
+    Continuous (fun s => lnaMatExp J s i j) :=
+  continuous_iff_continuousAt.mpr fun t => (lnaMatExp_hasDerivAt_entry J t i j).continuousAt
+
+private theorem continuous_finset_sum_aux {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
+    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous (fun x => ∑ i ∈ s, f i x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using continuous_const
+  | @insert a s ha ih =>
+    have hfun : (fun x => ∑ i ∈ insert a s, f i x) = fun x => f a x + ∑ i ∈ s, f i x := by
+      funext x; exact Finset.sum_insert ha
+    rw [hfun]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
+private theorem intervalIntegral_finset_sum_aux {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
+    {a b : ℝ} (hf : ∀ i ∈ s, IntervalIntegrable (f i) volume a b) :
+    ∫ u in a..b, ∑ i ∈ s, f i u = ∑ i ∈ s, ∫ u in a..b, f i u := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert x s hx ih =>
+    have hs : IntervalIntegrable (fun u => ∑ i ∈ s, f i u) volume a b := by
+      have h0 : IntervalIntegrable (∑ i ∈ s, f i) volume a b :=
+        IntervalIntegrable.sum s fun i hi => hf i (Finset.mem_insert_of_mem hi)
+      have heq : (∑ i ∈ s, f i) = fun u => ∑ i ∈ s, f i u := by
+        funext u; exact Finset.sum_apply u s f
+      rwa [heq] at h0
+    simp_rw [Finset.sum_insert hx]
+    rw [intervalIntegral.integral_add (hf x (Finset.mem_insert_self x s)) hs,
+      ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
+
+/-- **Van Kampen / LNA covariance matrix**
+`Σ(t) = ∫₀ᵗ exp((t - u) J) D exp((t - u) Jᵀ) du = exp(t J) (∫₀ᵗ exp(-u J) D exp(-u Jᵀ) du) exp(t Jᵀ)`. -/
+noncomputable def lnaCovariance (J D : Matrix S S ℝ) (t : ℝ) : Matrix S S ℝ :=
+  lnaMatExp J t *
+    (Matrix.of fun a b => ∫ u in (0 : ℝ)..t, (lnaMatExp J (-u) * D * (lnaMatExp J (-u))ᵀ) a b) *
+    (lnaMatExp J t)ᵀ
+
+/-- The LNA covariance matrix vanishes at `t = 0`. -/
+theorem lnaCovariance_zero (J D : Matrix S S ℝ) : lnaCovariance J D 0 = 0 := by
+  ext i j
+  simp [lnaCovariance, Matrix.mul_apply]
+
+/-- **Van Kampen / Lyapunov covariance ODE for the Linear Noise Approximation**:
+for every `t ∈ ℝ`, the LNA covariance matrix `Σ(t)` satisfies the exact Lyapunov matrix
+differential equation `d/dt Σ(t) = J Σ(t) + Σ(t) Jᵀ + D` entrywise. -/
+theorem lnaCovariance_hasDerivAt (J D : Matrix S S ℝ) (t : ℝ) (i j : S) :
+    HasDerivAt (fun s => lnaCovariance J D s i j)
+      ((J * lnaCovariance J D t + lnaCovariance J D t * Jᵀ + D) i j) t := by
+  let E : ℝ → Matrix S S ℝ := lnaMatExp J
+  let F : ℝ → Matrix S S ℝ := fun u => E (-u) * D * (E (-u))ᵀ
+  let M : ℝ → Matrix S S ℝ := fun s => Matrix.of fun a b => ∫ u in (0 : ℝ)..s, F u a b
+  have hE_cont : ∀ a b, Continuous (fun s => E s a b) := lnaMatExp_continuous_entry J
+  have hF_cont : ∀ a b, Continuous (fun u => F u a b) := by
+    intro a b
+    have hrew : (fun u => F u a b) = fun u =>
+        ∑ k : S, (∑ l : S, E (-u) a l * D l k) * E (-u) b k := by
+      funext u
+      simp [F, Matrix.mul_apply, Matrix.transpose_apply]
+    rw [hrew]
+    refine continuous_finset_sum_aux _ fun k _ => ?_
+    refine Continuous.mul ?_ ((hE_cont b k).comp continuous_neg)
+    exact continuous_finset_sum_aux _ fun l _ =>
+      ((hE_cont a l).comp continuous_neg).mul continuous_const
+  have hM_deriv : ∀ a b, HasDerivAt (fun s => M s a b) (F t a b) t := by
+    intro a b
+    exact intervalIntegral.integral_hasDerivAt_right
+      ((hF_cont a b).intervalIntegrable 0 t)
+      ((hF_cont a b).stronglyMeasurableAtFilter volume (𝓝 t))
+      (hF_cont a b).continuousAt
+  have hfun : (fun s => lnaCovariance J D s i j) = fun s =>
+      ∑ b : S, ∑ a : S, E s i a * M s a b * E s j b := by
+    funext s
+    simp only [lnaCovariance, E, M, F, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
+  rw [hfun]
+  have hterm : ∀ b a : S, HasDerivAt (fun s => E s i a * M s a b * E s j b)
+      (((J * E t) i a * M t a b + E t i a * F t a b) * E t j b +
+        (E t i a * M t a b) * (J * E t) j b) t := by
+    intro b a
+    have h1 := (lnaMatExp_hasDerivAt_entry J t i a).mul (hM_deriv a b)
+    exact h1.mul (lnaMatExp_hasDerivAt_entry J t j b)
+  have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun b _ =>
+    HasDerivAt.fun_sum (u := Finset.univ) fun a _ => hterm b a
+  convert hsum using 1
+  have hsplit : ∑ b : S, ∑ a : S,
+        (((J * E t) i a * M t a b + E t i a * F t a b) * E t j b +
+          (E t i a * M t a b) * (J * E t) j b) =
+      ((J * E t) * M t * (E t)ᵀ) i j +
+      (E t * F t * (E t)ᵀ) i j +
+      (E t * M t * (J * E t)ᵀ) i j := by
+    have h1 : ∀ b a : S, ((J * E t) i a * M t a b + E t i a * F t a b) * E t j b +
+        E t i a * M t a b * (J * E t) j b =
+        (J * E t) i a * M t a b * E t j b + E t i a * F t a b * E t j b +
+        E t i a * M t a b * (J * E t) j b := fun _ _ => by ring
+    simp_rw [h1, Finset.sum_add_distrib]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
+  rw [hsplit]
+  have hT1 : (J * E t) * M t * (E t)ᵀ = J * lnaCovariance J D t := by
+    change (J * E t) * M t * (E t)ᵀ = J * (E t * M t * (E t)ᵀ)
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc]
+  have hT2 : E t * F t * (E t)ᵀ = D := by
+    have hmul : E t * E (-t) = 1 := lnaMatExp_mul_neg J t
+    have hmulT : (E (-t))ᵀ * (E t)ᵀ = 1 := by
+      rw [← Matrix.transpose_mul, hmul, Matrix.transpose_one]
+    calc E t * F t * (E t)ᵀ
+        = (E t * E (-t)) * D * ((E (-t))ᵀ * (E t)ᵀ) := by
+          simp only [F, Matrix.mul_assoc]
+      _ = 1 * D * 1 := by rw [hmul, hmulT]
+      _ = D := by simp
+  have hT3 : E t * M t * (J * E t)ᵀ = lnaCovariance J D t * Jᵀ := by
+    change E t * M t * (J * E t)ᵀ = (E t * M t * (E t)ᵀ) * Jᵀ
+    rw [Matrix.transpose_mul, ← Matrix.mul_assoc]
+  rw [hT1, hT2, hT3]
+  simp only [Matrix.add_apply]
+  ring
+
+omit [DecidableEq S] in
+private theorem quad_conj_eq (A B : Matrix S S ℝ) (v : S → ℝ) :
+    v ⬝ᵥ (A * B * Aᵀ).mulVec v = (Aᵀ.mulVec v) ⬝ᵥ B.mulVec (Aᵀ.mulVec v) := by
+  rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+
+/-- **Positive semidefiniteness of the LNA covariance matrix**:
+if the diffusion matrix `D` is symmetric positive semidefinite and `t ≥ 0`, then
+`lnaCovariance J D t` is symmetric positive semidefinite. -/
+theorem lnaCovariance_posSemidef (J : Matrix S S ℝ) {D : Matrix S S ℝ} (hD : D.PosSemidef)
+    {t : ℝ} (ht : 0 ≤ t) :
+    (lnaCovariance J D t).PosSemidef := by
+  let E : ℝ → Matrix S S ℝ := lnaMatExp J
+  let F : ℝ → Matrix S S ℝ := fun u => E (-u) * D * (E (-u))ᵀ
+  let M : Matrix S S ℝ := Matrix.of fun a b => ∫ u in (0 : ℝ)..t, F u a b
+  have hDT : Dᵀ = D := by
+    ext a b
+    have h := congrFun (congrFun hD.isHermitian a) b
+    simpa [Matrix.conjTranspose_apply, Matrix.transpose_apply] using h
+  have hFT : ∀ u, (F u)ᵀ = F u := by
+    intro u
+    simp only [F, Matrix.transpose_mul, Matrix.transpose_transpose, hDT, Matrix.mul_assoc]
+  have hMT : Mᵀ = M := by
+    ext a b
+    simp only [Matrix.transpose_apply, M, Matrix.of_apply]
+    have hEq : (fun u => F u b a) = fun u => F u a b := by
+      funext u
+      have := congrArg (fun X : Matrix S S ℝ => X a b) (hFT u)
+      simpa [Matrix.transpose_apply] using this
+    rw [hEq]
+  have hF_cont : ∀ a b, Continuous (fun u => F u a b) := by
+    intro a b
+    have hE_cont := lnaMatExp_continuous_entry J
+    have hrew : (fun u => F u a b) = fun u =>
+        ∑ k : S, (∑ l : S, E (-u) a l * D l k) * E (-u) b k := by
+      funext u
+      simp [F, Matrix.mul_apply, Matrix.transpose_apply]
+    rw [hrew]
+    refine continuous_finset_sum_aux _ fun k _ => ?_
+    refine Continuous.mul ?_ ((hE_cont b k).comp continuous_neg)
+    exact continuous_finset_sum_aux _ fun l _ =>
+      ((hE_cont a l).comp continuous_neg).mul continuous_const
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  refine ⟨?_, fun v => ?_⟩
+  · ext a b
+    have hsymm : (lnaCovariance J D t)ᵀ = lnaCovariance J D t := by
+      change (E t * M * (E t)ᵀ)ᵀ = E t * M * (E t)ᵀ
+      simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hMT, Matrix.mul_assoc]
+    have h := congrFun (congrFun hsymm a) b
+    simpa [Matrix.conjTranspose_apply, Matrix.transpose_apply] using h
+  · let w : S → ℝ := (E t)ᵀ.mulVec v
+    have hquad1 : star v ⬝ᵥ (lnaCovariance J D t).mulVec v = w ⬝ᵥ M.mulVec w := by
+      simpa [star_trivial, lnaCovariance, E, M, F, w] using quad_conj_eq (E t) M v
+    rw [hquad1]
+    have hquad2 : w ⬝ᵥ M.mulVec w =
+        ∫ u in (0 : ℝ)..t, ((E (-u))ᵀ.mulVec w) ⬝ᵥ D.mulVec ((E (-u))ᵀ.mulVec w) := by
+      have hint_pair : ∀ a b : S, IntervalIntegrable (fun u => w a * (F u a b * w b)) volume 0 t :=
+        fun a b => ((continuous_const.mul ((hF_cont a b).mul continuous_const)).intervalIntegrable 0 t)
+      have hsum_int : ∀ a : S,
+          ∑ b : S, ∫ u in (0 : ℝ)..t, w a * (F u a b * w b) =
+            ∫ u in (0 : ℝ)..t, ∑ b : S, w a * (F u a b * w b) := by
+        intro a
+        exact (intervalIntegral_finset_sum_aux Finset.univ (fun b _ => hint_pair a b)).symm
+      have hsum_int2 :
+          ∑ a : S, ∫ u in (0 : ℝ)..t, ∑ b : S, w a * (F u a b * w b) =
+            ∫ u in (0 : ℝ)..t, ∑ a : S, ∑ b : S, w a * (F u a b * w b) :=
+        (intervalIntegral_finset_sum_aux Finset.univ fun a _ =>
+          (continuous_finset_sum_aux Finset.univ fun b _ =>
+            continuous_const.mul ((hF_cont a b).mul continuous_const)).intervalIntegrable 0 t).symm
+      calc w ⬝ᵥ M.mulVec w
+          = ∑ a : S, w a * ∑ b : S, (∫ u in (0 : ℝ)..t, F u a b) * w b := by
+            simp [dotProduct, Matrix.mulVec, M]
+        _ = ∑ a : S, ∑ b : S, ∫ u in (0 : ℝ)..t, w a * (F u a b * w b) := by
+            refine Finset.sum_congr rfl fun a _ => ?_
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun b _ => ?_
+            rw [← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_const_mul]
+        _ = ∫ u in (0 : ℝ)..t, ∑ a : S, ∑ b : S, w a * (F u a b * w b) := by
+            simp_rw [hsum_int, hsum_int2]
+        _ = ∫ u in (0 : ℝ)..t, ((E (-u))ᵀ.mulVec w) ⬝ᵥ D.mulVec ((E (-u))ᵀ.mulVec w) := by
+            refine intervalIntegral.integral_congr fun u _ => ?_
+            have hstep : w ⬝ᵥ (F u).mulVec w =
+                ((E (-u))ᵀ.mulVec w) ⬝ᵥ D.mulVec ((E (-u))ᵀ.mulVec w) :=
+              quad_conj_eq (E (-u)) D w
+            rw [← hstep]
+            simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+    rw [hquad2]
+    refine intervalIntegral.integral_nonneg ht fun u _ => ?_
+    have hpos := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hD).2 ((E (-u))ᵀ.mulVec w)
+    simpa [star_trivial] using hpos
 
 end Network
 end CRNT

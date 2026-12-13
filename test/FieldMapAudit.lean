@@ -2455,6 +2455,11 @@ named in the field map is pinned to an axiom set contained in
 #print axioms CRNT.Network.fluxToRate_of_rateConstants
 
 -- M13
+/-- info: 'CRNT.Network.massActionJacobian_fluxToRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.massActionJacobian_fluxToRate
+
+-- M13
 /-- info: 'CRNT.Network.lineField_hasDerivAt_zero_fluxToRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.lineField_hasDerivAt_zero_fluxToRate
@@ -2468,6 +2473,11 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.rankOne_fluxCone_ray_three_steadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.rankOne_fluxCone_ray_three_steadyStates
+
+-- M13
+/-- info: 'CRNT.Network.rankOne_fluxCone_unique_of_all_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.rankOne_fluxCone_unique_of_all_neg
 
 -- D1
 /-- info: 'CRNT.Network.orbit_pos_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -4003,6 +4013,16 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'ODE.SlowFastSystem.slowManifold_continuous_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ODE.SlowFastSystem.slowManifold_continuous_invariant
+
+-- D19
+/-- info: 'ODE.exists_eps_slowManifold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.exists_eps_slowManifold
+
+-- D19
+/-- info: 'ODE.concrete_nonlinear_slowManifold_example' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ODE.concrete_nonlinear_slowManifold_example
 
 -- D20
 /-- info: 'CRNT.Network.SingleIntermediateKineticData.intermediateSteadyConcentration_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -6038,6 +6058,26 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.lnaDiffusionMatrix_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.lnaDiffusionMatrix_posSemidef
+
+-- P9
+/-- info: 'CRNT.Network.lnaCovariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.lnaCovariance
+
+-- P9
+/-- info: 'CRNT.Network.lnaCovariance_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.lnaCovariance_zero
+
+-- P9
+/-- info: 'CRNT.Network.lnaCovariance_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.lnaCovariance_hasDerivAt
+
+-- P9
+/-- info: 'CRNT.Network.lnaCovariance_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.lnaCovariance_posSemidef
 
 -- P10
 /-- info: 'CRNT.Network.canFire_iff_stochasticMassActionRate_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/

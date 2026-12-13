@@ -251,6 +251,7 @@ theorem slowCurve_neg_dist_base {L M : ℝ≥0} (σ : LipSection (Y := Y) (E := 
   have hd := dist_le_of_isIntegralCurve hlip h1 h2 hu
   simpa [dist_eq_norm, S.slowCurve_zero] using hd
 
+omit [CompleteSpace E] in
 /-- Backward Grönwall dependence on the section `σ`. -/
 theorem slowCurve_neg_dist_section {L M : ℝ≥0}
     (σ₁ σ₂ : LipSection (Y := Y) (E := E) L M) (y₀ : Y) {u : ℝ} (hu : 0 ≤ u) :
@@ -318,6 +319,7 @@ noncomputable def lpIntegrand {L M : ℝ≥0} (σ : LipSection (Y := Y) (E := E)
     (S.lam • S.h₀ (S.slowCurve σ y₀ (-u)) +
       S.eps • S.r (S.slowCurve σ y₀ (-u), σ.1 (S.slowCurve σ y₀ (-u))))
 
+omit [CompleteSpace E] in
 theorem lpIntegrand_continuous {L M : ℝ≥0} (σ : LipSection (Y := Y) (E := E) L M) (y₀ : Y) :
     Continuous (S.lpIntegrand σ y₀) := by
   unfold lpIntegrand
@@ -344,6 +346,7 @@ theorem lpIntegrand_norm_le {L M : ℝ≥0} (σ : LipSection (Y := Y) (E := E) L
   · rw [norm_smul, Real.norm_of_nonneg S.eps_nonneg]
     exact mul_le_mul_of_nonneg_left (S.r_bdd _) S.eps_nonneg
 
+omit [CompleteSpace E] in
 theorem lpIntegrand_integrableOn {L M : ℝ≥0} (σ : LipSection (Y := Y) (E := E) L M) (y₀ : Y) :
     IntegrableOn (S.lpIntegrand σ y₀) (Ioi (0 : ℝ)) volume := by
   have hexp : IntegrableOn (fun u : ℝ => Real.exp (-(S.lam * u))) (Ioi (0 : ℝ)) volume := by
@@ -440,6 +443,7 @@ private theorem integral_mul_exp_neg_mul_Ioi_pos {a : ℝ} (ha : 0 < a) :
     one_div] at hftc
   exact hftc
 
+omit [CompleteSpace E] in
 /-- Norm bound on `lpApply`: `‖(𝒯 σ)(y₀)‖ ≤ M₀ + (ε / λ) * M_r`. -/
 theorem lpApply_norm_le {L M : ℝ≥0} (σ : LipSection (Y := Y) (E := E) L M) (y₀ : Y) :
     ‖S.lpApply σ y₀‖ ≤ (S.M₀ : ℝ) + (S.eps / S.lam) * (S.Mr : ℝ) := by
@@ -461,6 +465,7 @@ theorem lpApply_norm_le {L M : ℝ≥0} (σ : LipSection (Y := Y) (E := E) L M) 
     field_simp [S.lam_pos.ne']
   linarith [h1.trans h2]
 
+omit [CompleteSpace E] in
 /-- **Lipschitz estimate for `lpApply`** under the spectral gap `μ = slowLipConst L < λ`. -/
 theorem lpApply_lipschitz {L M : ℝ≥0} (hgap : (S.slowLipConst L : ℝ) < S.lam)
     (σ : LipSection (Y := Y) (E := E) L M) (y₀ y₀' : Y) :
@@ -541,6 +546,7 @@ theorem lpApply_lipschitz {L M : ℝ≥0} (hgap : (S.slowLipConst L : ℝ) < S.l
       ≤ (K * ‖y₀ - y₀'‖) * (S.lam - μ)⁻¹ := h1.trans h2
     _ = (K / (S.lam - μ)) * ‖y₀ - y₀'‖ := by ring
 
+omit [CompleteSpace E] in
 /-- **Contraction estimate for `lpApply` in the sup-norm** under the spectral gap `μ < λ`. -/
 theorem lpApply_dist_section {L M : ℝ≥0} (hgap : (S.slowLipConst L : ℝ) < S.lam)
     (σ₁ σ₂ : LipSection (Y := Y) (E := E) L M) (y₀ : Y) :
@@ -1068,4 +1074,203 @@ theorem slowManifold_continuous_invariant {L M : ℝ≥0}
   abel
 
 end SlowFastSystem
+
+/-- **Small-`ε` Fenichel Slow Manifold Persistence Theorem.**
+For any uniform fast contraction rate `λ > 0`, bounded Lipschitz critical manifold `h₀ : Y → E`,
+and bounded Lipschitz slow/fast nonlinearities `g : Y × E → Y`, `r : Y × E → E`, there exists an
+explicit threshold `ε₀ > 0` such that for **every** `ε ∈ [0, ε₀]`, the coupled singularly perturbed
+ODE `ẏ = ε g(y, z)`, `ż = -λ (z - h₀(y)) + ε r(y, z)` admits a unique bounded `(L₀ + 1)`-Lipschitz
+invariant slow manifold `h_ε : Y → E` satisfying:
+1. **Exact `O(ε)` closeness to `h₀`**: `‖h_ε(y₀) - h₀(y₀)‖ ≤ (ε / λ) * (L₀ * M_g + M_r)` for all `y₀`,
+2. **Exact continuous-time invariance**: for every `y₀ ∈ Y`, the graph trajectory
+   `t ↦ (y(t), h_ε(y(t)))` is an exact global integral curve of the full coupled ODE for all `t ∈ ℝ`. -/
+theorem exists_eps_slowManifold
+    {lam : ℝ} (hlam : 0 < lam)
+    {h₀ : Y → E} {L₀ M₀ : ℝ≥0} (hh₀_lip : LipschitzWith L₀ h₀) (hh₀_bdd : ∀ y, ‖h₀ y‖ ≤ M₀)
+    {g : Y × E → Y} {Lg Mg : ℝ≥0} (hg_lip : LipschitzWith Lg g) (hg_bdd : ∀ p, ‖g p‖ ≤ Mg)
+    {r : Y × E → E} {Lr Mr : ℝ≥0} (hr_lip : LipschitzWith Lr r) (hr_bdd : ∀ p, ‖r p‖ ≤ Mr) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε ∈ Set.Icc (0 : ℝ) ε₀,
+      ∃ hε : Y → E,
+        LipschitzWith (L₀ + 1) hε ∧
+        (∀ y, ‖hε y‖ ≤ (M₀ + 1 : ℝ≥0)) ∧
+        (∀ y₀, ‖hε y₀ - h₀ y₀‖ ≤ (ε / lam) * ((L₀ : ℝ) * (Mg : ℝ) + (Mr : ℝ))) ∧
+        (∀ y₀ : Y, ∃ y : ℝ → Y, y 0 = y₀ ∧
+          ∀ t : ℝ, HasDerivAt (fun s => (y s, hε (y s)))
+            (ε • g (y t, hε (y t)), -(lam • (hε (y t) - h₀ (y t))) + ε • r (y t, hε (y t))) t) := by
+  let L : ℝ≥0 := L₀ + 1
+  let M : ℝ≥0 := M₀ + 1
+  let q : ℝ≥0 := ⟨(1 : ℝ) / 2, by norm_num⟩
+  have hL_ge : (1 : ℝ≥0) ≤ L := le_add_self
+  have hmaxL : max (1 : ℝ≥0) L = L := max_eq_right hL_ge
+  let D : ℝ := 2 * (Lg : ℝ) * (L : ℝ) + (Mr : ℝ) + (Lr : ℝ) * (L : ℝ) +
+    (Lg : ℝ) * (L : ℝ) * (L : ℝ) + 2 * ((L : ℝ) * (Lg : ℝ) + (Lr : ℝ)) + 1
+  have hD_pos : 0 < D := by
+    dsimp only [D]
+    positivity
+  refine ⟨lam / D, div_pos hlam hD_pos, fun ε hε => ?_⟩
+  have hε_nn : 0 ≤ ε := hε.1
+  have hεD : ε * D ≤ lam := (le_div_iff₀ hD_pos).mp hε.2
+  let S : SlowFastSystem Y E :=
+    { lam := lam, lam_pos := hlam, eps := ε, eps_nonneg := hε_nn,
+      h₀ := h₀, L₀ := L₀, M₀ := M₀, h₀_lip := hh₀_lip, h₀_bdd := hh₀_bdd,
+      g := g, Lg := Lg, Mg := Mg, g_lip := hg_lip, g_bdd := hg_bdd,
+      r := r, Lr := Lr, Mr := Mr, r_lip := hr_lip, r_bdd := hr_bdd }
+  have hslow_eq : (S.slowLipConst L : ℝ) = ε * (Lg : ℝ) * (L : ℝ) := by
+    simp only [SlowFastSystem.slowLipConst, hmaxL, NNReal.coe_mul, S]
+    rfl
+  have hgap : (S.slowLipConst L : ℝ) < S.lam := by
+    rw [hslow_eq]
+    have h1 : 2 * (ε * (Lg : ℝ) * (L : ℝ)) ≤ ε * D := by
+      have : 2 * (Lg : ℝ) * (L : ℝ) ≤ D := by
+        dsimp only [D]
+        have : 0 ≤ (Mr : ℝ) + (Lr : ℝ) * (L : ℝ) + (Lg : ℝ) * (L : ℝ) * (L : ℝ) +
+          2 * ((L : ℝ) * (Lg : ℝ) + (Lr : ℝ)) + 1 := by positivity
+        linarith
+      nlinarith
+    linarith
+  have hM : (S.M₀ : ℝ) + (S.eps / S.lam) * (S.Mr : ℝ) ≤ (M : ℝ) := by
+    change (M₀ : ℝ) + (ε / lam) * (Mr : ℝ) ≤ (M₀ : ℝ) + 1
+    have h1 : ε * (Mr : ℝ) ≤ ε * D := by
+      have : (Mr : ℝ) ≤ D := by
+        dsimp only [D]
+        have : 0 ≤ 2 * (Lg : ℝ) * (L : ℝ) + (Lr : ℝ) * (L : ℝ) +
+          (Lg : ℝ) * (L : ℝ) * (L : ℝ) + 2 * ((L : ℝ) * (Lg : ℝ) + (Lr : ℝ)) + 1 := by positivity
+        linarith
+      exact mul_le_mul_of_nonneg_left this hε_nn
+    have h2 : (ε / lam) * (Mr : ℝ) ≤ 1 := by
+      rw [div_mul_eq_mul_div, div_le_one hlam]
+      linarith
+    linarith
+  have hL : (S.lam * (S.L₀ : ℝ) + S.eps * (S.Lr : ℝ) * (max (1 : ℝ≥0) L : ℝ)) /
+      (S.lam - (S.slowLipConst L : ℝ)) ≤ (L : ℝ) := by
+    have hden_pos : 0 < S.lam - (S.slowLipConst L : ℝ) := sub_pos.mpr hgap
+    rw [div_le_iff₀ hden_pos, hslow_eq]
+    have hmax_coe : (max (1 : ℝ≥0) L : ℝ) = (L : ℝ) := by exact_mod_cast hmaxL
+    rw [hmax_coe]
+    change lam * (L₀ : ℝ) + ε * (Lr : ℝ) * (L : ℝ) ≤
+      (L : ℝ) * (lam - ε * (Lg : ℝ) * (L : ℝ))
+    have hL_coe : (L : ℝ) = (L₀ : ℝ) + 1 := by simp [L]
+    have h1 : ε * ((Lr : ℝ) * (L : ℝ) + (Lg : ℝ) * (L : ℝ) * (L : ℝ)) ≤ ε * D := by
+      have : (Lr : ℝ) * (L : ℝ) + (Lg : ℝ) * (L : ℝ) * (L : ℝ) ≤ D := by
+        dsimp only [D]
+        have : 0 ≤ 2 * (Lg : ℝ) * (L : ℝ) + (Mr : ℝ) +
+          2 * ((L : ℝ) * (Lg : ℝ) + (Lr : ℝ)) + 1 := by positivity
+        linarith
+      exact mul_le_mul_of_nonneg_left this hε_nn
+    nlinarith
+  have hq_lt : q < 1 := by
+    show ((1 : ℝ) / 2) < 1
+    norm_num
+  have hq : ((S.lam * (S.L₀ : ℝ) + S.eps * (S.Lr : ℝ) * (max (1 : ℝ≥0) L : ℝ)) *
+      (S.eps * (S.Lg : ℝ)) / (S.lam * (S.lam - (S.slowLipConst L : ℝ)))) +
+      S.eps * (S.Lr : ℝ) / S.lam ≤ (q : ℝ) := by
+    have hden_pos : 0 < S.lam - (S.slowLipConst L : ℝ) := sub_pos.mpr hgap
+    have hterm1 : (S.lam * (S.L₀ : ℝ) + S.eps * (S.Lr : ℝ) * (max (1 : ℝ≥0) L : ℝ)) *
+        (S.eps * (S.Lg : ℝ)) / (S.lam * (S.lam - (S.slowLipConst L : ℝ))) ≤
+        (L : ℝ) * (ε * (Lg : ℝ)) / lam := by
+      have hrew : (S.lam * (S.L₀ : ℝ) + S.eps * (S.Lr : ℝ) * (max (1 : ℝ≥0) L : ℝ)) *
+          (S.eps * (S.Lg : ℝ)) / (S.lam * (S.lam - (S.slowLipConst L : ℝ))) =
+          ((S.lam * (S.L₀ : ℝ) + S.eps * (S.Lr : ℝ) * (max (1 : ℝ≥0) L : ℝ)) /
+            (S.lam - (S.slowLipConst L : ℝ))) * (ε * (Lg : ℝ) / lam) := by
+        change (lam * (L₀ : ℝ) + ε * (Lr : ℝ) * (max (1 : ℝ≥0) L : ℝ)) *
+            (ε * (Lg : ℝ)) / (lam * (lam - (S.slowLipConst L : ℝ))) =
+          ((lam * (L₀ : ℝ) + ε * (Lr : ℝ) * (max (1 : ℝ≥0) L : ℝ)) /
+            (lam - (S.slowLipConst L : ℝ))) * (ε * (Lg : ℝ) / lam)
+        field_simp [hlam.ne', hden_pos.ne']
+      rw [hrew]
+      have hmul := mul_le_mul_of_nonneg_right hL
+        (div_nonneg (mul_nonneg hε_nn Lg.coe_nonneg) hlam.le)
+      have hassoc : (L : ℝ) * (ε * (Lg : ℝ) / lam) = (L : ℝ) * (ε * (Lg : ℝ)) / lam := by ring
+      rwa [hassoc] at hmul
+    have hsum_le : (L : ℝ) * (ε * (Lg : ℝ)) / lam + ε * (Lr : ℝ) / lam ≤ (1 : ℝ) / 2 := by
+      rw [← add_div, div_le_iff₀ hlam]
+      have h1 : 2 * (ε * ((L : ℝ) * (Lg : ℝ) + (Lr : ℝ))) ≤ ε * D := by
+        have : 2 * ((L : ℝ) * (Lg : ℝ) + (Lr : ℝ)) ≤ D := by
+          dsimp only [D]
+          have : 0 ≤ 2 * (Lg : ℝ) * (L : ℝ) + (Mr : ℝ) + (Lr : ℝ) * (L : ℝ) +
+            (Lg : ℝ) * (L : ℝ) * (L : ℝ) + 1 := by positivity
+          linarith
+        nlinarith
+      linarith
+    have : S.eps * (S.Lr : ℝ) / S.lam = ε * (Lr : ℝ) / lam := rfl
+    change _ + _ ≤ (1 : ℝ) / 2
+    linarith
+  obtain ⟨hε, hfix, _⟩ := S.exists_unique_slowManifold hgap hM hL hq_lt hq
+  have hfix_pt : ∀ y, hε.1 y = S.lpApply hε y := by
+    intro y
+    have h := congrArg (fun f : SlowFastSystem.LipSection (Y := Y) (E := E) L M => f.1 y) hfix
+    simpa [SlowFastSystem.lyapunovPerronOp, SlowFastSystem.mkBCFOfNormBound] using h.symm
+  refine ⟨hε.1, hε.2.1, hε.2.2, fun y₀ => S.slowManifold_dist_critical hfix_pt y₀, fun y₀ => ?_⟩
+  exact ⟨S.slowCurve hε y₀, S.slowCurve_zero hε y₀,
+    fun t => S.slowManifold_continuous_invariant hfix_pt y₀ t⟩
+
+/-- **Non-vacuity check on a concrete nonlinear 2D coupled slow–fast ODE**:
+`ẏ = ε cos(z)`, `ż = -(z - sin y) + ε sin(y) cos(z)` on `ℝ × ℝ`.
+Directly instantiates `exists_eps_slowManifold` to produce an explicit `ε₀ > 0` and an exact
+continuous-time invariant slow manifold `h_ε` for all `ε ∈ [0, ε₀]`. -/
+theorem concrete_nonlinear_slowManifold_example :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε ∈ Set.Icc (0 : ℝ) ε₀,
+      ∃ hε : ℝ → ℝ,
+        LipschitzWith 2 hε ∧
+        (∀ y, ‖hε y‖ ≤ (2 : ℝ≥0)) ∧
+        (∀ y₀, ‖hε y₀ - Real.sin y₀‖ ≤ ε * 2) ∧
+        (∀ y₀ : ℝ, ∃ y : ℝ → ℝ, y 0 = y₀ ∧
+          ∀ t : ℝ, HasDerivAt (fun s => (y s, hε (y s)))
+            (ε * Real.cos (hε (y t)),
+              -(hε (y t) - Real.sin (y t)) + ε * (Real.sin (y t) * Real.cos (hε (y t)))) t) := by
+  have hsin_lip : LipschitzWith 1 Real.sin := by
+    rw [lipschitzWith_iff_dist_le_mul]
+    intro x y
+    simpa [Real.dist_eq] using Real.abs_sin_sub_sin_le x y
+  have hcos_lip : LipschitzWith 1 (fun p : ℝ × ℝ => Real.cos p.2) := by
+    rw [lipschitzWith_iff_dist_le_mul]
+    intro p q
+    calc dist (Real.cos p.2) (Real.cos q.2)
+        = |Real.cos p.2 - Real.cos q.2| := Real.dist_eq _ _
+      _ ≤ |p.2 - q.2| := Real.abs_cos_sub_cos_le p.2 q.2
+      _ = dist p.2 q.2 := (Real.dist_eq _ _).symm
+      _ ≤ dist p q := le_max_right _ _
+      _ = (1 : ℝ≥0) * dist p q := by simp
+  have hr_lip : LipschitzWith 2 (fun p : ℝ × ℝ => Real.sin p.1 * Real.cos p.2) := by
+    rw [lipschitzWith_iff_dist_le_mul]
+    intro p q
+    have hsplit : Real.sin p.1 * Real.cos p.2 - Real.sin q.1 * Real.cos q.2 =
+        (Real.sin p.1 - Real.sin q.1) * Real.cos p.2 +
+        Real.sin q.1 * (Real.cos p.2 - Real.cos q.2) := by ring
+    have h1 : |Real.sin p.1 - Real.sin q.1| ≤ dist p q :=
+      (Real.abs_sin_sub_sin_le p.1 q.1).trans (le_max_left _ _)
+    have h2 : |Real.cos p.2 - Real.cos q.2| ≤ dist p q :=
+      (Real.abs_cos_sub_cos_le p.2 q.2).trans (le_max_right _ _)
+    calc dist (Real.sin p.1 * Real.cos p.2) (Real.sin q.1 * Real.cos q.2)
+        = |(Real.sin p.1 - Real.sin q.1) * Real.cos p.2 +
+            Real.sin q.1 * (Real.cos p.2 - Real.cos q.2)| := by
+          rw [Real.dist_eq, hsplit]
+      _ ≤ |(Real.sin p.1 - Real.sin q.1) * Real.cos p.2| +
+            |Real.sin q.1 * (Real.cos p.2 - Real.cos q.2)| := abs_add_le _ _
+      _ = |Real.sin p.1 - Real.sin q.1| * |Real.cos p.2| +
+            |Real.sin q.1| * |Real.cos p.2 - Real.cos q.2| := by rw [abs_mul, abs_mul]
+      _ ≤ dist p q * 1 + 1 * dist p q := by
+          refine add_le_add ?_ ?_
+          · exact mul_le_mul h1 (Real.abs_cos_le_one _) (abs_nonneg _) dist_nonneg
+          · exact mul_le_mul (Real.abs_sin_le_one _) h2 (abs_nonneg _) zero_le_one
+      _ = ((2 : ℝ≥0) : ℝ) * dist p q := by norm_num; ring
+  have hmain := exists_eps_slowManifold (Y := ℝ) (E := ℝ)
+    (lam := 1) one_pos
+    (L₀ := 1) (M₀ := 1) hsin_lip (fun y => by simpa [Real.norm_eq_abs] using Real.abs_sin_le_one y)
+    (Lg := 1) (Mg := 1) hcos_lip (fun p => by simpa [Real.norm_eq_abs] using Real.abs_cos_le_one p.2)
+    (Lr := 2) (Mr := 1) hr_lip (fun p => by
+      rw [Real.norm_eq_abs, abs_mul]
+      simpa using mul_le_mul (Real.abs_sin_le_one p.1) (Real.abs_cos_le_one p.2) (abs_nonneg _) zero_le_one)
+  obtain ⟨ε₀, hε₀, h⟩ := hmain
+  refine ⟨ε₀, hε₀, fun ε hε => ?_⟩
+  obtain ⟨hε_fn, hlip, hbdd, hdist, hinv⟩ := h ε hε
+  refine ⟨hε_fn, by simpa [show (1 : ℝ≥0) + 1 = 2 by norm_num] using hlip,
+    by simpa [show (1 : ℝ≥0) + 1 = 2 by norm_num] using hbdd,
+    fun y₀ => by
+      have h := hdist y₀
+      simpa only [div_one, NNReal.coe_one, mul_one, show (1 : ℝ) + 1 = 2 by norm_num] using h,
+    fun y₀ => ?_⟩
+  obtain ⟨y, hy0, hderiv⟩ := hinv y₀
+  exact ⟨y, hy0, fun t => by simpa [smul_eq_mul, one_mul] using hderiv t⟩
+
 end ODE

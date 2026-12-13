@@ -14,17 +14,18 @@ characterization of multistationarity parameter regions for chemical reaction ne
    leaving positive steady states, nondegeneracy, and multistationarity invariant. Thus every
    multistationarity parameter region in rate space is a positive cone.
 2. **Flux-cone parametrization of steady states** (`fluxToRate`, `massActionRate_fluxToRate`,
-   `isMassActionSteadyState_fluxToRate_iff`, `fluxToRate_of_steadyState`):
+   `isMassActionSteadyState_fluxToRate_iff`, `fluxToRate_of_rateConstants`):
    for any positive concentration `x > 0` and positive flux vector `v > 0`, setting
    `κ_r = v_r / x^{y_r}` produces a rate vector with `massActionRate κ r x = v_r`, making `x` a
    positive steady state **iff** `v ∈ ker(stoichMap)`. Every positive steady state `(κ, x)` arises
    uniquely in this way.
 3. **Linearity of the Jacobian and rank-one slope in flux coordinates** (`massActionJacobian_fluxToRate`,
-   `lineField_deriv_fluxToRate`):
+   `lineField_hasDerivAt_zero_fluxToRate`):
    at fixed `x > 0`, the mass-action Jacobian and the rank-one reduced derivative are exact linear
    functionals of the stationary flux `v`.
-4. **Unconditional rank-one flux-cone multistationarity theorem** (`rankOne_fluxCone_three_steadyStates`,
-   `rankOne_fluxCone_ray_three_steadyStates`, `rankOne_fluxCone_unique_of_all_neg`):
+4. **Unconditional rank-one flux-cone multistationarity & uniqueness theorems**
+   (`rankOne_fluxCone_three_steadyStates`, `rankOne_fluxCone_ray_three_steadyStates`,
+   `rankOne_fluxCone_unique_of_all_neg`):
    combining the flux-cone parametrization with the unconditional 1D dissipative degree theorem
    (`CRNT.Multistationarity.DissipativeDegree1D`), any positive stationary flux `v` satisfying the
    single linear inequality `∑ r, v r * c_r * (∑ s, (source r s : ℝ) * w s / x₀ s) > 0` generates
@@ -140,6 +141,26 @@ theorem fluxToRate_of_rateConstants (N : Network S) (κ : N.RateConstants)
     exact mul_div_cancel_right₀ (k r) (Complex.massActionMonomial_pos hx (N.reaction r).source).ne'
 
 /-! ### 3. Linearity of the Jacobian and rank-one derivative in flux coordinates -/
+
+/-- **Exact Clarke / CFMW flux-cone linearity of the mass-action Jacobian** in arbitrary dimension:
+at any positive state `x > 0` and positive flux `v > 0`, entry `(i, j)` of the mass-action Jacobian
+for `κ = fluxToRate x hx v hv` is linear in `v`:
+`J(x)_{ij} = ∑ r, v_r * ν_{ri} * y_{rj} / x_j`. -/
+theorem massActionJacobian_fluxToRate (N : Network S) {x : Concentration S} (hx : x.Positive)
+    {v : N.R → ℝ} (hv : ∀ r, 0 < v r) (i j : S) :
+    N.massActionJacobian (N.fluxToRate hx hv) x i j =
+      ∑ r : N.R, v r * N.reactionVector r i * ((N.reaction r).source j : ℝ) / x j := by
+  unfold massActionJacobian fluxToRate
+  refine Finset.sum_congr rfl fun r _ => ?_
+  have hmon : (N.reaction r).source.massActionMonomial x ≠ 0 :=
+    (Complex.massActionMonomial_pos hx (N.reaction r).source).ne'
+  have hxj : x j ≠ 0 := (hx j).ne'
+  have hgrad : massActionMonomialGrad (N.reaction r).source x j =
+      ((N.reaction r).source j : ℝ) * (N.reaction r).source.massActionMonomial x / x j := by
+    rw [eq_div_iff hxj]
+    exact massActionMonomialGrad_mul_coord (N.reaction r).source x j
+  rw [hgrad]
+  field_simp [hmon, hxj]
 
 /-- Directional derivative of a mass-action monomial `x^y` at `x > 0` in direction `w`:
 `⟨∇(x^y), w⟩ = x^y * ∑ s, (y s : ℝ) * w s / x s`. -/
@@ -338,6 +359,44 @@ theorem rankOne_fluxCone_ray_three_steadyStates (N : Network S)
     have hss := (N.isMassActionSteadyState_line_iff _ hspan hi₀ x₀ t).mpr hzero
     exact (N.isMassActionSteadyState_line_iff _ hspan hi₀ x₀ t).mp
       ((N.isMassActionSteadyState_scaleRateConstants_iff hc _ _).mp hss)
+
+/-- **Unconditional rank-one uniqueness from all-negative reduced derivative**:
+if a compact boundary-free rank-one network has strictly negative reduced derivative at every
+steady state on the compatibility class of `x₀`, then there is a **unique** positive steady state
+on that class (`Z.card = 1`). -/
+theorem rankOne_fluxCone_unique_of_all_neg (N : Network S) (κ : N.RateConstants)
+    {w : Concentration S} (hspan : N.stoichSubspace = Submodule.span ℝ {w})
+    (hP : (Finset.univ.filter fun s => 0 < w s).Nonempty)
+    (hQ : (Finset.univ.filter fun s => w s < 0).Nonempty)
+    {i₀ : S} (hi₀ : w i₀ ≠ 0)
+    {x₀ : Concentration S} (hx₀ : x₀.Positive)
+    (hnobdy : ∀ x : Concentration S, N.StoichCompatible x₀ x → x.Nonnegative → ¬ x.Positive →
+      ¬ N.IsMassActionSteadyState κ x)
+    (hneg : ∀ t ∈ Set.Icc (lineLeft x₀ w hP) (lineRight x₀ w hQ),
+      N.lineField κ x₀ w i₀ t = 0 →
+      deriv (N.lineField κ x₀ w i₀) t < 0) :
+    ∃ Z : Finset ℝ,
+      (∀ t, t ∈ Z ↔ t ∈ Set.Icc (lineLeft x₀ w hP) (lineRight x₀ w hQ) ∧
+        N.lineField κ x₀ w i₀ t = 0) ∧
+      Z.card = 1 := by
+  have hreg : ∀ t ∈ Set.Icc (lineLeft x₀ w hP) (lineRight x₀ w hQ),
+      N.lineField κ x₀ w i₀ t = 0 → deriv (N.lineField κ x₀ w i₀) t ≠ 0 :=
+    fun t ht hz => (hneg t ht hz).ne
+  obtain ⟨Z, hZ, hdeg, _⟩ :=
+    N.rankOne_dissipative_degree_eq_neg_one κ hspan hP hQ hx₀ hnobdy hi₀ hreg
+  have hall : ∑ t ∈ Z, (if 0 < deriv (N.lineField κ x₀ w i₀) t then (1 : ℤ) else -1) =
+      -(Z.card : ℤ) := by
+    have hcongr : ∑ t ∈ Z, (if 0 < deriv (N.lineField κ x₀ w i₀) t then (1 : ℤ) else -1) =
+        ∑ _t ∈ Z, (-1 : ℤ) := by
+      refine Finset.sum_congr rfl fun t ht => ?_
+      have ⟨hmem, hz⟩ := (hZ t).mp ht
+      have hlt := hneg t hmem hz
+      simp [not_lt.mpr hlt.le]
+    rw [hcongr, Finset.sum_const, nsmul_eq_mul]
+    ring
+  rw [hall] at hdeg
+  have hcard : Z.card = 1 := by omega
+  exact ⟨Z, hZ, hcard⟩
 
 end Network
 end CRNT
