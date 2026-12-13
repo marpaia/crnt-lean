@@ -1,4 +1,5 @@
 import CRNT.Deficiency.ADACoplanar
+import CRNT.Deficiency.ADAExtendedSystem
 import CRNT.Deficiency.AdvancedDeficiencyAlgorithm
 import CRNT.Deficiency.ClassConservation
 import CRNT.Deficiency.ClosedSetKernel
@@ -33,6 +34,7 @@ import CRNT.Deficiency.Definition
 import CRNT.Deficiency.Drainage
 import CRNT.Deficiency.ExactSequence
 import CRNT.Deficiency.ExcessPositivity
+import CRNT.Deficiency.FeinbergDOA
 import CRNT.Deficiency.HigherDeficiency
 import CRNT.Deficiency.IncidenceBlock
 import CRNT.Deficiency.KernelDimension

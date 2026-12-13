@@ -1759,6 +1759,106 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.TwoShelfRationalExample.vandermonde_det_ne_zero
 
+-- M7
+/-- info: 'CRNT.Network.IsFeinbergConfluenceVector' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.IsFeinbergConfluenceVector
+
+-- M7
+/-- info: 'CRNT.Network.feinbergConfluence_of_wr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feinbergConfluence_of_wr
+
+-- M7
+/-- info: 'CRNT.Network.feinbergConfluence_unique_up_to_pos_scale_of_not_wr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feinbergConfluence_unique_up_to_pos_scale_of_not_wr
+
+-- M7
+/-- info: 'CRNT.Network.exists_feinbergConfluenceVector_of_consistent_deficiencyOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_feinbergConfluenceVector_of_consistent_deficiencyOne
+
+-- M7
+/-- info: 'CRNT.Network.incidenceMap_ne_zero_of_steadyState_fluxPair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.incidenceMap_ne_zero_of_steadyState_fluxPair
+
+-- M7
+/-- info: 'CRNT.Network.cutSum_incidenceMap_eq_net_flux' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.cutSum_incidenceMap_eq_net_flux
+
+-- M7
+/-- info: 'CRNT.Network.feinberg_cutPair_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feinberg_cutPair_identity
+
+-- M7
+/-- info: 'CRNT.Network.FeinbergDOAAffirmsCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.FeinbergDOAAffirmsCapacity
+
+-- M7
+/-- info: 'CRNT.Network.doaAffirmsCapacity_of_feinbergDOAAffirmsCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.doaAffirmsCapacity_of_feinbergDOAAffirmsCapacity
+
+-- M7
+/-- info: 'CRNT.Network.hasMultistationarityCapacity_implies_feinbergDOA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.hasMultistationarityCapacity_implies_feinbergDOA
+
+-- M7
+/-- info: 'CRNT.Network.feinbergDOA_implies_hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feinbergDOA_implies_hasMultistationarityCapacity
+
+-- M7
+/-- info: 'CRNT.Network.feinbergDOA_iff_hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feinbergDOA_iff_hasMultistationarityCapacity
+
+-- M7
+/-- info: 'CRNT.Network.feasible_stoichSignSystem_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feasible_stoichSignSystem_iff
+
+-- M7
+/-- info: 'CRNT.Network.feasible_doaShelfSignSystem_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feasible_doaShelfSignSystem_iff
+
+-- M7
+/-- info: 'CRNT.Network.feinbergDOA_iff_finite_farkas' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feinbergDOA_iff_finite_farkas
+
+-- M7
+/-- info: 'CRNT.Network.decidableHasMultistationarityCapacity_of_regular_deficiencyOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.decidableHasMultistationarityCapacity_of_regular_deficiencyOne
+
+-- M7
+/-- info: 'CRNT.Network.SchloglDOAExample.regular' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.SchloglDOAExample.regular
+
+-- M7
+/-- info: 'CRNT.Network.SchloglDOAExample.isFeinbergConfluenceVector_g' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.SchloglDOAExample.isFeinbergConfluenceVector_g
+
+-- M7
+/-- info: 'CRNT.Network.SchloglDOAExample.feinbergDOAAffirmsCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.SchloglDOAExample.feinbergDOAAffirmsCapacity
+
+-- M7
+/-- info: 'CRNT.Network.SchloglDOAExample.hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.SchloglDOAExample.hasMultistationarityCapacity
+
 -- M8
 /-- info: 'CRNT.Network.stoichSubspace_ne_bot_of_adaAffirmsCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1833,6 +1933,146 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.TwoShelfRationalExample.adaFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.TwoShelfRationalExample.adaFeasible
+
+-- M8
+/-- info: 'CRNT.Network.cutPairFunctional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.cutPairFunctional
+
+-- M8
+/-- info: 'CRNT.Network.ColinearDeficiencyFunctionals' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ColinearDeficiencyFunctionals
+
+-- M8
+/-- info: 'CRNT.Network.CoplanarDeficiencyFunctionals' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.CoplanarDeficiencyFunctionals
+
+-- M8
+/-- info: 'CRNT.Network.coplanar_threeWay_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.coplanar_threeWay_order
+
+-- M8
+/-- info: 'CRNT.Network.coplanar_ratio_identity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.coplanar_ratio_identity
+
+-- M8
+/-- info: 'CRNT.Network.derived_coplanarMOrder_of_linearFunctionals' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.derived_coplanarMOrder_of_linearFunctionals
+
+-- M8
+/-- info: 'CRNT.Network.derived_coplanarMOrder_of_steadyStates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.derived_coplanarMOrder_of_steadyStates
+
+-- M8
+/-- info: 'CRNT.Network.extendedReactionVector' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.extendedReactionVector
+
+-- M8
+/-- info: 'CRNT.Network.extendedStoichSubspace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.extendedStoichSubspace
+
+-- M8
+/-- info: 'CRNT.Network.classNetFlux' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.classNetFlux
+
+-- M8
+/-- info: 'CRNT.Network.sum_classNetFlux_eq_reactionSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.sum_classNetFlux_eq_reactionSum
+
+-- M8
+/-- info: 'CRNT.Network.derived_coplanarMOrder_of_classFluxes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.derived_coplanarMOrder_of_classFluxes
+
+-- M8
+/-- info: 'CRNT.Network.ADAExtendedCertificate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADAExtendedCertificate
+
+-- M8
+/-- info: 'CRNT.Network.ADAExtendedFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADAExtendedFeasible
+
+-- M8
+/-- info: 'CRNT.Network.hasMultistationarityCapacity_implies_adaExtendedFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.hasMultistationarityCapacity_implies_adaExtendedFeasible
+
+-- M8
+/-- info: 'CRNT.Network.DeficiencyBlockBasis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DeficiencyBlockBasis
+
+-- M8
+/-- info: 'CRNT.Network.ADABlockChoice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADABlockChoice
+
+-- M8
+/-- info: 'CRNT.Network.ADABlockFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADABlockFeasible
+
+-- M8
+/-- info: 'CRNT.Network.hasMultistationarityCapacity_implies_adaBlockFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.hasMultistationarityCapacity_implies_adaBlockFeasible
+
+-- M8
+/-- info: 'CRNT.Network.adaBlockFeasible_implies_hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.adaBlockFeasible_implies_hasMultistationarityCapacity
+
+-- M8
+/-- info: 'CRNT.Network.adaBlockFeasible_iff_hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.adaBlockFeasible_iff_hasMultistationarityCapacity
+
+-- M8
+/-- info: 'CRNT.Network.feasible_adaBlockLinearSystem_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.feasible_adaBlockLinearSystem_iff
+
+-- M8
+/-- info: 'CRNT.Network.adaBlockFeasible_iff_finite_farkas' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.adaBlockFeasible_iff_finite_farkas
+
+-- M8
+/-- info: 'CRNT.Network.decidableHasMultistationarityCapacity_of_adaBlockBasis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.decidableHasMultistationarityCapacity_of_adaBlockBasis
+
+-- M8
+/-- info: 'CRNT.Network.ADADeficiencyTwoExample.deficiency_eq_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADADeficiencyTwoExample.deficiency_eq_two
+
+-- M8
+/-- info: 'CRNT.Network.ADADeficiencyTwoExample.not_deficiencyOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADADeficiencyTwoExample.not_deficiencyOne
+
+-- M8
+/-- info: 'CRNT.Network.ADADeficiencyTwoExample.adaBlockFeasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADADeficiencyTwoExample.adaBlockFeasible
+
+-- M8
+/-- info: 'CRNT.Network.ADADeficiencyTwoExample.hasMultistationarityCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ADADeficiencyTwoExample.hasMultistationarityCapacity
 
 -- M9
 /-- info: 'CRNT.Network.exists_isMassActionSteadyState_of_reducedDegree_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
