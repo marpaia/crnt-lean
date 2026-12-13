@@ -95,6 +95,7 @@ import CRNT.Dynamics.HopfGate3Matrix
 import CRNT.Dynamics.HopfGate4
 import CRNT.Dynamics.HopfLimitCycle
 import CRNT.Dynamics.HopfLyapunovCalibration
+import CRNT.Dynamics.HopfNonlinearBranch
 import CRNT.Dynamics.HopfNormalForm
 import CRNT.Dynamics.HopfPersistentOrbit
 import CRNT.Dynamics.HopfRealizes

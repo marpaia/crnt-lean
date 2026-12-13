@@ -3929,6 +3929,31 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Hopf.averagedRemainder_hasDerivAt_of_contDiff
 
+-- D16
+/-- info: 'CRNT.Hopf.HopfReturnMapData.exists_fixedPoint_near_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.HopfReturnMapData.exists_fixedPoint_near_sqrt
+
+-- D16
+/-- info: 'CRNT.Hopf.HopfReturnMapData.exists_fixedPoint_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.HopfReturnMapData.exists_fixedPoint_branch
+
+-- D16
+/-- info: 'CRNT.Hopf.HopfReturnMapFlow.exists_periodicTrajectory_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.HopfReturnMapFlow.exists_periodicTrajectory_branch
+
+-- D16
+/-- info: 'CRNT.Hopf.FullNonlinearHopfODE.exists_periodicTrajectory_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.FullNonlinearHopfODE.exists_periodicTrajectory_branch
+
+-- D16
+/-- info: 'CRNT.Hopf.QuinticHopfExample.exists_periodicTrajectory_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Hopf.QuinticHopfExample.exists_periodicTrajectory_branch
+
 -- D17
 /-- info: 'CRNT.Network.neverPositivePeriodic_of_weaklyReversible_deficiencyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
