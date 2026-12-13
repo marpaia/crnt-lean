@@ -1,4 +1,5 @@
 import CRNT.Multistationarity.AdvancedDeficiencyAlgorithm
+import CRNT.Multistationarity.BrouwerDissipativeDegree
 import CRNT.Multistationarity.CFMWHigherRank
 import CRNT.Multistationarity.Capacity
 import CRNT.Multistationarity.CapacityCharacterization

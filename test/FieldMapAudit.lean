@@ -939,6 +939,11 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.rankOne_dissipative_card_odd
 
+-- S19
+/-- info: 'CRNT.TriangularDegree.TriangularDissipativeSystem.card_zeros_odd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.card_zeros_odd
+
 -- S20
 /-- info: 'CRNT.Network.IsNilpotentJacobian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1888,6 +1893,71 @@ named in the field map is pinned to an axiom set contained in
 /-- info: 'CRNT.Network.rankOne_dissipative_three_steadyStates_of_pos_deriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.rankOne_dissipative_three_steadyStates_of_pos_deriv
+
+-- M9
+/-- info: 'CRNT.Network.massActionVectorField_lower_bound_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.massActionVectorField_lower_bound_of_bounded
+
+-- M9
+/-- info: 'CRNT.Network.exists_step_mapsTo_nonnegativeCompatibilityClass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_step_mapsTo_nonnegativeCompatibilityClass
+
+-- M9
+/-- info: 'CRNT.Network.exists_nonnegativeSteadyState_of_compact_nonnegativeClass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_nonnegativeSteadyState_of_compact_nonnegativeClass
+
+-- M9
+/-- info: 'CRNT.Network.exists_nonnegativeSteadyState_of_conservative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_nonnegativeSteadyState_of_conservative
+
+-- M9
+/-- info: 'CRNT.Network.exists_positiveSteadyState_of_compact_noBoundary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_positiveSteadyState_of_compact_noBoundary
+
+-- M9
+/-- info: 'CRNT.Network.exists_positiveSteadyState_of_conservative_noBoundary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_positiveSteadyState_of_conservative_noBoundary
+
+-- M9
+/-- info: 'CRNT.Network.exists_nonnegativeSteadyState_of_boxDissipative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_nonnegativeSteadyState_of_boxDissipative
+
+-- M9
+/-- info: 'CRNT.Network.exists_positiveSteadyState_of_boxDissipative_inward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.exists_positiveSteadyState_of_boxDissipative_inward
+
+-- M9
+/-- info: 'CRNT.TriangularDegree.TriangularDissipativeSystem.zeros_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.zeros_finite
+
+-- M9
+/-- info: 'CRNT.TriangularDegree.TriangularDissipativeSystem.signedCount_eq_neg_one_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.signedCount_eq_neg_one_pow
+
+-- M9
+/-- info: 'CRNT.TriangularDegree.TriangularDissipativeSystem.exists_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.exists_zero
+
+-- M9
+/-- info: 'CRNT.TriangularDegree.TriangularDissipativeSystem.three_zeros_of_opposite_sign' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.three_zeros_of_opposite_sign
+
+-- M9
+/-- info: 'CRNT.TriangularDegree.TriangularDissipativeSystem.homotopy_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.TriangularDegree.TriangularDissipativeSystem.homotopy_invariant
 
 -- M10
 /-- info: 'CRNT.Network.hasMultistationarityCapacity_of_two_positive_zeros' depends on axioms: [propext, Classical.choice, Quot.sound] -/
