@@ -89,6 +89,7 @@ import CRNT.Dynamics.HighCodimensionSiphonFace
 import CRNT.Dynamics.HopfAdmissible
 import CRNT.Dynamics.HopfAveraging
 import CRNT.Dynamics.HopfBoundaryQ
+import CRNT.Dynamics.HopfCrandallRabinowitz
 import CRNT.Dynamics.HopfFloquet
 import CRNT.Dynamics.HopfGate
 import CRNT.Dynamics.HopfGate3Matrix
@@ -144,6 +145,8 @@ import CRNT.Dynamics.OmegaOrderConvexCounterexample
 import CRNT.Dynamics.OrbitRegularity
 import CRNT.Dynamics.OrthantMonotone
 import CRNT.Dynamics.PermanenceAssembly
+import CRNT.Dynamics.PeriodicBanachSpace
+import CRNT.Dynamics.PeriodicLinearFredholm
 import CRNT.Dynamics.Persistence
 import CRNT.Dynamics.PersistenceConfined
 import CRNT.Dynamics.PersistenceGAC

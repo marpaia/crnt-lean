@@ -4414,6 +4414,86 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Hopf.StuartLandauHopfFlow.exists_periodicTrajectory_branch
 
+-- D16
+/-- info: 'CRNT.HopfBanach.PeriodicC0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.PeriodicC0
+
+-- D16
+/-- info: 'CRNT.HopfBanach.PeriodicC1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.PeriodicC1
+
+-- D16
+/-- info: 'CRNT.HopfBanach.hadamardOp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.hadamardOp
+
+-- D16
+/-- info: 'CRNT.HopfBanach.hadamardOp_mul_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.hadamardOp_mul_eq
+
+-- D16
+/-- info: 'CRNT.HopfBanach.hasStrictFDerivAt_hadamardOp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.hasStrictFDerivAt_hadamardOp
+
+-- D16
+/-- info: 'CRNT.HopfBanach.HopfSpectralData' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.HopfSpectralData
+
+-- D16
+/-- info: 'CRNT.HopfBanach.HopfSpectralData.L_equiv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.HopfSpectralData.L_equiv
+
+-- D16
+/-- info: 'CRNT.HopfBanach.HopfSpectralData.crandallRabinowitzEquiv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.HopfSpectralData.crandallRabinowitzEquiv
+
+-- D16
+/-- info: 'CRNT.HopfBanach.hopf_bifurcation_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.hopf_bifurcation_branch
+
+-- D16
+/-- info: 'CRNT.HopfBanach.massAction_hopf_periodicOrbit_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.massAction_hopf_periodicOrbit_branch
+
+-- D16
+/-- info: 'CRNT.HopfBanach.massAction_oscillatoryCapacity_of_hopf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.massAction_oscillatoryCapacity_of_hopf
+
+-- D16
+/-- info: 'CRNT.HopfBanach.BrusselatorHopfExample.exists_positivePeriodicOrbit_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.BrusselatorHopfExample.exists_positivePeriodicOrbit_branch
+
+-- D16
+/-- info: 'CRNT.HopfBanach.BrusselatorHopfExample.oscillatoryCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.BrusselatorHopfExample.oscillatoryCapacity
+
+-- D16
+/-- info: 'CRNT.HopfBanach.Brusselator3DHopfExample.propagator_on_E1' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.Brusselator3DHopfExample.propagator_on_E1
+
+-- D16
+/-- info: 'CRNT.HopfBanach.Brusselator3DHopfExample.exists_positivePeriodicOrbit_branch' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.Brusselator3DHopfExample.exists_positivePeriodicOrbit_branch
+
+-- D16
+/-- info: 'CRNT.HopfBanach.Brusselator3DHopfExample.oscillatoryCapacity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.HopfBanach.Brusselator3DHopfExample.oscillatoryCapacity
+
 -- D17
 /-- info: 'CRNT.Network.neverPositivePeriodic_of_weaklyReversible_deficiencyZero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
