@@ -78,6 +78,7 @@ import CRNT.Oscillation.PlanarLocalReturns
 import CRNT.Oscillation.PlanarLocalReturnLoops
 import CRNT.Oscillation.PlanarJordanCrossingOrder
 import CRNT.Oscillation.PlanarPoincareBendixson
+import CRNT.Oscillation.PlanarAnnularOscillation
 import CRNT.Oscillation.PlanarGreenRectangle
 import CRNT.Oscillation.PlanarGreenGrid
 import CRNT.Oscillation.PlanarGreenJordanApproximation

@@ -4094,6 +4094,51 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Dynamics.exists_global_solution
 
+-- D18
+/-- info: 'CRNT.Oscillation.exists_fixedPoint_of_continuousOn_Icc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.exists_fixedPoint_of_continuousOn_Icc
+
+-- D18
+/-- info: 'CRNT.Oscillation.monotone_Icc_orbit_converges_to_fixedPoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.monotone_Icc_orbit_converges_to_fixedPoint
+
+-- D18
+/-- info: 'CRNT.Oscillation.minimal_invariant_eq_singleton_of_monotone_Icc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.minimal_invariant_eq_singleton_of_monotone_Icc
+
+-- D18
+/-- info: 'CRNT.Oscillation.AnnularReturnFlow.exists_periodicTrajectory' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.AnnularReturnFlow.exists_periodicTrajectory
+
+-- D18
+/-- info: 'CRNT.Oscillation.AnnularReturnFlow.monotone_section_orbit_converges_to_periodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.AnnularReturnFlow.monotone_section_orbit_converges_to_periodic
+
+-- D18
+/-- info: 'CRNT.Oscillation.lyapunov_deriv_eq_zero_along_periodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.lyapunov_deriv_eq_zero_along_periodic
+
+-- D18
+/-- info: 'CRNT.Oscillation.no_periodicTrajectory_of_strictLyapunov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.no_periodicTrajectory_of_strictLyapunov
+
+-- D18
+/-- info: 'CRNT.Oscillation.no_periodicTrajectory_of_gradient' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.no_periodicTrajectory_of_gradient
+
+-- D18
+/-- info: 'CRNT.Oscillation.AnnularLimitCycleExample.orbit_converges_to_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Oscillation.AnnularLimitCycleExample.orbit_converges_to_one
+
 -- D19
 /-- info: 'ODE.graphTransform_discrete_invariant_and_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
