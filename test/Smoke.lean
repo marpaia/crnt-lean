@@ -252,7 +252,10 @@ example {S : Type} [DecidableEq S] [Fintype S] (N : Network S) (hwr : N.WeaklyRe
   N.gac_of_deficiencyZero_decide hwr κ hδ hdec hx0
 
 -- The analysis tags the current contract version.
-example : interopRevData.analyze.version = 19 := by decide
+example : interopRevData.analyze.version = 20 := by decide
+example (d : NetworkData) (h : d.analyze.unconditionalWRPersistence = true) :
+    d.toNetwork.StructurallyPersistent :=
+  NetworkData.structurallyPersistent_of_unconditionalWRPersistence d h
 
 -- Single-linkage persistence and deficiency-one linkage conditions on the reversible pair `A ⇌ B`.
 -- The persistence flag equates to its two-field structural definition (the value's `decide` on weak

@@ -7,7 +7,10 @@ import CRNT.Decision.PersistenceVerdict
 import CRNT.Decision.PersistenceCertified
 import CRNT.Decision.PersistenceSingleLinkage
 import CRNT.Decision.DeficiencyOneConditionsDecide
+import CRNT.Decision.DeficiencyOneHypothesesDecide
 import CRNT.Dynamics.Siphon
+import CRNT.Flux.PSemiflow
+import CRNT.Persistence.UnconditionalWRPersistence
 import CRNT.LinearAlgebra.OrthogonalComplement
 import CRNT.Multistationarity.SRSignDecidable
 import CRNT.Multistationarity.PointIndepDecidable
@@ -98,7 +101,30 @@ open CRNT.GaussianRank
 open scoped NNReal Topology
 
 /-- The version of the `Analysis` JSON contract. Bump on any field-set change. -/
-def analysisVersion : Nat := 19
+def analysisVersion : Nat := 20
+
+/-- **Conservativity via the strict-support alternative.** A network admits a strictly positive
+conservation law iff every species admits a nonnegative conservation vector strictly positive at
+that species. -/
+theorem Network.isConservative_iff_forall_exists_supportedPos {S : Type} [DecidableEq S]
+    [Fintype S] (N : Network S) :
+    N.IsConservative ↔
+      (∀ s ∈ (Finset.univ : Finset S),
+        ∃ w : S → ℝ, N.SupportedConservationVector Finset.univ w ∧ 0 < w s) := by
+  rw [← N.exists_strictlyPositive_iff_forall_exists Finset.univ]
+  constructor
+  · rintro ⟨w, hinv, hpos⟩
+    refine ⟨w, fun s => le_of_lt (hpos s), fun s => by simp [hpos s], ?_⟩
+    exact (N.conservationLaw_iff_mem_orthSum w).mpr hinv
+  · rintro ⟨w, _, hsupp, horth⟩
+    refine ⟨w, (N.conservationLaw_iff_mem_orthSum w).mp horth, fun s => ?_⟩
+    exact (hsupp s).mpr (Finset.mem_univ s)
+
+/-- **Decidability of conservativity.** Decided by rational Fourier–Motzkin feasibility on the
+strict-support conservation cone over all species. -/
+instance Network.decidableIsConservative {S : Type} [DecidableEq S] [Fintype S]
+    (N : Network S) : Decidable N.IsConservative :=
+  decidable_of_iff _ N.isConservative_iff_forall_exists_supportedPos.symm
 
 /-- The structural invariants of a network, as a JSON-serializable record. The numeric fields are
 the computable companions of the library theory; `deficiency` is `n − ℓ − s` assembled here. -/
@@ -248,6 +274,22 @@ structure Analysis where
   sufficient conditions, so this is an independent stability certificate, not a full spectral
   verdict. -/
   gershgorinColStabilityMargin : Option (Int × Int)
+  /-- Whether the network is certified unconditionally bounded and persistent (in strong, standard,
+  global-forward-existence, and bounded time-varying rate `κ(t) ∈ [ρ, 1/ρ]` forms) via the
+  unconditional weakly reversible persistence theorem (`CRNT.Persistence.UnconditionalWRPersistence`,
+  field-map leaf `D12`). Requires no a priori boundedness, conservativity, or deficiency-zero
+  assumption. -/
+  unconditionalWRPersistence : Bool
+  /-- Whether the network is conservative: admits a strictly positive linear conservation law
+  (`∃ w > 0, w ∈ S^⊥`). Decided by rational Fourier–Motzkin feasibility. -/
+  isConservative : Bool
+  /-- Whether every linkage class has exactly one terminal strong linkage class
+  (`OneTerminalSLCPerLinkageClass`), condition (iii) of Feinberg's deficiency-one theorem. -/
+  oneTerminalSLCPerLinkageClass : Bool
+  /-- Whether the network satisfies all three structural hypotheses of Feinberg's deficiency-one
+  theorem (`DeficiencyOneHypotheses`): `(i) δ_θ ≤ 1`, `(ii) ∑_θ δ_θ = δ`, and
+  `(iii) one terminal strong linkage class per linkage class`. -/
+  deficiencyOneHypotheses : Bool
   deriving FromJson, ToJson, Repr, DecidableEq
 
 namespace NetworkData
@@ -312,7 +354,11 @@ def analyze (d : NetworkData) : Analysis :=
         haveI : Nonempty (Fin d.numSpecies) := ⟨⟨0, h⟩⟩
         let q := N.gershgorinColStabilityMarginQ
         some (q.num, (q.den : Int))
-      else none }
+      else none
+    unconditionalWRPersistence := decide N.WeaklyReversible
+    isConservative := decide N.IsConservative
+    oneTerminalSLCPerLinkageClass := decide N.OneTerminalSLCPerLinkageClass
+    deficiencyOneHypotheses := decide N.DeficiencyOneHypotheses }
 
 /-- The reported deficiency is the network's deficiency. -/
 theorem analyze_deficiency_eq (d : NetworkData) :
@@ -720,6 +766,55 @@ theorem analyze_gershgorinColStabilityMargin_eq_none_of_zero_species (d : Networ
     (h : d.numSpecies = 0) : (d.analyze).gershgorinColStabilityMargin = none := by
   have hlt : ¬ 0 < d.numSpecies := by omega
   simp only [analyze, dif_neg hlt]
+
+/-- The reported unconditional-WR-persistence flag equals `decide WeaklyReversible`. -/
+theorem analyze_unconditionalWRPersistence_eq (d : NetworkData) :
+    (d.analyze).unconditionalWRPersistence = true ↔ d.toNetwork.WeaklyReversible := by
+  simp [analyze]
+
+/-- **Unconditional strong persistence from the analyzer.** When `unconditionalWRPersistence` is
+`true`, the network satisfies the strong Persistence Conjecture unconditionally (no conservativity,
+deficiency-zero, or a priori boundedness assumption required). -/
+theorem persistenceConjectureStrong_of_unconditionalWRPersistence (d : NetworkData)
+    (_h : (d.analyze).unconditionalWRPersistence = true) :
+    d.toNetwork.PersistenceConjectureStrong :=
+  d.toNetwork.persistenceConjectureStrong_unconditional
+
+/-- **Unconditional structural persistence from the analyzer.** -/
+theorem structurallyPersistent_of_unconditionalWRPersistence (d : NetworkData)
+    (h : (d.analyze).unconditionalWRPersistence = true) :
+    d.toNetwork.StructurallyPersistent :=
+  d.toNetwork.weaklyReversible_structurallyPersistent
+    ((analyze_unconditionalWRPersistence_eq d).mp h)
+
+/-- **Unconditional variable-rate compact confinement from the analyzer.** -/
+theorem confinedVarKUniform_of_unconditionalWRPersistence (d : NetworkData)
+    (h : (d.analyze).unconditionalWRPersistence = true)
+    {ρ : ℝ} (hρ : 0 < ρ) {x₀ : Concentration (Fin d.numSpecies)} (hx₀ : x₀.Positive) :
+    ∃ η M : ℝ, 0 < η ∧ η ≤ M ∧
+      ∀ (κ : ℝ → d.toNetwork.RateConstants) (γ : ℝ → Concentration (Fin d.numSpecies)),
+        (∀ t : ℝ, 0 ≤ t → ∀ r : d.toNetwork.R, ρ ≤ (κ t).k r ∧ (κ t).k r ≤ 1 / ρ) →
+        γ 0 = x₀ →
+        (∀ t : ℝ, 0 ≤ t → HasDerivAt γ (d.toNetwork.massActionVectorField (κ t) (γ t)) t) →
+        ∀ t : ℝ, 0 ≤ t → ∀ s : Fin d.numSpecies, η ≤ γ t s ∧ γ t s ≤ M :=
+  d.toNetwork.weaklyReversible_confined_varK_uniform
+    ((analyze_unconditionalWRPersistence_eq d).mp h) hρ hx₀
+
+/-- The reported conservativity flag decides `IsConservative`. -/
+theorem analyze_isConservative_eq (d : NetworkData) :
+    (d.analyze).isConservative = true ↔ d.toNetwork.IsConservative := by
+  simp [analyze]
+
+/-- The reported terminal-SLC-per-linkage-class flag decides `OneTerminalSLCPerLinkageClass`. -/
+theorem analyze_oneTerminalSLCPerLinkageClass_eq (d : NetworkData) :
+    (d.analyze).oneTerminalSLCPerLinkageClass = true ↔
+      d.toNetwork.OneTerminalSLCPerLinkageClass := by
+  simp [analyze]
+
+/-- The reported deficiency-one-hypotheses flag decides `DeficiencyOneHypotheses`. -/
+theorem analyze_deficiencyOneHypotheses_eq (d : NetworkData) :
+    (d.analyze).deficiencyOneHypotheses = true ↔ d.toNetwork.DeficiencyOneHypotheses := by
+  simp [analyze]
 
 end NetworkData
 

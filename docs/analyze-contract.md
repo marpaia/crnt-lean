@@ -107,6 +107,10 @@ The fields, in their declaration order on the `Analysis` structure:
 | `hopfBoundaryMargin` | `[int,int]` or null | `3×3` Routh–Hurwitz Hopf-boundary value `det − trace·c₂` as a `[num, den]` rational; `null` unless `numSpecies = 3` | `hopfBoundaryMarginQ` |
 | `gershgorinStabilityMargin` | `[int,int]` or null | row Gershgorin spectral margin `max_k (J k k + ∑_{j≠k} \|J k j\|)` as `[num, den]`; `null` only with no species | `gershgorinStabilityMarginQ` |
 | `gershgorinColStabilityMargin` | `[int,int]` or null | column Gershgorin spectral margin `max_k (J k k + ∑_{i≠k} \|J i k\|)` as `[num, den]`; `null` only with no species | `gershgorinColStabilityMarginQ` |
+| `unconditionalWRPersistence` | bool | unconditional boundedness, global forward existence/uniqueness, variable-rate `κ(t) ∈ [ρ, 1/ρ]` confinement, and strong persistence for weakly reversible networks (`D12`) | `persistenceConjectureStrong_of_unconditionalWRPersistence` |
+| `isConservative` | bool | existence of a strictly positive linear conservation law (`∃ w > 0, w ∈ S^⊥`) | `analyze_isConservative_eq` |
+| `oneTerminalSLCPerLinkageClass` | bool | every linkage class has exactly one terminal strong linkage class (Feinberg deficiency-one condition (iii)) | `analyze_oneTerminalSLCPerLinkageClass_eq` |
+| `deficiencyOneHypotheses` | bool | all three structural hypotheses of Feinberg's deficiency-one theorem (`δ_θ ≤ 1`, `∑ δ_θ = δ`, one terminal SLC per linkage class) | `analyze_deficiencyOneHypotheses_eq` |
 
 `Analysis` derives `FromJson, ToJson, Repr, DecidableEq`; the `ToJson` instance is what serializes the
 record. A rational margin field serializes as a two-element `[numerator, denominator]` array (an
@@ -298,7 +302,7 @@ above); for a kernel-checked certificate of a specific verdict, use the codegen 
 
 ## Versioning
 
-`version` is the value of `analysisVersion` (`CRNT/Interop/Analysis.lean`), currently `19`. It tags the
+`version` is the value of `analysisVersion` (`CRNT/Interop/Analysis.lean`), currently `20`. It tags the
 field set and increments whenever a field is added or its meaning changes, so a consumer can detect a
 contract it does not understand. A new per-property companion raises the version when it joins the
 record. A consumer should read fields by name and treat an absent field as undecided, so a record
