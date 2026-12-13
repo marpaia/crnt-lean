@@ -1,5 +1,6 @@
 import CRNT.Persistence.BoundedPersistence
 import CRNT.Persistence.BoundedWRPersistence
+import CRNT.Persistence.CompactWRRegion
 import CRNT.Persistence.ComplexBalancedFloor
 import CRNT.Persistence.ConservativeEndotacticPermanence
 import CRNT.Persistence.ConservativePersistence
@@ -21,6 +22,7 @@ import CRNT.Persistence.StronglyEndotacticPersistence
 import CRNT.Persistence.StronglyEndotacticVarK
 import CRNT.Persistence.TwoSpeciesEndotactic
 import CRNT.Persistence.TwoSpeciesPermanence
+import CRNT.Persistence.UnconditionalWRPersistence
 import CRNT.Persistence.UniformFieldBound
 import CRNT.Persistence.VariableRateFloor
 import CRNT.Persistence.WeaklyReversibleField
