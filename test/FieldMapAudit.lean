@@ -3829,6 +3829,81 @@ named in the field map is pinned to an axiom set contained in
 #guard_msgs (whitespace := lax) in
 #print axioms CRNT.Network.persistenceConjecture_of_subconservative
 
+-- D12
+/-- info: 'CRNT.Network.DisguisedToricRealization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DisguisedToricRealization
+
+-- D12
+/-- info: 'CRNT.Network.DisguisedComplexBalanced' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DisguisedComplexBalanced
+
+-- D12
+/-- info: 'CRNT.Network.disguisedComplexBalanced_forward_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.disguisedComplexBalanced_forward_bound
+
+-- D12
+/-- info: 'CRNT.Network.disguisedComplexBalanced_persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.disguisedComplexBalanced_persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.disguisedComplexBalanced_omegaPoint_positive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.disguisedComplexBalanced_omegaPoint_positive
+
+-- D12
+/-- info: 'CRNT.Network.disguisedComplexBalanced_gac' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.disguisedComplexBalanced_gac
+
+-- D12
+/-- info: 'CRNT.Network.disguisedComplexBalanced_structurallyPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.disguisedComplexBalanced_structurallyPersistent
+
+-- D12
+/-- info: 'CRNT.Network.DisguisedToricWRExample.persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DisguisedToricWRExample.persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.DisguisedToricWRExample.gac' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DisguisedToricWRExample.gac
+
+-- D12
+/-- info: 'CRNT.Network.DisguisedToricNonWRExample.persistentFrom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.DisguisedToricNonWRExample.persistentFrom
+
+-- D12
+/-- info: 'CRNT.Network.activeSpecies' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.activeSpecies
+
+-- D12
+/-- info: 'CRNT.Network.activeSpecies_card_le_two_weaklyReversible_confined_varK' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.activeSpecies_card_le_two_weaklyReversible_confined_varK
+
+-- D12
+/-- info: 'CRNT.Network.activeSpecies_card_le_two_weaklyReversible_structurallyPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.activeSpecies_card_le_two_weaklyReversible_structurallyPersistent
+
+-- D12
+/-- info: 'CRNT.Network.complexBalanced_gac_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.complexBalanced_gac_unconditional
+
+-- D12
+/-- info: 'CRNT.Network.ThreeSpeciesRankTwoCatalyticExample.N_structurallyPersistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms CRNT.Network.ThreeSpeciesRankTwoCatalyticExample.N_structurallyPersistent
+
 -- D13
 /-- info: 'CRNT.Network.isCompact_nonnegativeCompatibilityClass_of_strictPSemiflow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
