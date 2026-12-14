@@ -52,6 +52,7 @@ import CRNT.Multistationarity.NormalityTerminal
 import CRNT.Multistationarity.OneReactionExistence
 import CRNT.Multistationarity.OneReactionNondegenerate
 import CRNT.Multistationarity.OneReactionReversible
+import CRNT.Multistationarity.OneReactionReversibleBound
 import CRNT.Multistationarity.OneReactionReversibleNondegenerate
 import CRNT.Multistationarity.OneReactionReversibleUnique
 import CRNT.Multistationarity.OneReactionUniqueness
