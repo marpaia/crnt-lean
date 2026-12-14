@@ -1,5 +1,6 @@
 import CRNT.Core
 import CRNT.Open.Augmentation
+import CRNT.Multistationarity.TwoReactionNondegenerate
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic
 
@@ -675,6 +676,191 @@ private theorem dominant_term_bounds {q : ℝ} (hq : 4 ≤ q) {N b : ℕ} (hb : 
       linarith
     nlinarith [hZpos b]
   exact ⟨hlower, hupper⟩
+
+/-- Weighted geometric tail: `∑_{h=1}^m h ρ^h ≤ ρ / (1 - ρ)^2` when `0 ≤ ρ < 1`. -/
+private theorem sum_geom_weighted_tail_le {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (m : ℕ) :
+    (∑ h ∈ Icc 1 m, (h : ℝ) * ρ ^ h) ≤ ρ / (1 - ρ) ^ 2 := by
+  have h1m : 0 < 1 - ρ := sub_pos.mpr hρ1
+  rw [le_div_iff₀ (pow_pos h1m 2)]
+  have htel : (∑ h ∈ Icc 1 m, (h : ℝ) * ρ ^ h) * (1 - ρ) ^ 2 =
+      ρ - ((m : ℝ) + 1) * ρ ^ (m + 1) + (m : ℝ) * ρ ^ (m + 2) := by
+    induction m with
+    | zero => simp
+    | succ k ih =>
+      have hsub : Icc 1 (k + 1) = insert (k + 1) (Icc 1 k) := by
+        ext x; simp only [mem_Icc, mem_insert]; omega
+      have hnm : k + 1 ∉ Icc 1 k := by simp
+      rw [hsub, sum_insert hnm, add_mul, ih]
+      push_cast
+      rw [pow_succ ρ (k + 1), pow_succ ρ (k + 2)]
+      ring
+  rw [htel]
+  have hrem : 0 ≤ ρ ^ (m + 1) * ((m : ℝ) * (1 - ρ) + 1) :=
+    mul_nonneg (pow_nonneg hρ0 (m + 1)) (by nlinarith [Nat.cast_nonneg (α := ℝ) m])
+  have heq : ρ - ((m : ℝ) + 1) * ρ ^ (m + 1) + (m : ℝ) * ρ ^ (m + 2) =
+      ρ - ρ ^ (m + 1) * ((m : ℝ) * (1 - ρ) + 1) := by
+    rw [pow_succ ρ (m + 1)]; ring
+  linarith
+
+/-- **Dominant-monomial elasticity bound:** under the same hypotheses as `dominant_term_bounds`,
+the logarithmic derivative `dZ / Z = (∑ l * Z l) / (∑ Z l)` satisfies `|dZ / Z - b| ≤ 16 / q`. -/
+private theorem dominant_term_deriv_bounds {q : ℝ} (hq : 4 ≤ q) {N b : ℕ} (hb : b < N)
+    {a : ℕ → ℤ} {c : ℤ} {u : ℝ}
+    (hlo : (1 / 2 : ℝ) * q ^ c ≤ u) (hhi : u ≤ 2 * q ^ c)
+    (hleft : ∀ l, l < b → 1 ≤ a (l + 1) - a l + c)
+    (hright : ∀ l, b ≤ l → l + 1 < N → a (l + 1) - a l + c ≤ -1) :
+    let Z : ℕ → ℝ := fun l => q ^ (a l) * u ^ l
+    |(∑ l ∈ range N, (l : ℝ) * Z l) / (∑ l ∈ range N, Z l) - (b : ℝ)| ≤ 16 / q := by
+  intro Z
+  have hqpos : 0 < q := by linarith
+  have hupos : 0 < u := lt_of_lt_of_le (mul_pos (by norm_num) (zpow_pos hqpos c)) hlo
+  have hZpos : ∀ l, 0 < Z l := fun l => mul_pos (zpow_pos hqpos (a l)) (pow_pos hupos l)
+  have hSpos : 0 < ∑ l ∈ range N, Z l := sum_pos (fun l _ => hZpos l) ⟨b, mem_range.mpr hb⟩
+  have hZb_le_S : Z b ≤ ∑ l ∈ range N, Z l :=
+    single_le_sum (fun l _ => (hZpos l).le) (mem_range.mpr hb)
+  set ρ : ℝ := 2 / q with hρ_def
+  have hρpos : 0 < ρ := by positivity
+  have hρlt1 : ρ < 1 := by rw [hρ_def, div_lt_one hqpos]; linarith
+  have hρhalf : (1 / 2 : ℝ) ≤ 1 - ρ := by
+    rw [hρ_def]
+    have h2q : 2 / q ≤ 1 / 2 := by rw [div_le_iff₀ hqpos]; linarith
+    linarith
+  -- Reuse the same step bounds as `dominant_term_bounds`
+  have hstepL : ∀ l, l < b → Z l ≤ ρ * Z (l + 1) := by
+    intro l hl
+    have hqpow : q ^ (1 : ℤ) ≤ q ^ (a (l + 1) - a l + c) :=
+      zpow_le_zpow_right₀ (by linarith) (hleft l hl)
+    have hqpow' : q * q ^ (a l) ≤ q ^ (a (l + 1)) * q ^ c := by
+      have : q ^ (a (l + 1) - a l + c) = q ^ (a (l + 1)) * q ^ c / q ^ (a l) := by
+        rw [zpow_add₀ hqpos.ne', zpow_sub₀ hqpos.ne']; ring
+      rw [this, zpow_one, le_div_iff₀ (zpow_pos hqpos (a l))] at hqpow; exact hqpow
+    have h1 : q * Z l ≤ 2 * Z (l + 1) := by
+      simp only [Z, pow_succ]
+      calc q * (q ^ (a l) * u ^ l) = (q * q ^ (a l)) * u ^ l := by ring
+        _ ≤ (q ^ (a (l + 1)) * q ^ c) * u ^ l :=
+            mul_le_mul_of_nonneg_right hqpow' (pow_nonneg hupos.le l)
+        _ ≤ 2 * (q ^ (a (l + 1)) * (u ^ l * u)) := by
+            have hq2u : q ^ c ≤ 2 * u := by linarith
+            calc (q ^ (a (l + 1)) * q ^ c) * u ^ l
+                ≤ (q ^ (a (l + 1)) * (2 * u)) * u ^ l := by gcongr
+              _ = 2 * (q ^ (a (l + 1)) * (u ^ l * u)) := by ring
+    rw [hρ_def, div_mul_eq_mul_div, le_div_iff₀ hqpos]; linarith
+  have hstepR : ∀ l, b ≤ l → l + 1 < N → Z (l + 1) ≤ ρ * Z l := by
+    intro l hbl hlN
+    have hqpow : q ^ (a (l + 1) - a l + c) ≤ q ^ (-1 : ℤ) :=
+      zpow_le_zpow_right₀ (by linarith) (hright l hbl hlN)
+    have hqpow' : q * (q ^ (a (l + 1)) * q ^ c) ≤ q ^ (a l) := by
+      have : q ^ (a (l + 1) - a l + c) = q ^ (a (l + 1)) * q ^ c / q ^ (a l) := by
+        rw [zpow_add₀ hqpos.ne', zpow_sub₀ hqpos.ne']; ring
+      rw [this, zpow_neg_one, div_le_iff₀ (zpow_pos hqpos (a l))] at hqpow
+      have hmul_q := mul_le_mul_of_nonneg_left hqpow hqpos.le
+      have hcancel : q * (q⁻¹ * q ^ (a l)) = q ^ (a l) := by
+        rw [← mul_assoc, mul_inv_cancel₀ hqpos.ne', one_mul]
+      linarith
+    have h1 : q * Z (l + 1) ≤ 2 * Z l := by
+      simp only [Z, pow_succ]
+      calc q * (q ^ (a (l + 1)) * (u ^ l * u))
+          ≤ q * (q ^ (a (l + 1)) * (u ^ l * (2 * q ^ c))) := by gcongr
+        _ = 2 * (q * (q ^ (a (l + 1)) * q ^ c)) * u ^ l := by ring
+        _ ≤ 2 * (q ^ (a l) * u ^ l) := by nlinarith [pow_pos hupos l]
+    rw [hρ_def, div_mul_eq_mul_div, le_div_iff₀ hqpos]; linarith
+  have hleft_pow : ∀ h, h ≤ b → Z (b - h) ≤ ρ ^ h * Z b := by
+    intro h; induction h with
+    | zero => intro _; simp
+    | succ k ih =>
+      intro hk
+      have h1 := hstepL (b - (k + 1)) (by omega)
+      rw [show b - (k + 1) + 1 = b - k by omega] at h1
+      calc Z (b - (k + 1)) ≤ ρ * Z (b - k) := h1
+        _ ≤ ρ * (ρ ^ k * Z b) := mul_le_mul_of_nonneg_left (ih (by omega)) hρpos.le
+        _ = ρ ^ (k + 1) * Z b := by rw [pow_succ]; ring
+  have hright_pow : ∀ h, b + h < N → Z (b + h) ≤ ρ ^ h * Z b := by
+    intro h; induction h with
+    | zero => intro _; simp
+    | succ k ih =>
+      intro hk
+      have h1 := hstepR (b + k) (by omega) (by omega)
+      calc Z (b + (k + 1)) = Z (b + k + 1) := by ring_nf
+        _ ≤ ρ * Z (b + k) := h1
+        _ ≤ ρ * (ρ ^ k * Z b) := mul_le_mul_of_nonneg_left (ih (by omega)) hρpos.le
+        _ = ρ ^ (k + 1) * Z b := by rw [pow_succ]; ring
+  -- Rewrite numerator `∑ (l - b) Z l` and bound its absolute value by `(16 / q) * Z b`
+  have hnum_eq : (∑ l ∈ range N, (l : ℝ) * Z l) / (∑ l ∈ range N, Z l) - (b : ℝ) =
+      (∑ l ∈ range N, ((l : ℝ) - b) * Z l) / (∑ l ∈ range N, Z l) := by
+    rw [sub_eq_iff_eq_add, div_add' _ _ _ hSpos.ne', mul_sum]
+    congr 1; rw [← sum_add_distrib]
+    exact sum_congr rfl fun l _ => by ring
+  rw [hnum_eq, abs_div, abs_of_pos hSpos, div_le_iff₀ hSpos]
+  have habs_le : |∑ l ∈ range N, ((l : ℝ) - b) * Z l| ≤
+      (∑ l ∈ range b, ((b - l : ℕ) : ℝ) * Z l) + (∑ l ∈ Ioo b N, ((l - b : ℕ) : ℝ) * Z l) := by
+    calc |∑ l ∈ range N, ((l : ℝ) - b) * Z l|
+        ≤ ∑ l ∈ range N, |((l : ℝ) - b) * Z l| := abs_sum_le_sum_abs _ _
+      _ = |((b : ℝ) - b) * Z b| + (∑ l ∈ range b, |((l : ℝ) - b) * Z l|) +
+          (∑ l ∈ Ioo b N, |((l : ℝ) - b) * Z l|) := by
+            have h1 : range N = insert b (range b ∪ Ioo b N) := by
+              ext l; simp only [mem_range, mem_insert, mem_union, mem_Ioo]; omega
+            have hnm : b ∉ range b ∪ Ioo b N := by simp
+            have hdisj : Disjoint (range b) (Ioo b N) := by
+              rw [Finset.disjoint_left]; intro l hl1 hl2
+              simp only [mem_range] at hl1; simp only [mem_Ioo] at hl2; omega
+            rw [h1, sum_insert hnm, sum_union hdisj]; ring
+      _ = (∑ l ∈ range b, ((b - l : ℕ) : ℝ) * Z l) + (∑ l ∈ Ioo b N, ((l - b : ℕ) : ℝ) * Z l) := by
+            simp only [sub_self, zero_mul, abs_zero, zero_add]
+            congr 1
+            · refine sum_congr rfl fun l hl => ?_
+              have hlt : l < b := mem_range.mp hl
+              rw [abs_mul, abs_of_pos (hZpos l), abs_of_neg (by
+                have : (l : ℝ) < b := Nat.cast_lt.mpr hlt; linarith), Nat.cast_sub hlt.le]
+              ring
+            · refine sum_congr rfl fun l hl => ?_
+              have hgt : b < l := (mem_Ioo.mp hl).1
+              rw [abs_mul, abs_of_pos (hZpos l), abs_of_pos (by
+                have : (b : ℝ) < l := Nat.cast_lt.mpr hgt; linarith), Nat.cast_sub hgt.le]
+  have hLsum : ∑ l ∈ range b, ((b - l : ℕ) : ℝ) * Z l ≤ (ρ / (1 - ρ) ^ 2) * Z b := by
+    have hbij : ∑ l ∈ range b, ((b - l : ℕ) : ℝ) * Z l =
+        ∑ h ∈ Icc 1 b, (h : ℝ) * Z (b - h) := by
+      refine sum_bij (fun l _ => b - l) (fun l hl => ?_) (fun l₁ hl₁ l₂ hl₂ h => ?_)
+        (fun h hh => ?_) (fun l hl => ?_)
+      · simp only [mem_range] at hl; simp only [mem_Icc]; omega
+      · simp only [mem_range] at hl₁ hl₂; omega
+      · simp only [mem_Icc] at hh; exact ⟨b - h, mem_range.mpr (by omega), by omega⟩
+      · simp only [mem_range] at hl; congr 1; congr 1; omega
+    rw [hbij]
+    calc ∑ h ∈ Icc 1 b, (h : ℝ) * Z (b - h)
+        ≤ ∑ h ∈ Icc 1 b, (h : ℝ) * (ρ ^ h * Z b) :=
+          sum_le_sum fun h hh => mul_le_mul_of_nonneg_left (hleft_pow h (mem_Icc.mp hh).2) (Nat.cast_nonneg h)
+      _ = (∑ h ∈ Icc 1 b, (h : ℝ) * ρ ^ h) * Z b := by
+          rw [sum_mul]; exact sum_congr rfl fun h _ => by ring
+      _ ≤ (ρ / (1 - ρ) ^ 2) * Z b :=
+          mul_le_mul_of_nonneg_right (sum_geom_weighted_tail_le hρpos.le hρlt1 b) (hZpos b).le
+  have hRsum : ∑ l ∈ Ioo b N, ((l - b : ℕ) : ℝ) * Z l ≤ (ρ / (1 - ρ) ^ 2) * Z b := by
+    have hbij : ∑ l ∈ Ioo b N, ((l - b : ℕ) : ℝ) * Z l =
+        ∑ h ∈ Icc 1 (N - 1 - b), (h : ℝ) * Z (b + h) := by
+      refine sum_bij (fun l _ => l - b) (fun l hl => ?_) (fun l₁ hl₁ l₂ hl₂ h => ?_)
+        (fun h hh => ?_) (fun l hl => ?_)
+      · simp only [mem_Ioo] at hl; simp only [mem_Icc]; omega
+      · simp only [mem_Ioo] at hl₁ hl₂; omega
+      · simp only [mem_Icc] at hh; exact ⟨b + h, mem_Ioo.mpr (by omega), by omega⟩
+      · simp only [mem_Ioo] at hl; congr 1; congr 1; omega
+    rw [hbij]
+    calc ∑ h ∈ Icc 1 (N - 1 - b), (h : ℝ) * Z (b + h)
+        ≤ ∑ h ∈ Icc 1 (N - 1 - b), (h : ℝ) * (ρ ^ h * Z b) :=
+          sum_le_sum fun h hh => mul_le_mul_of_nonneg_left
+            (hright_pow h (by have := (mem_Icc.mp hh).2; omega)) (Nat.cast_nonneg h)
+      _ = (∑ h ∈ Icc 1 (N - 1 - b), (h : ℝ) * ρ ^ h) * Z b := by
+          rw [sum_mul]; exact sum_congr rfl fun h _ => by ring
+      _ ≤ (ρ / (1 - ρ) ^ 2) * Z b :=
+          mul_le_mul_of_nonneg_right (sum_geom_weighted_tail_le hρpos.le hρlt1 _) (hZpos b).le
+  have htail : 2 * (ρ / (1 - ρ) ^ 2) ≤ 16 / q := by
+    have hsq : (1 / 4 : ℝ) ≤ (1 - ρ) ^ 2 := by nlinarith
+    have h1 : ρ / (1 - ρ) ^ 2 ≤ ρ / (1 / 4) :=
+      div_le_div_of_nonneg_left hρpos.le (by norm_num) hsq
+    have h2 : ρ / (1 / 4) = 8 / q := by rw [hρ_def]; ring
+    have h3 : 2 * (8 / q) = 16 / q := by ring
+    linarith
+  have hbound : (16 / q) * Z b ≤ (16 / q) * ∑ l ∈ range N, Z l :=
+    mul_le_mul_of_nonneg_left hZb_le_S (by positivity)
+  nlinarith [hZpos b]
 
 /-! ## Section 5: Explicit dyadic-power parameterization for $n \ge 2$ -/
 
@@ -1480,36 +1666,1195 @@ private theorem final_bracket_root {n : ℕ} (hn : 2 ≤ n) :
 
 end Dyadic
 
-/-! ## Section 7: Main theorem — $2n - 1$ positive steady states for every $n \ge 1$ -/
+/-! ## Section 7: Nondegeneracy via algebraic tangent reduction and elasticity bounds -/
 
-/-- **General-$n$ $n$-site sequential distributive phosphorylation theorem:**
+section Nondegeneracy
+
+/-- Every vector in `(nsiteNetwork n).stoichSubspace` has zero `totalE`, `totalF`, and `totalS`. -/
+theorem stoichSubspace_preserves_totals {n : ℕ} {v : NSiteSpecies n → ℝ}
+    (hv : v ∈ (nsiteNetwork n).stoichSubspace) :
+    totalE v = 0 ∧ totalF v = 0 ∧ totalS v = 0 := by
+  -- Show the kernel of `(totalE, totalF, totalS)` is a submodule containing every reaction vector.
+  let K : Submodule ℝ (NSiteSpecies n → ℝ) :=
+    { carrier := {w | totalE w = 0 ∧ totalF w = 0 ∧ totalS w = 0}
+      zero_mem' := by simp [totalE, totalF, totalS]
+      add_mem' := fun {a b} ha hb => by
+        refine ⟨?_, ?_, ?_⟩
+        · unfold totalE at *; simp [Pi.add_apply, sum_add_distrib]; linarith [ha.1, hb.1]
+        · unfold totalF at *; simp [Pi.add_apply, sum_add_distrib]; linarith [ha.2.1, hb.2.1]
+        · unfold totalS at *; simp [Pi.add_apply, sum_add_distrib]; linarith [ha.2.2, hb.2.2]
+      smul_mem' := fun c {a} ha => by
+        refine ⟨?_, ?_, ?_⟩
+        · unfold totalE at *; simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum, ← mul_add, ha.1, mul_zero]
+        · unfold totalF at *; simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum, ← mul_add, ha.2.1, mul_zero]
+        · unfold totalS at *; simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum, ← mul_add, ha.2.2, mul_zero] }
+  have hsub : (nsiteNetwork n).stoichSubspace ≤ K := by
+    rw [stoichSubspace, Submodule.span_le]
+    rintro _ ⟨⟨i, r⟩, rfl⟩
+    show totalE ((nsiteNetwork n).reactionVector (i, r)) = 0 ∧
+      totalF ((nsiteNetwork n).reactionVector (i, r)) = 0 ∧
+      totalS ((nsiteNetwork n).reactionVector (i, r)) = 0
+    have hXsum : ∀ f : NSiteSpecies n → ℝ,
+        (∀ j : Fin n, j ≠ i → f (.X j) = 0) → (∑ j : Fin n, f (.X j)) = f (.X i) := fun f hf =>
+      sum_eq_single i (fun j _ hj => hf j hj) (by simp)
+    have hYsum : ∀ f : NSiteSpecies n → ℝ,
+        (∀ j : Fin n, j ≠ i → f (.Y j) = 0) → (∑ j : Fin n, f (.Y j)) = f (.Y i) := fun f hf =>
+      sum_eq_single i (fun j _ hj => hf j hj) (by simp)
+    let k_lo : Fin (n + 1) := ⟨i.1, Nat.lt_succ_of_lt i.2⟩
+    let k_hi : Fin (n + 1) := ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩
+    have hlo_ne_hi : k_lo ≠ k_hi := by
+      intro h; have := congr_arg Fin.val h; dsimp [k_lo, k_hi] at this; omega
+    have hSsum : ∀ f : NSiteSpecies n → ℝ,
+        (∀ k : Fin (n + 1), k ≠ k_lo → k ≠ k_hi → f (.S k) = 0) →
+        (∑ k : Fin (n + 1), f (.S k)) = f (.S k_lo) + f (.S k_hi) := by
+      intro f hf
+      rw [← add_sum_erase _ _ (mem_univ k_lo)]
+      have hhi_mem : k_hi ∈ univ.erase k_lo := mem_erase.mpr ⟨hlo_ne_hi.symm, mem_univ k_hi⟩
+      rw [← add_sum_erase _ _ hhi_mem]
+      have hrest : ∑ k ∈ (univ.erase k_lo).erase k_hi, f (.S k) = 0 :=
+        sum_eq_zero fun k hk => hf k (mem_erase.mp (mem_erase.mp hk).2).1 (mem_erase.mp hk).1
+      rw [hrest, add_zero]
+    fin_cases r <;> {
+      unfold totalE totalF totalS
+      rw [hXsum _ (fun j hj => by
+          simp [reactionVector_apply, nsiteNetwork, nsiteReaction, pairComplex, singletonComplex, hj]),
+        hYsum _ (fun j hj => by
+          simp [reactionVector_apply, nsiteNetwork, nsiteReaction, pairComplex, singletonComplex, hj]),
+        hSsum _ (fun k h1 h2 => by
+          have h1' : (NSiteSpecies.S k : NSiteSpecies n) ≠ .S k_lo := fun h => h1 (NSiteSpecies.S.inj h)
+          have h2' : (NSiteSpecies.S k : NSiteSpecies n) ≠ .S k_hi := fun h => h2 (NSiteSpecies.S.inj h)
+          simp [reactionVector_apply, nsiteNetwork, nsiteReaction, pairComplex, singletonComplex,
+            k_lo, k_hi, h1', h2'])]
+      have hne' : (NSiteSpecies.S k_lo : NSiteSpecies n) ≠ .S k_hi := fun h => hlo_ne_hi (NSiteSpecies.S.inj h)
+      have hne'' : (NSiteSpecies.S k_hi : NSiteSpecies n) ≠ .S k_lo := hne'.symm
+      simp [reactionVector_apply, nsiteNetwork, nsiteReaction, pairComplex, singletonComplex,
+        k_lo, k_hi, hne', hne'']
+    }
+  exact hsub hv
+
+/-- Explicit formula for the `X i` component of the mass-action vector field. -/
+private theorem nsite_field_X {n : ℕ} (κ : (nsiteNetwork n).RateConstants)
+    (y : Concentration (NSiteSpecies n)) (i : Fin n) :
+    (nsiteNetwork n).massActionVectorField κ y (.X i) =
+      κ.k (i, 0) * (y .E * y (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) -
+        (κ.k (i, 1) + κ.k (i, 2)) * y (.X i) := by
+  rw [massActionVectorField_apply]
+  change (∑ r : Fin n × Fin 6, _) = _
+  rw [Fintype.sum_prod_type]
+  rw [sum_eq_single i]
+  · rw [Fin.sum_univ_six]
+    have hE_ne : (NSiteSpecies.E : NSiteSpecies n) ≠ .S ⟨i.1, Nat.lt_succ_of_lt i.2⟩ := by intro h; cases h
+    simp only [massActionRate, reactionVector_apply, nsiteNetwork, nsiteReaction]
+    rw [massActionMonomial_pair hE_ne, massActionMonomial_singleton, massActionMonomial_singleton]
+    simp [pairComplex, singletonComplex]; ring
+  · intro j _ hji
+    rw [Fin.sum_univ_six]
+    simp [reactionVector_apply, nsiteNetwork, nsiteReaction, pairComplex, singletonComplex, hji.symm]
+  · simp
+
+/-- Explicit formula for the `Y i` component of the mass-action vector field. -/
+private theorem nsite_field_Y {n : ℕ} (κ : (nsiteNetwork n).RateConstants)
+    (y : Concentration (NSiteSpecies n)) (i : Fin n) :
+    (nsiteNetwork n).massActionVectorField κ y (.Y i) =
+      κ.k (i, 3) * (y .F * y (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) -
+        (κ.k (i, 4) + κ.k (i, 5)) * y (.Y i) := by
+  rw [massActionVectorField_apply]
+  change (∑ r : Fin n × Fin 6, _) = _
+  rw [Fintype.sum_prod_type]
+  rw [sum_eq_single i]
+  · rw [Fin.sum_univ_six]
+    have hF_ne : (NSiteSpecies.F : NSiteSpecies n) ≠ .S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩ := by intro h; cases h
+    simp only [massActionRate, reactionVector_apply, nsiteNetwork, nsiteReaction]
+    rw [massActionMonomial_pair hF_ne, massActionMonomial_singleton, massActionMonomial_singleton]
+    simp [pairComplex, singletonComplex]; ring
+  · intro j _ hji
+    rw [Fin.sum_univ_six]
+    simp [reactionVector_apply, nsiteNetwork, nsiteReaction, pairComplex, singletonComplex, hji.symm]
+  · simp
+
+/-- Explicit formula for the level-`k` sum of the mass-action vector field:
+`f(S_k) + f(X_k) + f(Y_{k-1}) = I_{k-1} - I_k`, where `I_i = c_i X_i - f_i Y_i`. -/
+private theorem nsite_field_level {n : ℕ} (κ : (nsiteNetwork n).RateConstants)
+    (y : Concentration (NSiteSpecies n)) (k : Fin (n + 1)) :
+    (nsiteNetwork n).massActionVectorField κ y (.S k) +
+      (if h : k.1 < n then (nsiteNetwork n).massActionVectorField κ y (.X ⟨k.1, h⟩) else 0) +
+      (if h : 0 < k.1 then (nsiteNetwork n).massActionVectorField κ y (.Y ⟨k.1 - 1, by omega⟩) else 0) =
+      (if h : 0 < k.1 then
+          κ.k (⟨k.1 - 1, by omega⟩, 2) * y (.X ⟨k.1 - 1, by omega⟩) -
+            κ.k (⟨k.1 - 1, by omega⟩, 5) * y (.Y ⟨k.1 - 1, by omega⟩) else 0) -
+      (if h : k.1 < n then
+          κ.k (⟨k.1, h⟩, 2) * y (.X ⟨k.1, h⟩) -
+            κ.k (⟨k.1, h⟩, 5) * y (.Y ⟨k.1, h⟩) else 0) := by
+  -- Evaluate `massActionVectorField κ y (.S k)` directly and combine with `nsite_field_X`, `nsite_field_Y`
+  have hS : (nsiteNetwork n).massActionVectorField κ y (.S k) =
+      (if h : k.1 < n then
+          -(κ.k (⟨k.1, h⟩, 0) * (y .E * y (.S k))) +
+            κ.k (⟨k.1, h⟩, 1) * y (.X ⟨k.1, h⟩) +
+            κ.k (⟨k.1, h⟩, 5) * y (.Y ⟨k.1, h⟩) else 0) +
+      (if h : 0 < k.1 then
+          κ.k (⟨k.1 - 1, by omega⟩, 2) * y (.X ⟨k.1 - 1, by omega⟩) -
+            κ.k (⟨k.1 - 1, by omega⟩, 3) * (y .F * y (.S k)) +
+            κ.k (⟨k.1 - 1, by omega⟩, 4) * y (.Y ⟨k.1 - 1, by omega⟩) else 0) := by
+    rw [massActionVectorField_apply]
+    change (∑ r : Fin n × Fin 6, _) = _
+    rw [Fintype.sum_prod_type]
+    have hstep : ∀ i : Fin n,
+        (∑ r2 : Fin 6, (nsiteNetwork n).massActionRate κ (i, r2) y *
+          (nsiteNetwork n).reactionVector (i, r2) (.S k)) =
+        (if k.1 = i.1 then
+            -(κ.k (i, 0) * (y .E * y (.S k))) + κ.k (i, 1) * y (.X i) + κ.k (i, 5) * y (.Y i)
+          else 0) +
+        (if k.1 = i.1 + 1 then
+            κ.k (i, 2) * y (.X i) - κ.k (i, 3) * (y .F * y (.S k)) + κ.k (i, 4) * y (.Y i)
+          else 0) := by
+      intro i
+      rw [Fin.sum_univ_six]
+      have hE_ne : (NSiteSpecies.E : NSiteSpecies n) ≠ .S ⟨i.1, Nat.lt_succ_of_lt i.2⟩ := by intro h; cases h
+      have hF_ne : (NSiteSpecies.F : NSiteSpecies n) ≠ .S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩ := by intro h; cases h
+      simp only [massActionRate, reactionVector_apply, nsiteNetwork, nsiteReaction]
+      simp_rw [massActionMonomial_pair hE_ne, massActionMonomial_pair hF_ne,
+        massActionMonomial_singleton]
+      have hne_lo_hi : (⟨i.1, Nat.lt_succ_of_lt i.2⟩ : Fin (n + 1)) ≠ ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩ := by
+        intro h; have := congr_arg Fin.val h; dsimp at this; omega
+      by_cases hlo : k.1 = i.1
+      · have hk : k = ⟨i.1, Nat.lt_succ_of_lt i.2⟩ := Fin.ext hlo
+        have hhi : k.1 ≠ i.1 + 1 := by omega
+        have hne : (NSiteSpecies.S k : NSiteSpecies n) ≠ .S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩ := by
+          rw [hk]; intro heq; exact hne_lo_hi (NSiteSpecies.S.inj heq)
+        simp [hk, hlo, hhi, hne, pairComplex, singletonComplex]
+      · by_cases hhi : k.1 = i.1 + 1
+        · have hk : k = ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩ := Fin.ext hhi
+          have hne : (NSiteSpecies.S k : NSiteSpecies n) ≠ .S ⟨i.1, Nat.lt_succ_of_lt i.2⟩ := by
+            rw [hk]; intro heq; exact hne_lo_hi (NSiteSpecies.S.inj heq).symm
+          simp [hk, hlo, hhi, hne, pairComplex, singletonComplex]; ring
+        · have hne1 : (NSiteSpecies.S k : NSiteSpecies n) ≠ .S ⟨i.1, Nat.lt_succ_of_lt i.2⟩ := by
+            intro heq; exact hlo (congr_arg Fin.val (NSiteSpecies.S.inj heq))
+          have hne2 : (NSiteSpecies.S k : NSiteSpecies n) ≠ .S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩ := by
+            intro heq; exact hhi (congr_arg Fin.val (NSiteSpecies.S.inj heq))
+          simp [hlo, hhi, hne1, hne2, pairComplex, singletonComplex]
+    simp_rw [hstep, sum_add_distrib]
+    congr 1
+    · by_cases hk : k.1 < n
+      · rw [dif_pos hk, sum_eq_single (⟨k.1, hk⟩ : Fin n)]
+        · simp
+        · intro i _ hi
+          have : k.1 ≠ i.1 := fun h => hi (Fin.ext h.symm)
+          simp [this]
+        · simp
+      · rw [dif_neg hk]
+        exact sum_eq_zero fun i _ => if_neg (by omega)
+    · by_cases hk : 0 < k.1
+      · rw [dif_pos hk, sum_eq_single (⟨k.1 - 1, by omega⟩ : Fin n)]
+        · have hkeq : k.1 = k.1 - 1 + 1 := by omega
+          rw [if_pos hkeq]
+        · intro i _ hi
+          have : k.1 ≠ i.1 + 1 := fun h => hi (Fin.ext (by dsimp; omega))
+          simp [this]
+        · simp
+      · rw [dif_neg hk]
+        exact sum_eq_zero fun i _ => if_neg (by omega)
+  rw [hS]
+  by_cases hkn : k.1 < n <;> by_cases hk0 : 0 < k.1
+  · rw [dif_pos hkn, dif_pos hk0, dif_pos hkn, dif_pos hk0, dif_pos hk0, dif_pos hkn,
+      nsite_field_X, nsite_field_Y]
+    have hlo : (⟨k.1, Nat.lt_succ_of_lt hkn⟩ : Fin (n + 1)) = k := Fin.ext rfl
+    have hhi : (⟨k.1 - 1 + 1, Nat.succ_lt_succ (by omega : k.1 - 1 < n)⟩ : Fin (n + 1)) = k :=
+      Fin.ext (by dsimp; omega)
+    rw [hlo, hhi]; ring
+  · rw [dif_pos hkn, dif_neg hk0, dif_pos hkn, dif_neg hk0, dif_neg hk0, dif_pos hkn,
+      nsite_field_X]
+    have hlo : (⟨k.1, Nat.lt_succ_of_lt hkn⟩ : Fin (n + 1)) = k := Fin.ext rfl
+    rw [hlo]; ring
+  · rw [dif_neg hkn, dif_pos hk0, dif_neg hkn, dif_pos hk0, dif_pos hk0, dif_neg hkn,
+      nsite_field_Y]
+    have hhi : (⟨k.1 - 1 + 1, Nat.succ_lt_succ (by omega : k.1 - 1 < n)⟩ : Fin (n + 1)) = k :=
+      Fin.ext (by dsimp; omega)
+    rw [hhi]; ring
+  · rw [dif_neg hkn, dif_neg hk0, dif_neg hkn, dif_neg hk0, dif_neg hk0, dif_neg hkn]; ring
+
+/-- If `(nsiteNetwork n).massActionJacobianCLM κ x v = 0`, then all three linearized per-step
+equations hold for `v` at `x`. -/
+private theorem jacobian_zero_implies_step_eqs {n : ℕ}
+    (κ : (nsiteNetwork n).RateConstants) (x v : Concentration (NSiteSpecies n))
+    (hJv : (nsiteNetwork n).massActionJacobianCLM κ x v = 0) :
+    (∀ i : Fin n,
+      κ.k (i, 0) * (v .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) +
+        x .E * v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) =
+        (κ.k (i, 1) + κ.k (i, 2)) * v (.X i)) ∧
+    (∀ i : Fin n,
+      κ.k (i, 3) * (v .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) +
+        x .F * v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) =
+        (κ.k (i, 4) + κ.k (i, 5)) * v (.Y i)) ∧
+    (∀ i : Fin n, κ.k (i, 2) * v (.X i) = κ.k (i, 5) * v (.Y i)) := by
+  -- Directional derivative of each coordinate `s` at `t = 0` is `0`!
+  have hdir : ∀ s : NSiteSpecies n,
+      HasDerivAt (fun t : ℝ => (nsiteNetwork n).massActionVectorField κ (x + t • v) s) 0 0 := by
+    intro s
+    have hline : HasDerivAt (fun t : ℝ => x + t • v) v (0 : ℝ) := by
+      have h1 := (hasDerivAt_const (0 : ℝ) x).fun_add ((hasDerivAt_id' (0 : ℝ)).smul_const v)
+      simpa using h1
+    have hfx : HasFDerivAt (fun y => (nsiteNetwork n).massActionVectorField κ y)
+        ((nsiteNetwork n).massActionJacobianCLM κ x) (x + (0 : ℝ) • v) := by
+      simpa using (nsiteNetwork n).massActionVectorField_hasFDerivAt κ x
+    have hcomp := hfx.comp_hasDerivAt (0 : ℝ) hline
+    have hproj := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : NSiteSpecies n => ℝ) s).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hcomp
+    have hzero : (nsiteNetwork n).massActionJacobianCLM κ x v s = 0 := congr_fun hJv s
+    have hproj' : HasDerivAt (fun t : ℝ => (nsiteNetwork n).massActionVectorField κ (x + t • v) s)
+        ((nsiteNetwork n).massActionJacobianCLM κ x v s) (0 : ℝ) := hproj
+    rwa [hzero] at hproj'
+  have hlin_coord : ∀ s : NSiteSpecies n,
+      HasDerivAt (fun t : ℝ => (x + t • v) s) (v s) 0 := fun s => by
+    have h := (hasDerivAt_const (0 : ℝ) (x s)).fun_add ((hasDerivAt_id' (0 : ℝ)).mul_const (v s))
+    simpa using h
+  -- 1. `X i` equation
+  have hX : ∀ i : Fin n,
+      κ.k (i, 0) * (v .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) +
+        x .E * v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) =
+        (κ.k (i, 1) + κ.k (i, 2)) * v (.X i) := by
+    intro i
+    have hd1 := hdir (.X i)
+    simp_rw [nsite_field_X] at hd1
+    have hd2 : HasDerivAt (fun t : ℝ =>
+        κ.k (i, 0) * ((x + t • v) .E * (x + t • v) (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) -
+          (κ.k (i, 1) + κ.k (i, 2)) * (x + t • v) (.X i))
+        (κ.k (i, 0) * (v .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) +
+          x .E * v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) -
+          (κ.k (i, 1) + κ.k (i, 2)) * v (.X i)) 0 := by
+      have hprod := (hlin_coord .E).fun_mul (hlin_coord (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩))
+      have h := (hprod.const_mul (κ.k (i, 0))).fun_sub
+        ((hlin_coord (.X i)).const_mul (κ.k (i, 1) + κ.k (i, 2)))
+      simpa using h
+    linarith [hd1.unique hd2]
+  -- 2. `Y i` equation
+  have hY : ∀ i : Fin n,
+      κ.k (i, 3) * (v .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) +
+        x .F * v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) =
+        (κ.k (i, 4) + κ.k (i, 5)) * v (.Y i) := by
+    intro i
+    have hd1 := hdir (.Y i)
+    simp_rw [nsite_field_Y] at hd1
+    have hd2 : HasDerivAt (fun t : ℝ =>
+        κ.k (i, 3) * ((x + t • v) .F * (x + t • v) (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) -
+          (κ.k (i, 4) + κ.k (i, 5)) * (x + t • v) (.Y i))
+        (κ.k (i, 3) * (v .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) +
+          x .F * v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) -
+          (κ.k (i, 4) + κ.k (i, 5)) * v (.Y i)) 0 := by
+      have hprod := (hlin_coord .F).fun_mul (hlin_coord (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩))
+      have h := (hprod.const_mul (κ.k (i, 3))).fun_sub
+        ((hlin_coord (.Y i)).const_mul (κ.k (i, 4) + κ.k (i, 5)))
+      simpa using h
+    linarith [hd1.unique hd2]
+  -- 3. Linearized current `I_i(v) = c_i v(X_i) - f_i v(Y_i) = 0` by induction on `k`
+  have hlevel : ∀ k : Fin (n + 1),
+      (if h : 0 < k.1 then
+          κ.k (⟨k.1 - 1, by omega⟩, 2) * v (.X ⟨k.1 - 1, by omega⟩) -
+            κ.k (⟨k.1 - 1, by omega⟩, 5) * v (.Y ⟨k.1 - 1, by omega⟩) else 0) =
+      (if h : k.1 < n then
+          κ.k (⟨k.1, h⟩, 2) * v (.X ⟨k.1, h⟩) -
+            κ.k (⟨k.1, h⟩, 5) * v (.Y ⟨k.1, h⟩) else 0) := by
+    intro k
+    have hd_lhs : HasDerivAt (fun t : ℝ =>
+        (nsiteNetwork n).massActionVectorField κ (x + t • v) (.S k) +
+          (if h : k.1 < n then (nsiteNetwork n).massActionVectorField κ (x + t • v) (.X ⟨k.1, h⟩) else 0) +
+          (if h : 0 < k.1 then (nsiteNetwork n).massActionVectorField κ (x + t • v) (.Y ⟨k.1 - 1, by omega⟩) else 0))
+        0 0 := by
+      have h1 := hdir (.S k)
+      have h2 : HasDerivAt (fun t : ℝ =>
+          if h : k.1 < n then (nsiteNetwork n).massActionVectorField κ (x + t • v) (.X ⟨k.1, h⟩) else 0) 0 0 := by
+        split_ifs with h
+        · exact hdir (.X ⟨k.1, h⟩)
+        · exact hasDerivAt_const 0 0
+      have h3 : HasDerivAt (fun t : ℝ =>
+          if h : 0 < k.1 then (nsiteNetwork n).massActionVectorField κ (x + t • v) (.Y ⟨k.1 - 1, by omega⟩) else 0) 0 0 := by
+        split_ifs with h
+        · exact hdir (.Y ⟨k.1 - 1, by omega⟩)
+        · exact hasDerivAt_const 0 0
+      simpa using (h1.fun_add h2).fun_add h3
+    simp_rw [nsite_field_level] at hd_lhs
+    have hd_rhs : HasDerivAt (fun t : ℝ =>
+        (if h : 0 < k.1 then
+            κ.k (⟨k.1 - 1, by omega⟩, 2) * (x + t • v) (.X ⟨k.1 - 1, by omega⟩) -
+              κ.k (⟨k.1 - 1, by omega⟩, 5) * (x + t • v) (.Y ⟨k.1 - 1, by omega⟩) else 0) -
+        (if h : k.1 < n then
+            κ.k (⟨k.1, h⟩, 2) * (x + t • v) (.X ⟨k.1, h⟩) -
+              κ.k (⟨k.1, h⟩, 5) * (x + t • v) (.Y ⟨k.1, h⟩) else 0))
+        ((if h : 0 < k.1 then
+            κ.k (⟨k.1 - 1, by omega⟩, 2) * v (.X ⟨k.1 - 1, by omega⟩) -
+              κ.k (⟨k.1 - 1, by omega⟩, 5) * v (.Y ⟨k.1 - 1, by omega⟩) else 0) -
+        (if h : k.1 < n then
+            κ.k (⟨k.1, h⟩, 2) * v (.X ⟨k.1, h⟩) -
+              κ.k (⟨k.1, h⟩, 5) * v (.Y ⟨k.1, h⟩) else 0)) 0 := by
+      have ha : HasDerivAt (fun t : ℝ =>
+          if h : 0 < k.1 then
+            κ.k (⟨k.1 - 1, by omega⟩, 2) * (x + t • v) (.X ⟨k.1 - 1, by omega⟩) -
+              κ.k (⟨k.1 - 1, by omega⟩, 5) * (x + t • v) (.Y ⟨k.1 - 1, by omega⟩) else 0)
+          (if h : 0 < k.1 then
+            κ.k (⟨k.1 - 1, by omega⟩, 2) * v (.X ⟨k.1 - 1, by omega⟩) -
+              κ.k (⟨k.1 - 1, by omega⟩, 5) * v (.Y ⟨k.1 - 1, by omega⟩) else 0) 0 := by
+        split_ifs with h
+        · exact ((hlin_coord (.X ⟨k.1 - 1, by omega⟩)).const_mul _).fun_sub
+            ((hlin_coord (.Y ⟨k.1 - 1, by omega⟩)).const_mul _)
+        · exact hasDerivAt_const 0 0
+      have hb : HasDerivAt (fun t : ℝ =>
+          if h : k.1 < n then
+            κ.k (⟨k.1, h⟩, 2) * (x + t • v) (.X ⟨k.1, h⟩) -
+              κ.k (⟨k.1, h⟩, 5) * (x + t • v) (.Y ⟨k.1, h⟩) else 0)
+          (if h : k.1 < n then
+            κ.k (⟨k.1, h⟩, 2) * v (.X ⟨k.1, h⟩) -
+              κ.k (⟨k.1, h⟩, 5) * v (.Y ⟨k.1, h⟩) else 0) 0 := by
+        split_ifs with h
+        · exact ((hlin_coord (.X ⟨k.1, h⟩)).const_mul _).fun_sub
+            ((hlin_coord (.Y ⟨k.1, h⟩)).const_mul _)
+        · exact hasDerivAt_const 0 0
+      exact ha.fun_sub hb
+    linarith [hd_lhs.unique hd_rhs]
+  have hI_aux : ∀ m : ℕ, ∀ hm : m < n,
+      κ.k (⟨m, hm⟩, 2) * v (.X ⟨m, hm⟩) - κ.k (⟨m, hm⟩, 5) * v (.Y ⟨m, hm⟩) = 0 := by
+    intro m
+    induction m with
+    | zero =>
+      intro hm
+      have h0 := hlevel ⟨0, Nat.lt_succ_of_lt hm⟩
+      simp only [lt_self_iff_false, dite_false, hm, dite_true] at h0
+      linarith
+    | succ k ih =>
+      intro hm
+      have hk := hlevel ⟨k + 1, Nat.lt_succ_of_lt hm⟩
+      have hpos : 0 < k + 1 := Nat.succ_pos k
+      simp only [hpos, dite_true, hm, Nat.add_sub_cancel] at hk
+      linarith [ih (by omega)]
+  exact ⟨hX, hY, fun i => by linarith [hI_aux i.1 i.2]⟩
+
+/-- Algebraic log-derivative polynomials `dPolyG = u G'`, `dPolyT = u T'`, `dPolyP = u P'`,
+`dPolyH = u H'`. -/
+private noncomputable def dPolyG (n : ℕ) (u : ℝ) : ℝ :=
+  ∑ i ∈ range n, (i : ℝ) * coeffG n i * u ^ i
+
+private noncomputable def dPolyT (n : ℕ) (u : ℝ) : ℝ :=
+  ∑ i ∈ range (n - 1), (i : ℝ) * coeffT n i * u ^ i
+
+private noncomputable def dPolyP (n : ℕ) (u : ℝ) : ℝ :=
+  ∑ k ∈ range (n + 1), (k : ℝ) * coeffP n k * u ^ k
+
+private noncomputable def dPolyA (n : ℕ) (u : ℝ) : ℝ :=
+  ∑ i ∈ range n, (i : ℝ) * coeffA n i * u ^ i
+
+private noncomputable def dPolyBhat (n : ℕ) (u : ℝ) : ℝ :=
+  ∑ i ∈ range n, (i : ℝ) * coeffBhat n i * u ^ i
+
+private noncomputable def dPolyH (n : ℕ) (u : ℝ) : ℝ :=
+  epsVal n * dPolyG n u + (rVal n - u) * dPolyT n u - u * polyT n u
+
+/-- The elasticity `Λ(u) = u (log L)'(u)`. At a root `polyU n u = 0`, `Λ(u) ≠ 0` implies
+nondegeneracy of `stateOfU n u`. -/
+private noncomputable def lambdaVal (n : ℕ) (u : ℝ) : ℝ :=
+  -u / (rVal n - u) - u / (1 - u) + dPolyP n u / polyP n u + dPolyG n u / polyG n u -
+    1 - u / (1 + u) - 2 * (dPolyH n u / polyH n u)
+
+private theorem dPolyA_eq {n : ℕ} (hn : 2 ≤ n) (u : ℝ) :
+    dPolyA n u = dPolyG n u - u * dPolyT n u - u * polyT n u := by
+  unfold dPolyA dPolyG dPolyT polyT coeffA
+  simp only [mul_sub, sub_mul, sum_sub_distrib]
+  have h1 : (∑ i ∈ range n, (i : ℝ) * (if 0 < i then coeffT n (i - 1) else 0) * u ^ i) =
+      u * (∑ i ∈ range (n - 1), (i : ℝ) * coeffT n i * u ^ i) +
+      u * (∑ i ∈ range (n - 1), coeffT n i * u ^ i) := by
+    rw [mul_sum, mul_sum, ← sum_add_distrib]
+    have hIco : (∑ i ∈ range n, (i : ℝ) * (if 0 < i then coeffT n (i - 1) else 0) * u ^ i) =
+        ∑ i ∈ Ico 1 n, (i : ℝ) * coeffT n (i - 1) * u ^ i := by
+      have hrange : range n = insert 0 (Ico 1 n) := by
+        ext x; simp only [mem_range, mem_insert, mem_Ico]; omega
+      rw [hrange, sum_insert (by simp)]
+      simp only [lt_self_iff_false, ite_false, mul_zero, zero_mul, zero_add]
+      refine sum_congr rfl fun i hi => ?_
+      have : 0 < i := (mem_Ico.mp hi).1
+      simp [this]
+    rw [hIco]
+    refine sum_bij (fun i _ => i - 1) (fun i hi => ?_) (fun i₁ hi₁ i₂ hi₂ h => ?_)
+      (fun j hj => ?_) (fun i hi => ?_)
+    · simp only [mem_Ico] at hi; simp only [mem_range]; omega
+    · simp only [mem_Ico] at hi₁ hi₂; omega
+    · simp only [mem_range] at hj
+      exact ⟨j + 1, mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
+    · simp only [mem_Ico] at hi
+      have hcast : (i : ℝ) = ((i - 1 : ℕ) : ℝ) + 1 := by
+        have : i = (i - 1) + 1 := by omega
+        exact_mod_cast this
+      rw [hcast, show u ^ i = u ^ (i - 1) * u by rw [← pow_succ, show i - 1 + 1 = i by omega]]
+      ring
+  linarith
+
+private theorem dPolyBhat_eq {n : ℕ} (hn : 2 ≤ n) (u : ℝ) :
+    dPolyBhat n u = dPolyG n u - dPolyT n u := by
+  unfold dPolyBhat dPolyG dPolyT coeffBhat
+  simp only [mul_sub, sub_mul, sum_sub_distrib]
+  congr 1
+  have hsplit : range n = insert (n - 1) (range (n - 1)) := by
+    ext x; simp only [mem_range, mem_insert]; omega
+  rw [hsplit, sum_insert (by simp)]
+  have hlast : ¬ (n - 1 + 1 < n) := by omega
+  simp only [hlast, ite_false, mul_zero, zero_mul, zero_add]
+  refine sum_congr rfl fun i hi => ?_
+  have : i + 1 < n := by simp only [mem_range] at hi; omega
+  simp [this]
+
+private theorem dPolyP_eq {n : ℕ} (hn : 2 ≤ n) (u : ℝ) :
+    dPolyP n u = dPolyG n u + (n : ℝ) * coeffG n (n - 1) * u ^ n := by
+  unfold dPolyP dPolyG coeffP coeffG
+  rw [sum_range_succ]
+  have hlast : gPExp n n = gExp n (n - 1) := by simp [gPExp]
+  rw [hlast]
+  congr 1
+  refine sum_congr rfl fun i hi => ?_
+  have hlt : i < n := mem_range.mp hi
+  simp [gPExp, hlt]
+
+/-- **Purely algebraic nondegeneracy criterion:** at any root `u ∈ (0, rVal n)` of `polyU n u = 0`,
+if `lambdaVal n u ≠ 0`, then `stateOfU n u` is a nondegenerate steady state of `nsiteNetwork n`. -/
+private theorem stateOfU_isNondegenerate {n : ℕ} (hn : 2 ≤ n) {u : ℝ}
+    (hu0 : 0 < u) (hur : u < rVal n) (hroot : polyU n u = 0) (hlam : lambdaVal n u ≠ 0) :
+    (nsiteNetwork n).IsNondegenerateSteadyState (dyadicRates hn) (stateOfU n u) := by
+  intro v hv_stoich hJv
+  set x := stateOfU n u with hx_def
+  have hxpos : x.Positive := stateOfU_positive hn hu0 hur
+  obtain ⟨hvE, hvF, hvS⟩ := stoichSubspace_preserves_totals hv_stoich
+  obtain ⟨hJX, hJY, hJI⟩ := jacobian_zero_implies_step_eqs (dyadicRates hn) x v hJv
+  -- Relative perturbations `ρE, ρF, ρs, δ`
+  set ρE : ℝ := v .E / x .E
+  set ρF : ℝ := v .F / x .F
+  set ρs : ℝ := v (.S 0) / x (.S 0)
+  set δ : ℝ := ρE - ρF
+  -- Step ratios: `v(S_{i+1}) / x(S_{i+1}) = v(S_i) / x(S_i) + δ`
+  have hstep_ratio : ∀ i : Fin n,
+      v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) / x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) =
+        v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) / x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) + δ ∧
+      v (.X i) / x (.X i) = ρE + v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) / x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) ∧
+      v (.Y i) / x (.Y i) = ρF + v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) / x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) := by
+    intro i
+    have hX_ss : (dyadicRates hn).k (i, 0) * (x .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) =
+        ((dyadicRates hn).k (i, 1) + (dyadicRates hn).k (i, 2)) * x (.X i) := by
+      simp only [dyadicRates, x, stateOfU]
+      have hP : coeffP n i.1 ≠ 0 := (coeffP_pos n i.1).ne'
+      field_simp; ring
+    have hY_ss : (dyadicRates hn).k (i, 3) * (x .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) =
+        ((dyadicRates hn).k (i, 4) + (dyadicRates hn).k (i, 5)) * x (.Y i) := by
+      simp only [dyadicRates, x, stateOfU]
+      have hP : coeffP n (i.1 + 1) ≠ 0 := (coeffP_pos n (i.1 + 1)).ne'
+      field_simp; ring
+    have hI_ss : (dyadicRates hn).k (i, 2) * x (.X i) = (dyadicRates hn).k (i, 5) * x (.Y i) := by
+      simp only [dyadicRates, x, stateOfU]; rw [pow_succ]; ring
+    have hk0 : 0 < (dyadicRates hn).k (i, 0) := (dyadicRates hn).positive (i, 0)
+    have hk12 : 0 < (dyadicRates hn).k (i, 1) + (dyadicRates hn).k (i, 2) :=
+      add_pos ((dyadicRates hn).positive (i, 1)) ((dyadicRates hn).positive (i, 2))
+    have hk3 : 0 < (dyadicRates hn).k (i, 3) := (dyadicRates hn).positive (i, 3)
+    have hk45 : 0 < (dyadicRates hn).k (i, 4) + (dyadicRates hn).k (i, 5) :=
+      add_pos ((dyadicRates hn).positive (i, 4)) ((dyadicRates hn).positive (i, 5))
+    have hk2 : 0 < (dyadicRates hn).k (i, 2) := (dyadicRates hn).positive (i, 2)
+    have hk5 : 0 < (dyadicRates hn).k (i, 5) := (dyadicRates hn).positive (i, 5)
+    have hX_rel : v (.X i) / x (.X i) =
+        ρE + v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) / x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) := by
+      have h1 := hJX i
+      have hneX : x (.X i) ≠ 0 := (hxpos (.X i)).ne'
+      have hneE : x .E ≠ 0 := (hxpos .E).ne'
+      have hneS : x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) ≠ 0 := (hxpos _).ne'
+      simp only [ρE]
+      rw [div_add_div _ _ hneE hneS, div_eq_div_iff hneX (mul_ne_zero hneE hneS)]
+      have : ((dyadicRates hn).k (i, 1) + (dyadicRates hn).k (i, 2)) *
+          (v (.X i) * (x .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩))) =
+          ((dyadicRates hn).k (i, 1) + (dyadicRates hn).k (i, 2)) *
+          ((v .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) +
+            x .E * v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) * x (.X i)) := by
+        calc ((dyadicRates hn).k (i, 1) + (dyadicRates hn).k (i, 2)) *
+              (v (.X i) * (x .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)))
+            = (((dyadicRates hn).k (i, 1) + (dyadicRates hn).k (i, 2)) * v (.X i)) *
+              (x .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) := by ring
+          _ = ((dyadicRates hn).k (i, 0) * (v .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) +
+                x .E * v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩))) *
+              (x .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) := by rw [← h1]
+          _ = (v .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) +
+                x .E * v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) *
+              ((dyadicRates hn).k (i, 0) * (x .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩))) := by ring
+          _ = (v .E * x (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩) +
+                x .E * v (.S ⟨i.1, Nat.lt_succ_of_lt i.2⟩)) *
+              (((dyadicRates hn).k (i, 1) + (dyadicRates hn).k (i, 2)) * x (.X i)) := by rw [hX_ss]
+          _ = _ := by ring
+      exact mul_left_cancel₀ hk12.ne' this
+    have hY_rel : v (.Y i) / x (.Y i) =
+        ρF + v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) / x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) := by
+      have h1 := hJY i
+      have hneY : x (.Y i) ≠ 0 := (hxpos (.Y i)).ne'
+      have hneF : x .F ≠ 0 := (hxpos .F).ne'
+      have hneS : x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) ≠ 0 := (hxpos _).ne'
+      simp only [ρF]
+      rw [div_add_div _ _ hneF hneS, div_eq_div_iff hneY (mul_ne_zero hneF hneS)]
+      have : ((dyadicRates hn).k (i, 4) + (dyadicRates hn).k (i, 5)) *
+          (v (.Y i) * (x .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩))) =
+          ((dyadicRates hn).k (i, 4) + (dyadicRates hn).k (i, 5)) *
+          ((v .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) +
+            x .F * v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) * x (.Y i)) := by
+        calc ((dyadicRates hn).k (i, 4) + (dyadicRates hn).k (i, 5)) *
+              (v (.Y i) * (x .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)))
+            = (((dyadicRates hn).k (i, 4) + (dyadicRates hn).k (i, 5)) * v (.Y i)) *
+              (x .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) := by ring
+          _ = ((dyadicRates hn).k (i, 3) * (v .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) +
+                x .F * v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩))) *
+              (x .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) := by rw [← h1]
+          _ = (v .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) +
+                x .F * v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) *
+              ((dyadicRates hn).k (i, 3) * (x .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩))) := by ring
+          _ = (v .F * x (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩) +
+                x .F * v (.S ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)) *
+              (((dyadicRates hn).k (i, 4) + (dyadicRates hn).k (i, 5)) * x (.Y i)) := by rw [hY_ss]
+          _ = _ := by ring
+      exact mul_left_cancel₀ hk45.ne' this
+    have hXY_rel : v (.X i) / x (.X i) = v (.Y i) / x (.Y i) := by
+      have hneX : x (.X i) ≠ 0 := (hxpos (.X i)).ne'
+      have hneY : x (.Y i) ≠ 0 := (hxpos (.Y i)).ne'
+      rw [div_eq_div_iff hneX hneY]
+      have : (dyadicRates hn).k (i, 2) * (v (.X i) * x (.Y i)) =
+          (dyadicRates hn).k (i, 2) * (v (.Y i) * x (.X i)) := by
+        calc (dyadicRates hn).k (i, 2) * (v (.X i) * x (.Y i))
+            = ((dyadicRates hn).k (i, 2) * v (.X i)) * x (.Y i) := by ring
+          _ = ((dyadicRates hn).k (i, 5) * v (.Y i)) * x (.Y i) := by rw [hJI i]
+          _ = v (.Y i) * ((dyadicRates hn).k (i, 5) * x (.Y i)) := by ring
+          _ = v (.Y i) * ((dyadicRates hn).k (i, 2) * x (.X i)) := by rw [← hI_ss]
+          _ = _ := by ring
+      exact mul_left_cancel₀ hk2.ne' this
+    refine ⟨by linarith, hX_rel, hY_rel⟩
+  -- Induction on `k`: `v(S k) = (ρs + k * δ) * x(S k)`
+  have hvS_formula : ∀ k : Fin (n + 1), v (.S k) = (ρs + (k.1 : ℝ) * δ) * x (.S k) := by
+    intro ⟨k, hk⟩
+    induction k with
+    | zero =>
+      simp only [Nat.cast_zero, zero_mul, add_zero, ρs]
+      exact (div_mul_cancel₀ _ (hxpos (.S 0)).ne').symm
+    | succ m ih =>
+      have hstep := (hstep_ratio ⟨m, by omega⟩).1
+      have ihm := ih (by omega)
+      have hrel : v (.S ⟨m, by omega⟩) / x (.S ⟨m, by omega⟩) = ρs + (m : ℝ) * δ := by
+        rw [ihm, mul_div_cancel_right₀ _ (hxpos _).ne']
+      rw [hrel] at hstep
+      have hne : x (.S ⟨m + 1, hk⟩) ≠ 0 := (hxpos _).ne'
+      rw [div_eq_iff hne] at hstep
+      rw [hstep]; push_cast; ring
+  have hvX_formula : ∀ i : Fin n, v (.X i) = (ρE + ρs + (i.1 : ℝ) * δ) * x (.X i) := by
+    intro i
+    have hrel := (hstep_ratio i).2.1
+    have hS := hvS_formula ⟨i.1, Nat.lt_succ_of_lt i.2⟩
+    rw [hS, mul_div_cancel_right₀ _ (hxpos _).ne'] at hrel
+    rw [div_eq_iff (hxpos (.X i)).ne'] at hrel
+    rw [hrel]; ring
+  have hvY_formula : ∀ i : Fin n, v (.Y i) = (ρF + ρs + ((i.1 : ℝ) + 1) * δ) * x (.Y i) := by
+    intro i
+    have hrel := (hstep_ratio i).2.2
+    have hS := hvS_formula ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩
+    rw [hS, mul_div_cancel_right₀ _ (hxpos _).ne'] at hrel
+    rw [div_eq_iff (hxpos (.Y i)).ne'] at hrel
+    rw [hrel]; push_cast; ring
+  -- Evaluate the three linearized conservation equations!
+  have h1mu : 0 < 1 - u := by
+    have : rVal n < 1 := by unfold rVal; linarith [epsVal_pos n]
+    linarith
+  have hG := polyG_pos hn hu0
+  have hH := polyH_pos hn hu0 hur
+  have hM := Mtot_pos n
+  have hP : 0 < polyP n u := by
+    rw [polyP_eq hn]; exact add_pos hG (mul_pos (coeffG_pos n (n - 1)) (pow_pos hu0 n))
+  have hs_def : (rVal n - u) / (u * polyH n u) = (rVal n - u) / (u * polyH n u) := rfl
+  let s_val : ℝ := (rVal n - u) / (u * polyH n u)
+  let F_val : ℝ := Mtot n * polyH n u / ((1 - u) * polyG n u)
+  let E_val : ℝ := u * F_val
+  have hsumX : ∑ i : Fin n, x (.X i) = E_val * s_val * polyA n u := by
+    simp only [x, stateOfU, polyA, E_val, F_val, s_val]
+    rw [Fin.sum_univ_eq_sum_range (fun i =>
+      (u * (Mtot n * polyH n u / ((1 - u) * polyG n u))) *
+        ((rVal n - u) / (u * polyH n u)) * coeffA n i * u ^ i), mul_sum]
+    exact sum_congr rfl fun i _ => by ring
+  have hsum_iX : ∑ i : Fin n, (i.1 : ℝ) * x (.X i) = E_val * s_val * dPolyA n u := by
+    simp only [x, stateOfU, dPolyA, E_val, F_val, s_val]
+    rw [Fin.sum_univ_eq_sum_range (fun i =>
+      (i : ℝ) * ((u * (Mtot n * polyH n u / ((1 - u) * polyG n u))) *
+        ((rVal n - u) / (u * polyH n u)) * coeffA n i * u ^ i)), mul_sum]
+    exact sum_congr rfl fun i _ => by ring
+  have hsumY : ∑ i : Fin n, x (.Y i) = F_val * s_val * (u * polyBhat n u) := by
+    simp only [x, stateOfU, polyBhat, F_val, s_val]
+    rw [Fin.sum_univ_eq_sum_range (fun i =>
+      (Mtot n * polyH n u / ((1 - u) * polyG n u)) *
+        ((rVal n - u) / (u * polyH n u)) * coeffBhat n i * u ^ (i + 1)), mul_sum, mul_sum]
+    exact sum_congr rfl fun i _ => by rw [pow_succ]; ring
+  have hsum_iY : ∑ i : Fin n, ((i.1 : ℝ) + 1) * x (.Y i) =
+      F_val * s_val * (u * (dPolyBhat n u + polyBhat n u)) := by
+    simp only [x, stateOfU, dPolyBhat, polyBhat, F_val, s_val]
+    rw [Fin.sum_univ_eq_sum_range (fun i =>
+      ((i : ℝ) + 1) * ((Mtot n * polyH n u / ((1 - u) * polyG n u)) *
+        ((rVal n - u) / (u * polyH n u)) * coeffBhat n i * u ^ (i + 1)))]
+    rw [mul_add, mul_add, mul_sum, mul_sum, mul_sum, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ => by rw [pow_succ]; ring
+  have hsumS : ∑ k : Fin (n + 1), x (.S k) = s_val * polyP n u := by
+    simp only [x, stateOfU, polyP, s_val]
+    rw [Fin.sum_univ_eq_sum_range (fun k =>
+      ((rVal n - u) / (u * polyH n u)) * coeffP n k * u ^ k), mul_sum]
+    exact sum_congr rfl fun k _ => by ring
+  have hsum_kS : ∑ k : Fin (n + 1), (k.1 : ℝ) * x (.S k) = s_val * dPolyP n u := by
+    simp only [x, stateOfU, dPolyP, s_val]
+    rw [Fin.sum_univ_eq_sum_range (fun k =>
+      (k : ℝ) * (((rVal n - u) / (u * polyH n u)) * coeffP n k * u ^ k)), mul_sum]
+    exact sum_congr rfl fun k _ => by ring
+  -- Expand `totalE v = 0`, `totalF v = 0`, `totalS v = 0`!
+  obtain ⟨htotE, htotF, htotS⟩ := stateOfU_totals hn hu0 hur hroot
+  have heqE : ρE * (rVal n * Mtot n) + ρs * (E_val * s_val * polyA n u) +
+      δ * (E_val * s_val * dPolyA n u) = 0 := by
+    have hvE' : v .E = ρE * x .E := (div_mul_cancel₀ _ (hxpos .E).ne').symm
+    have hXsum_v : ∑ i : Fin n, v (.X i) =
+        (ρE + ρs) * (∑ i : Fin n, x (.X i)) + δ * (∑ i : Fin n, (i.1 : ℝ) * x (.X i)) := by
+      rw [mul_sum, mul_sum, ← sum_add_distrib]
+      exact sum_congr rfl fun i _ => by rw [hvX_formula i]; ring
+    have h1 : totalE v = ρE * totalE x + ρs * (∑ i : Fin n, x (.X i)) +
+        δ * (∑ i : Fin n, (i.1 : ℝ) * x (.X i)) := by
+      unfold totalE; rw [hvE', hXsum_v]; ring
+    rw [hvE, htotE, hsumX, hsum_iX] at h1; linarith
+  have heqF : ρF * Mtot n + ρs * (F_val * s_val * (u * polyBhat n u)) +
+      δ * (F_val * s_val * (u * (dPolyBhat n u + polyBhat n u))) = 0 := by
+    have hvF' : v .F = ρF * x .F := (div_mul_cancel₀ _ (hxpos .F).ne').symm
+    have hYsum_v : ∑ i : Fin n, v (.Y i) =
+        (ρF + ρs) * (∑ i : Fin n, x (.Y i)) + δ * (∑ i : Fin n, ((i.1 : ℝ) + 1) * x (.Y i)) := by
+      rw [mul_sum, mul_sum, ← sum_add_distrib]
+      exact sum_congr rfl fun i _ => by rw [hvY_formula i]; ring
+    have h1 : totalF v = ρF * totalF x + ρs * (∑ i : Fin n, x (.Y i)) +
+        δ * (∑ i : Fin n, ((i.1 : ℝ) + 1) * x (.Y i)) := by
+      unfold totalF; rw [hvF', hYsum_v]; ring
+    rw [hvF, htotF, hsumY, hsum_iY] at h1; linarith
+  have heqS : ρs * (s_val * polyP n u) + δ * (s_val * dPolyP n u) -
+      ρE * E_val - ρF * F_val = 0 := by
+    have hvE' : v .E = ρE * E_val := (div_mul_cancel₀ _ (hxpos .E).ne').symm
+    have hvF' : v .F = ρF * F_val := (div_mul_cancel₀ _ (hxpos .F).ne').symm
+    have hSsum_v : ∑ k : Fin (n + 1), v (.S k) =
+        ρs * (∑ k : Fin (n + 1), x (.S k)) + δ * (∑ k : Fin (n + 1), (k.1 : ℝ) * x (.S k)) := by
+      rw [mul_sum, mul_sum, ← sum_add_distrib]
+      exact sum_congr rfl fun k _ => by rw [hvS_formula k]; ring
+    have h1 : totalS v - totalE v - totalF v =
+        (∑ k : Fin (n + 1), v (.S k)) - v .E - v .F := by
+      unfold totalS totalE totalF; ring
+    rw [hvS, hvE, hvF, hSsum_v, hsumS, hsum_kS, hvE', hvF'] at h1
+    linarith
+  -- Solve `heqE - r * heqF = 0` for `ρs`, then `heqF = 0` for `ρF`!
+  have hA_eq := polyA_eq hn u
+  have hB_eq := polyBhat_eq hn u
+  have hdA_eq := dPolyA_eq hn u
+  have hdB_eq := dPolyBhat_eq hn u
+  have hH_def : polyH n u = (1 - rVal n) * polyG n u + (rVal n - u) * polyT n u := by
+    unfold polyH rVal; ring
+  have hdH_def : dPolyH n u = (1 - rVal n) * dPolyG n u + (rVal n - u) * dPolyT n u - u * polyT n u := by
+    unfold dPolyH rVal; ring
+  have hρs_eq : ρs = -(rVal n / (rVal n - u) + dPolyH n u / polyH n u) * δ := by
+    have hdiff : (ρE * (rVal n * Mtot n) + ρs * (E_val * s_val * polyA n u) +
+        δ * (E_val * s_val * dPolyA n u)) -
+        rVal n * (ρF * Mtot n + ρs * (F_val * s_val * (u * polyBhat n u)) +
+          δ * (F_val * s_val * (u * (dPolyBhat n u + polyBhat n u)))) = 0 := by
+      rw [heqE, heqF]; ring
+    have hρE_sub : ρE = ρF + δ := by simp only [δ]; ring
+    rw [hρE_sub, hA_eq, hB_eq, hdA_eq, hdB_eq] at hdiff
+    simp only [E_val, F_val, s_val] at hdiff
+    have hru : rVal n - u ≠ 0 := (sub_pos.mpr hur).ne'
+    have h1mu_ne : 1 - u ≠ 0 := h1mu.ne'
+    have hG_ne : polyG n u ≠ 0 := hG.ne'
+    have hH_ne : polyH n u ≠ 0 := hH.ne'
+    have hM_ne : Mtot n ≠ 0 := hM.ne'
+    have hu_ne : u ≠ 0 := hu0.ne'
+    -- Clear denominators in `hdiff`
+    have hcleared : Mtot n * (rVal n - u) * polyH n u *
+        (ρs + (rVal n / (rVal n - u) + dPolyH n u / polyH n u) * δ) = 0 := by
+      have hid : Mtot n * (rVal n - u) * polyH n u *
+          (ρs + (rVal n / (rVal n - u) + dPolyH n u / polyH n u) * δ) =
+          (1 - u) * polyG n u * ((ρF + δ) * (rVal n * Mtot n) +
+            ρs * (u * (Mtot n * polyH n u / ((1 - u) * polyG n u)) *
+              ((rVal n - u) / (u * polyH n u)) * (polyG n u - u * polyT n u)) +
+            δ * (u * (Mtot n * polyH n u / ((1 - u) * polyG n u)) *
+              ((rVal n - u) / (u * polyH n u)) * (dPolyG n u - u * dPolyT n u - u * polyT n u)) -
+            rVal n * (ρF * Mtot n +
+              ρs * (Mtot n * polyH n u / ((1 - u) * polyG n u) *
+                ((rVal n - u) / (u * polyH n u)) * (u * (polyG n u - polyT n u))) +
+              δ * (Mtot n * polyH n u / ((1 - u) * polyG n u) *
+                ((rVal n - u) / (u * polyH n u)) *
+                (u * (dPolyG n u - dPolyT n u + (polyG n u - polyT n u)))))) := by
+        field_simp
+        rw [hH_def, hdH_def]; ring
+      rw [hid, hdiff, mul_zero]
+    have hfac_ne : Mtot n * (rVal n - u) * polyH n u ≠ 0 := by
+      exact mul_ne_zero (mul_ne_zero hM_ne hru) hH_ne
+    have hzero := (mul_eq_zero.mp hcleared).resolve_left hfac_ne
+    linarith
+  have hρF_eq : ρF = (dPolyH n u / polyH n u + u / (1 - u) - dPolyG n u / polyG n u) * δ := by
+    have h2 := heqF
+    rw [hρs_eq, hB_eq, hdB_eq] at h2
+    simp only [F_val, s_val] at h2
+    have hru : rVal n - u ≠ 0 := (sub_pos.mpr hur).ne'
+    have h1mu_ne : 1 - u ≠ 0 := h1mu.ne'
+    have hG_ne : polyG n u ≠ 0 := hG.ne'
+    have hH_ne : polyH n u ≠ 0 := hH.ne'
+    have hM_ne : Mtot n ≠ 0 := hM.ne'
+    have hu_ne : u ≠ 0 := hu0.ne'
+    have hcleared : Mtot n * (ρF - (dPolyH n u / polyH n u + u / (1 - u) -
+        dPolyG n u / polyG n u) * δ) = 0 := by
+      have hid : Mtot n * (ρF - (dPolyH n u / polyH n u + u / (1 - u) -
+          dPolyG n u / polyG n u) * δ) =
+          ρF * Mtot n +
+            -(rVal n / (rVal n - u) + dPolyH n u / polyH n u) * δ *
+              (Mtot n * polyH n u / ((1 - u) * polyG n u) *
+                ((rVal n - u) / (u * polyH n u)) * (u * (polyG n u - polyT n u))) +
+            δ * (Mtot n * polyH n u / ((1 - u) * polyG n u) *
+              ((rVal n - u) / (u * polyH n u)) *
+              (u * (dPolyG n u - dPolyT n u + (polyG n u - polyT n u)))) := by
+        field_simp
+        rw [hH_def, hdH_def]; ring
+      rw [hid, h2]
+    have hzero := (mul_eq_zero.mp hcleared).resolve_left hM_ne
+    linarith
+  -- Plug into `heqS` to obtain `lambdaVal n u * δ = 0`!
+  have hδ_zero : δ = 0 := by
+    have hsP_eq : s_val * polyP n u = (1 + u) * F_val := by
+      simp only [s_val, F_val]
+      have hu_ne : u ≠ 0 := hu0.ne'
+      have hH_ne : polyH n u ≠ 0 := hH.ne'
+      have h1mu_ne : 1 - u ≠ 0 := h1mu.ne'
+      have hG_ne : polyG n u ≠ 0 := hG.ne'
+      have hU : (rVal n - u) * (1 - u) * polyP n u * polyG n u =
+          Mtot n * u * (1 + u) * polyH n u ^ 2 := by
+        unfold polyU at hroot; linarith
+      field_simp; linarith
+    have hF_pos : 0 < F_val := div_pos (mul_pos hM hH) (mul_pos h1mu hG)
+    have h1u_pos : 0 < 1 + u := by linarith
+    have hprod : (1 + u) * F_val * (lambdaVal n u * δ) = 0 := by
+      have hid : (1 + u) * F_val * (lambdaVal n u * δ) =
+          ρs * (s_val * polyP n u) + δ * (s_val * dPolyP n u) -
+            (ρF + δ) * (u * F_val) - ρF * F_val := by
+        have hsdP : s_val * dPolyP n u = (1 + u) * F_val * (dPolyP n u / polyP n u) := by
+          rw [← hsP_eq]; field_simp [hP.ne']
+        rw [hsP_eq, hsdP, hρs_eq, hρF_eq]
+        unfold lambdaVal
+        have hru : rVal n - u ≠ 0 := (sub_pos.mpr hur).ne'
+        have h1mu_ne : 1 - u ≠ 0 := h1mu.ne'
+        have h1u_ne : 1 + u ≠ 0 := h1u_pos.ne'
+        have hH_ne : polyH n u ≠ 0 := hH.ne'
+        have hG_ne : polyG n u ≠ 0 := hG.ne'
+        have hP_ne : polyP n u ≠ 0 := hP.ne'
+        field_simp; ring
+      rw [hid]
+      have hρE_sub : ρE = ρF + δ := by simp only [δ]; ring
+      simpa only [E_val, hρE_sub] using heqS
+    have hfac_ne : (1 + u) * F_val ≠ 0 := (mul_pos h1u_pos hF_pos).ne'
+    have hld : lambdaVal n u * δ = 0 := (mul_eq_zero.mp hprod).resolve_left hfac_ne
+    exact (mul_eq_zero.mp hld).resolve_left hlam
+  -- `δ = 0` forces `ρs = 0`, `ρF = 0`, `ρE = 0`, hence `v = 0`!
+  have hρs0 : ρs = 0 := by rw [hρs_eq, hδ_zero, mul_zero]
+  have hρF0 : ρF = 0 := by rw [hρF_eq, hδ_zero, mul_zero]
+  have hρE0 : ρE = 0 := by linarith
+  ext s
+  cases s with
+  | E => rw [← div_mul_cancel₀ (v .E) (hxpos .E).ne']; change ρE * x .E = 0; rw [hρE0, zero_mul]
+  | F => rw [← div_mul_cancel₀ (v .F) (hxpos .F).ne']; change ρF * x .F = 0; rw [hρF0, zero_mul]
+  | S k => rw [hvS_formula k, hρs0, hδ_zero]; simp
+  | X i => rw [hvX_formula i, hρE0, hρs0, hδ_zero]; simp
+  | Y i => rw [hvY_formula i, hρF0, hρs0, hδ_zero]; simp
+
+/-- Elasticity bound on ordinary brackets: `lambdaVal n u ≠ 0` everywhere on
+`((1/2) * qBase ^ c, 2 * qBase ^ c)`. -/
+private theorem ordinary_bracket_lambda_ne_zero {n : ℕ} (hn : 2 ≤ n)
+    {i : ℕ} (hi : i < n - 1) (k_pos : Bool) {u : ℝ}
+    (hu_mem : u ∈ Set.Ioo ((1 / 2 : ℝ) * qBase ^ (-4 * ((n : ℤ) - 1 - i) + (if k_pos then 1 else -1)))
+      (2 * qBase ^ (-4 * ((n : ℤ) - 1 - i) + (if k_pos then 1 else -1)))) :
+    lambdaVal n u ≠ 0 := by
+  set k : ℤ := if k_pos then 1 else -1
+  set c : ℤ := -4 * ((n : ℤ) - 1 - i) + k
+  let j : ℕ := if k_pos then i + 1 else i
+  have hj : j < n := by simp only [j]; split_ifs <;> omega
+  have hlo : (1 / 2 : ℝ) * qBase ^ c ≤ u := hu_mem.1.le
+  have hhi : u ≤ 2 * qBase ^ c := hu_mem.2.le
+  have hupos : 0 < u := lt_of_lt_of_le (mul_pos (by norm_num) (zpow_pos qBase_pos c)) hlo
+  have hu_small : u ≤ 1 / 1000 := by
+    have hc_le : c ≤ -3 := by simp only [c, k]; split_ifs <;> omega
+    have h1 : qBase ^ c ≤ qBase ^ (-3 : ℤ) := zpow_le_zpow_right₀ (by norm_num [qBase]) hc_le
+    have hq3 : (qBase ^ (-3 : ℤ) : ℝ) ≤ 1 / 2000 := by norm_num [qBase]
+    linarith
+  have hr_ge : (999 / 1000 : ℝ) ≤ rVal n := by
+    unfold rVal; have := epsVal_le hn
+    have hq4 : (qBase ^ (-4 : ℤ) : ℝ) ≤ 1 / 1000 := by norm_num [qBase]
+    linarith
+  have hur : u < rVal n := by linarith
+  -- Apply `dominant_term_deriv_bounds` to `G`, `T`, `P`!
+  have hG_d := dominant_term_deriv_bounds qBase_ge_four hj (a := gExp n) hlo hhi
+    (fun l hl => by rw [gExp_diff]; simp only [j, c, k] at hl ⊢; split_ifs at hl ⊢ <;> omega)
+    (fun l hjl _ => by rw [gExp_diff]; simp only [j, c, k] at hjl ⊢; split_ifs at hjl ⊢ <;> omega)
+  have hT_d := dominant_term_deriv_bounds qBase_ge_four hi (a := gTExp n) hlo hhi
+    (fun l hl => by rw [gTExp_diff]; simp only [c, k]; split_ifs <;> omega)
+    (fun l hil _ => by rw [gTExp_diff]; simp only [c, k]; split_ifs <;> omega)
+  have hP_d := dominant_term_deriv_bounds qBase_ge_four (Nat.lt_succ_of_lt hj) (a := gPExp n) hlo hhi
+    (fun l hl => by
+      have hln : l < n := by omega
+      rw [gPExp_diff n l hln, if_pos (by omega)]
+      simp only [j, c, k] at hl ⊢; split_ifs at hl ⊢ <;> omega)
+    (fun l hjl hlN => by
+      have hln : l < n := by omega
+      rw [gPExp_diff n l hln]; split_ifs with hlt
+      · simp only [j, c, k] at hjl ⊢; split_ifs at hjl ⊢ <;> omega
+      · simp only [c, k]; split_ifs <;> omega)
+  have hG_bnd := dominant_term_bounds qBase_ge_four hj (a := gExp n) hlo hhi
+    (fun l hl => by rw [gExp_diff]; simp only [j, c, k] at hl ⊢; split_ifs at hl ⊢ <;> omega)
+    (fun l hjl _ => by rw [gExp_diff]; simp only [j, c, k] at hjl ⊢; split_ifs at hjl ⊢ <;> omega)
+  have hT_bnd := dominant_term_bounds qBase_ge_four hi (a := gTExp n) hlo hhi
+    (fun l hl => by rw [gTExp_diff]; simp only [c, k]; split_ifs <;> omega)
+    (fun l hil _ => by rw [gTExp_diff]; simp only [c, k]; split_ifs <;> omega)
+  -- Bound `|dPolyH / polyH - i|`!
+  have hG_pos := polyG_pos hn hupos
+  have hT_pos := polyT_pos hn hupos
+  have hH_pos := polyH_pos hn hupos hur
+  have h16q : (16 : ℝ) / qBase ≤ 1 / 1000 := by norm_num [qBase]
+  have hG_el : |dPolyG n u / polyG n u - (j : ℝ)| ≤ 1 / 1000 := by
+    have h1 : dPolyG n u / polyG n u =
+        (∑ l ∈ range n, (l : ℝ) * (qBase ^ gExp n l * u ^ l)) /
+          (∑ l ∈ range n, (qBase ^ gExp n l * u ^ l)) := by
+      unfold dPolyG polyG coeffG; congr 1 <;> exact sum_congr rfl fun l _ => by ring
+    rw [h1]; exact hG_d.trans h16q
+  have hT_el : |dPolyT n u / polyT n u - (i : ℝ)| ≤ 1 / 1000 := by
+    have h1 : dPolyT n u / polyT n u =
+        (∑ l ∈ range (n - 1), (l : ℝ) * (qBase ^ gTExp n l * u ^ l)) /
+          (∑ l ∈ range (n - 1), (qBase ^ gTExp n l * u ^ l)) := by
+      unfold dPolyT polyT coeffT; congr 1 <;> exact sum_congr rfl fun l _ => by ring
+    rw [h1]; exact hT_d.trans h16q
+  have hP_el : |dPolyP n u / polyP n u - (j : ℝ)| ≤ 1 / 1000 := by
+    have h1 : dPolyP n u / polyP n u =
+        (∑ l ∈ range (n + 1), (l : ℝ) * (qBase ^ gPExp n l * u ^ l)) /
+          (∑ l ∈ range (n + 1), (qBase ^ gPExp n l * u ^ l)) := by
+      unfold dPolyP polyP coeffP; congr 1 <;> exact sum_congr rfl fun l _ => by ring
+    rw [h1]; exact hP_d.trans h16q
+  -- Weight `α = eps * G / H ≤ 1 / 1000`
+  have hα_le : epsVal n * polyG n u / polyH n u ≤ 1 / 1000 := by
+    let Gstar : ℝ := coeffG n j * u ^ j
+    let Tstar : ℝ := coeffT n i * u ^ i
+    have hGstar_pos : 0 < Gstar := mul_pos (coeffG_pos n j) (pow_pos hupos j)
+    have hTstar_pos : 0 < Tstar := mul_pos (coeffT_pos n i) (pow_pos hupos i)
+    have hG_le : polyG n u ≤ 2 * Gstar := by
+      have h2 : polyG n u / Gstar ≤ 1 + 8 / qBase := hG_bnd.2
+      rw [div_le_iff₀ hGstar_pos] at h2
+      have h8q : (1 : ℝ) + 8 / qBase ≤ 2 := by norm_num [qBase]
+      exact h2.trans (mul_le_mul_of_nonneg_right h8q hGstar_pos.le)
+    have hT_ge : Tstar ≤ polyT n u := by
+      have h1 : 1 ≤ polyT n u / Tstar := hT_bnd.1
+      rwa [one_le_div hTstar_pos] at h1
+    have hθ_le : epsVal n * Gstar / Tstar ≤ 2 / qBase ^ 2 := by
+      let y : ℝ := u / qBase ^ c
+      have hy2 : y ≤ 2 := (div_le_iff₀ (zpow_pos qBase_pos c)).mpr hhi
+      have hypos : 0 < y := div_pos hupos (zpow_pos qBase_pos c)
+      have hu_eq : u = y * qBase ^ c := (div_mul_cancel₀ u (zpow_pos qBase_pos c).ne').symm
+      let b_exp : ℤ := gExp n j - gTExp n i + ((j : ℤ) - i) * c
+      have hratio : Gstar / Tstar = qBase ^ b_exp * y ^ ((j : ℤ) - i) := by
+        simp only [Gstar, Tstar, coeffG, coeffT, b_exp]
+        rw [hu_eq]
+        have hpow_ji : (y * qBase ^ c) ^ j / (y * qBase ^ c) ^ i =
+            qBase ^ (((j : ℤ) - i) * c) * y ^ ((j : ℤ) - i) := by
+          simp only [j]; split_ifs
+          · rw [pow_succ, mul_div_cancel_left₀ _ (pow_ne_zero i (mul_pos hypos (zpow_pos qBase_pos c)).ne')]
+            have : ((i + 1 : ℕ) : ℤ) - i = 1 := by omega
+            rw [this, one_mul, zpow_one]; ring
+          · rw [div_self (pow_ne_zero i (mul_pos hypos (zpow_pos qBase_pos c)).ne')]
+            rw [sub_self, zero_mul, zpow_zero, zpow_zero, mul_one]
+        rw [mul_div_mul_comm, hpow_ji, zpow_add₀ qBase_pos.ne', zpow_sub₀ qBase_pos.ne']; ring
+      have hexp_θ : b_exp - 2 * (n : ℤ) ≤ -2 := by
+        have hb_val : b_exp = if k_pos then 2 * (i : ℤ) + 2 else 2 * (i : ℤ) + 1 := by
+          simp only [b_exp, gExp, gTExp, j, c, k]; split_ifs <;> push_cast <;> ring
+        rw [hb_val]; split_ifs <;> omega
+      have h1 : epsVal n * Gstar / Tstar = qBase ^ (b_exp - 2 * (n : ℤ)) * y ^ ((j : ℤ) - i) := by
+        simp only [epsVal]; rw [mul_div_assoc, hratio, ← mul_assoc, ← zpow_add₀ qBase_pos.ne']
+        congr 2; ring
+      rw [h1]
+      have hq_le : qBase ^ (b_exp - 2 * (n : ℤ)) ≤ qBase ^ (-2 : ℤ) :=
+        zpow_le_zpow_right₀ (by norm_num [qBase]) hexp_θ
+      have hy_le : y ^ ((j : ℤ) - i) ≤ 2 := by
+        simp only [j]; split_ifs
+        · have : ((i + 1 : ℕ) : ℤ) - i = 1 := by omega
+          rw [this, zpow_one]; exact hy2
+        · rw [sub_self, zpow_zero]; norm_num
+      have hq2 : qBase ^ (-2 : ℤ) = 1 / qBase ^ 2 := by rw [zpow_neg, one_div]; norm_cast
+      calc qBase ^ (b_exp - 2 * (n : ℤ)) * y ^ ((j : ℤ) - i)
+          ≤ qBase ^ (-2 : ℤ) * 2 :=
+            mul_le_mul hq_le hy_le (zpow_pos hypos _).le (zpow_pos qBase_pos _).le
+        _ = 2 / qBase ^ 2 := by rw [hq2]; ring
+    have hH_ge : (99 / 100 : ℝ) * Tstar ≤ polyH n u := by
+      unfold polyH
+      have h1 : (99 / 100 : ℝ) ≤ rVal n - u := by linarith
+      have h2 : (99 / 100 : ℝ) * Tstar ≤ (rVal n - u) * polyT n u :=
+        mul_le_mul h1 hT_ge hTstar_pos.le (by linarith)
+      linarith [mul_pos (epsVal_pos n) hG_pos]
+    rw [div_le_iff₀ hH_pos]
+    have hnum : epsVal n * polyG n u ≤ (4 / qBase ^ 2) * Tstar := by
+      have h1 : epsVal n * Gstar ≤ (2 / qBase ^ 2) * Tstar :=
+        (div_le_iff₀ hTstar_pos).mp hθ_le
+      have h2 : epsVal n * polyG n u ≤ epsVal n * (2 * Gstar) :=
+        mul_le_mul_of_nonneg_left hG_le (epsVal_pos n).le
+      have h3 : epsVal n * (2 * Gstar) = 2 * (epsVal n * Gstar) := by ring
+      have h4 : 2 * ((2 / qBase ^ 2) * Tstar) = (4 / qBase ^ 2) * Tstar := by ring
+      linarith
+    have h4q : (4 : ℝ) / qBase ^ 2 ≤ (99 / 100000 : ℝ) := by norm_num [qBase]
+    nlinarith [hTstar_pos]
+  -- Now bound `|dPolyH / polyH - i|`!
+  have hH_el : |dPolyH n u / polyH n u - (i : ℝ)| ≤ 1 / 100 := by
+    let α : ℝ := epsVal n * polyG n u / polyH n u
+    let β : ℝ := (rVal n - u) * polyT n u / polyH n u
+    have hα0 : 0 ≤ α := (div_pos (mul_pos (epsVal_pos n) hG_pos) hH_pos).le
+    have hβ0 : 0 ≤ β := (div_pos (mul_pos (sub_pos.mpr hur) hT_pos) hH_pos).le
+    have hαβ : α + β = 1 := by
+      simp only [α, β, ← add_div]; exact div_self hH_pos.ne'
+    have hdecomp : dPolyH n u / polyH n u - (i : ℝ) =
+        α * (dPolyG n u / polyG n u - (j : ℝ)) + α * ((j : ℝ) - i) +
+          β * (dPolyT n u / polyT n u - (i : ℝ)) - u * polyT n u / polyH n u := by
+      simp only [dPolyH, α, β]
+      have hH_ne : polyH n u ≠ 0 := hH_pos.ne'
+      have hG_ne : polyG n u ≠ 0 := hG_pos.ne'
+      have hT_ne : polyT n u ≠ 0 := hT_pos.ne'
+      field_simp
+      unfold polyH; ring
+    have hji_le : |(j : ℝ) - i| ≤ 1 := by
+      simp only [j]; split_ifs
+      · push_cast; norm_num
+      · simp
+    have huT_le : |u * polyT n u / polyH n u| ≤ 2 / 1000 := by
+      rw [abs_of_pos (div_pos (mul_pos hupos hT_pos) hH_pos), div_le_iff₀ hH_pos]
+      have hH_ge : (99 / 100 : ℝ) * polyT n u ≤ polyH n u := by
+        unfold polyH; linarith [mul_pos (epsVal_pos n) hG_pos,
+          mul_le_mul_of_nonneg_right (show (99 / 100 : ℝ) ≤ rVal n - u by linarith) hT_pos.le]
+      nlinarith [hT_pos]
+    rw [hdecomp]
+    have h1 := abs_sub (α * (dPolyG n u / polyG n u - j) + α * (j - i) +
+      β * (dPolyT n u / polyT n u - i)) (u * polyT n u / polyH n u)
+    have h2 := abs_add_le (α * (dPolyG n u / polyG n u - j) + α * (j - i))
+      (β * (dPolyT n u / polyT n u - i))
+    have h3 := abs_add_le (α * (dPolyG n u / polyG n u - j)) (α * (j - i))
+    rw [abs_mul, abs_of_nonneg hβ0] at h2
+    rw [abs_mul, abs_mul, abs_of_nonneg hα0] at h3
+    have hβ1 : β ≤ 1 := by linarith
+    nlinarith [hα_le, hG_el, hT_el, hji_le, huT_le]
+  -- Finally bound `lambdaVal n u` away from `0`!
+  have hu_ru : u / (rVal n - u) ≤ 2 / 1000 := by
+    rw [div_le_iff₀ (sub_pos.mpr hur)]; linarith
+  have hu_1u : u / (1 - u) ≤ 2 / 1000 := by
+    rw [div_le_iff₀ (by linarith)]; linarith
+  have hu_1pu : u / (1 + u) ≤ 2 / 1000 := by
+    rw [div_le_iff₀ (by linarith)]; linarith
+  have h1 : 0 ≤ u / (rVal n - u) := (div_pos hupos (sub_pos.mpr hur)).le
+  have h2 : 0 ≤ u / (1 - u) := (div_pos hupos (by linarith)).le
+  have h3 : 0 ≤ u / (1 + u) := (div_pos hupos (by linarith)).le
+  rw [abs_le] at hG_el hP_el hH_el
+  unfold lambdaVal
+  have hneg_div : -u / (rVal n - u) = -(u / (rVal n - u)) := neg_div _ _
+  rw [hneg_div]
+  cases k_pos with
+  | true =>
+    have hj_eq : (j : ℝ) = (i : ℝ) + 1 := by simp [j]
+    have hpos_lam : (0 : ℝ) < -(u / (rVal n - u)) - u / (1 - u) +
+        dPolyP n u / polyP n u + dPolyG n u / polyG n u - 1 - u / (1 + u) -
+        2 * (dPolyH n u / polyH n u) := by linarith
+    exact hpos_lam.ne'
+  | false =>
+    have hj_eq : (j : ℝ) = (i : ℝ) := by simp [j]
+    have hneg_lam : -(u / (rVal n - u)) - u / (1 - u) +
+        dPolyP n u / polyP n u + dPolyG n u / polyG n u - 1 - u / (1 + u) -
+        2 * (dPolyH n u / polyH n u) < (0 : ℝ) := by linarith
+    exact hneg_lam.ne
+
+/-- Elasticity bound on the final bracket: `lambdaVal n u < 0` everywhere on
+`(1 - 2 * wBase, 1 - wBase / 2)`. -/
+private theorem final_bracket_lambda_ne_zero {n : ℕ} (hn : 2 ≤ n) {u : ℝ}
+    (hu_mem : u ∈ Set.Ioo (1 - 2 * wBase) (1 - wBase / 2)) :
+    lambdaVal n u ≠ 0 := by
+  have hu_lo : (1 / 2 : ℝ) * qBase ^ (0 : ℤ) ≤ u := by
+    simp only [zpow_zero, mul_one]; have := hu_mem.1; norm_num [wBase] at *; linarith
+  have hu_hi : u ≤ 2 * qBase ^ (0 : ℤ) := by
+    simp only [zpow_zero, mul_one]; have := hu_mem.2; norm_num [wBase] at *; linarith
+  have hupos : 0 < u := by have := hu_mem.1; norm_num [wBase] at *; linarith
+  have heps_le : epsVal n ≤ 1 / 1000000 := by
+    have := epsVal_le hn
+    have hq4 : (qBase ^ (-4 : ℤ) : ℝ) ≤ 1 / 1000000 := by norm_num [qBase]
+    linarith
+  have hur : u < rVal n := by
+    unfold rVal; have := hu_mem.2; norm_num [wBase] at *; linarith
+  have hG_pos := polyG_pos hn hupos
+  have hT_pos := polyT_pos hn hupos
+  have hH_pos := polyH_pos hn hupos hur
+  have hP_pos : 0 < polyP n u := by
+    rw [polyP_eq hn]; exact add_pos hG_pos (mul_pos (coeffG_pos n (n - 1)) (pow_pos hupos n))
+  -- Trivial upper bounds: `dPolyG / polyG ≤ n - 1`, `dPolyP / polyP ≤ n`!
+  have hG_upper : dPolyG n u / polyG n u ≤ (n - 1 : ℕ) := by
+    rw [div_le_iff₀ hG_pos]
+    unfold dPolyG polyG
+    rw [mul_sum]
+    refine sum_le_sum fun i hi => ?_
+    have hi_le : (i : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by have := mem_range.mp hi; omega)
+    have hterm : 0 ≤ coeffG n i * u ^ i := (mul_pos (coeffG_pos n i) (pow_pos hupos i)).le
+    nlinarith
+  have hP_upper : dPolyP n u / polyP n u ≤ (n : ℝ) := by
+    rw [div_le_iff₀ hP_pos]
+    unfold dPolyP polyP
+    rw [mul_sum]
+    refine sum_le_sum fun k hk => ?_
+    have hk_le : (k : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr (by have := mem_range.mp hk; omega)
+    have hterm : 0 ≤ coeffP n k * u ^ k := (mul_pos (coeffP_pos n k) (pow_pos hupos k)).le
+    nlinarith
+  -- Lower bound on `dPolyH / polyH`: both `dPolyG/polyG` and `dPolyT/polyT` are `≥ n - 2 - 1/1000`!
+  have hG_d := dominant_term_deriv_bounds qBase_ge_four (by omega : n - 1 < n) (a := gExp n)
+    hu_lo hu_hi (fun l hl => by rw [gExp_diff]; omega) (fun l hbl hlN => by omega)
+  have hT_d := dominant_term_deriv_bounds qBase_ge_four (by omega : n - 2 < n - 1) (a := gTExp n)
+    hu_lo hu_hi (fun l hl => by rw [gTExp_diff]; omega) (fun l hbl hlN => by omega)
+  have h16q : (16 : ℝ) / qBase ≤ 1 / 1000 := by norm_num [qBase]
+  have hG_el : |dPolyG n u / polyG n u - ((n - 1 : ℕ) : ℝ)| ≤ 1 / 1000 := by
+    have h1 : dPolyG n u / polyG n u =
+        (∑ l ∈ range n, (l : ℝ) * (qBase ^ gExp n l * u ^ l)) /
+          (∑ l ∈ range n, (qBase ^ gExp n l * u ^ l)) := by
+      unfold dPolyG polyG coeffG; congr 1 <;> exact sum_congr rfl fun l _ => by ring
+    rw [h1]; exact hG_d.trans h16q
+  have hT_el : |dPolyT n u / polyT n u - ((n - 2 : ℕ) : ℝ)| ≤ 1 / 1000 := by
+    have h1 : dPolyT n u / polyT n u =
+        (∑ l ∈ range (n - 1), (l : ℝ) * (qBase ^ gTExp n l * u ^ l)) /
+          (∑ l ∈ range (n - 1), (qBase ^ gTExp n l * u ^ l)) := by
+      unfold dPolyT polyT coeffT; congr 1 <;> exact sum_congr rfl fun l _ => by ring
+    rw [h1]; exact hT_d.trans h16q
+  -- Also `u * T / H ≤ 1 / (qBase * (1 - 2 * wBase)) * 2 ≤ 1` (even simpler: `u * T / H ≤ 1`!)
+  have huT_le : u * polyT n u / polyH n u ≤ 1 := by
+    have hG_bnd := dominant_term_bounds qBase_ge_four (by omega : n - 1 < n) (a := gExp n)
+      hu_lo hu_hi (fun l hl => by rw [gExp_diff]; omega) (fun l hbl hlN => by omega)
+    have hT_bnd := dominant_term_bounds qBase_ge_four (by omega : n - 2 < n - 1) (a := gTExp n)
+      hu_lo hu_hi (fun l hl => by rw [gTExp_diff]; omega) (fun l hbl hlN => by omega)
+    let Gstar : ℝ := coeffG n (n - 1) * u ^ (n - 1)
+    let Tstar : ℝ := coeffT n (n - 2) * u ^ (n - 2)
+    have hGstar_pos : 0 < Gstar := mul_pos (coeffG_pos n (n - 1)) (pow_pos hupos (n - 1))
+    have hTstar_pos : 0 < Tstar := mul_pos (coeffT_pos n (n - 2)) (pow_pos hupos (n - 2))
+    have hG_ge : Gstar ≤ polyG n u := by
+      have h1 : 1 ≤ polyG n u / Gstar := hG_bnd.1
+      rwa [one_le_div hGstar_pos] at h1
+    have hT_le : polyT n u ≤ 2 * Tstar := by
+      have h2 : polyT n u / Tstar ≤ 1 + 8 / qBase := hT_bnd.2
+      rw [div_le_iff₀ hTstar_pos] at h2
+      have h8q : (1 : ℝ) + 8 / qBase ≤ 2 := by norm_num [qBase]
+      exact h2.trans (mul_le_mul_of_nonneg_right h8q hTstar_pos.le)
+    have hT_eq : u * Tstar = qBase⁻¹ * (epsVal n * Gstar) := by
+      simp only [Tstar, Gstar, coeffT, coeffG, epsVal]
+      have hexp : gTExp n (n - 2) = -1 + (-(2 * (n : ℤ)) + gExp n (n - 1)) := by
+        have h1 : gExp n (n - 1) - gExp n (n - 2) = 4 := by
+          have hd := gExp_diff n (n - 2)
+          have hsub : (n - 2) + 1 = n - 1 := by omega
+          have hcast : ((n - 2 : ℕ) : ℤ) = (n : ℤ) - 2 := by omega
+          rw [hsub] at hd; linarith
+        have hcast2 : ((n - 2 : ℕ) : ℤ) = (n : ℤ) - 2 := by omega
+        simp only [gTExp]; linarith
+      rw [hexp, zpow_add₀ qBase_pos.ne', zpow_add₀ qBase_pos.ne', zpow_neg_one]
+      have hupow : u * u ^ (n - 2) = u ^ (n - 1) := by
+        rw [show n - 1 = (n - 2) + 1 by omega, pow_succ]; ring
+      calc u * (qBase⁻¹ * (qBase ^ (-(2 * (n : ℤ))) * qBase ^ gExp n (n - 1)) * u ^ (n - 2))
+          = qBase⁻¹ * (qBase ^ (-(2 * (n : ℤ))) * (qBase ^ gExp n (n - 1) * (u * u ^ (n - 2)))) := by ring
+        _ = _ := by rw [hupow]
+    have hH_ge : epsVal n * Gstar ≤ polyH n u := by
+      unfold polyH
+      have h1 : epsVal n * Gstar ≤ epsVal n * polyG n u :=
+        mul_le_mul_of_nonneg_left hG_ge (epsVal_pos n).le
+      linarith [mul_pos (sub_pos.mpr hur) hT_pos]
+    rw [div_le_iff₀ hH_pos]
+    have h2q : (2 : ℝ) * qBase⁻¹ ≤ 1 := by norm_num [qBase]
+    have hnum : u * polyT n u ≤ 2 * (u * Tstar) := by
+      have h1 := mul_le_mul_of_nonneg_left hT_le hupos.le
+      linarith
+    rw [hT_eq] at hnum
+    nlinarith [mul_pos (epsVal_pos n) hGstar_pos]
+  have hH_lower : ((n - 2 : ℕ) : ℝ) - 2 ≤ dPolyH n u / polyH n u := by
+    rw [abs_le] at hG_el hT_el
+    have hG_ge : ((n - 2 : ℕ) : ℝ) - 1 ≤ dPolyG n u / polyG n u := by
+      have : ((n - 2 : ℕ) : ℝ) ≤ ((n - 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by omega)
+      linarith
+    have hT_ge : ((n - 2 : ℕ) : ℝ) - 1 ≤ dPolyT n u / polyT n u := by linarith
+    have h1 : (((n - 2 : ℕ) : ℝ) - 1) * polyH n u ≤
+        epsVal n * dPolyG n u + (rVal n - u) * dPolyT n u := by
+      unfold polyH
+      have hG1 : (((n - 2 : ℕ) : ℝ) - 1) * polyG n u ≤ dPolyG n u :=
+        (le_div_iff₀ hG_pos).mp hG_ge
+      have hT1 : (((n - 2 : ℕ) : ℝ) - 1) * polyT n u ≤ dPolyT n u :=
+        (le_div_iff₀ hT_pos).mp hT_ge
+      nlinarith [epsVal_pos n, sub_pos.mpr hur]
+    have h2 : u * polyT n u ≤ polyH n u := by simpa only [one_mul] using (div_le_iff₀ hH_pos).mp huT_le
+    rw [le_div_iff₀ hH_pos]
+    unfold dPolyH; linarith
+  -- Meanwhile `-u / (1 - u) < -100`!
+  have hbig_neg : (100 : ℝ) < u / (1 - u) := by
+    have h1mu : 0 < 1 - u := by have := hu_mem.2; norm_num [wBase] at *; linarith
+    rw [lt_div_iff₀ h1mu]
+    have := hu_mem.1; norm_num [wBase] at *; linarith
+  have hru_pos : 0 ≤ u / (rVal n - u) := (div_pos hupos (sub_pos.mpr hur)).le
+  have h1u_pos : 0 ≤ u / (1 + u) := (div_pos hupos (by linarith)).le
+  have hcast1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+  have hcast2 : ((n - 2 : ℕ) : ℝ) = (n : ℝ) - 2 := by
+    rw [Nat.cast_sub hn]; norm_num
+  rw [hcast1] at hG_upper
+  rw [hcast2] at hH_lower
+  unfold lambdaVal
+  have hneg_div : -u / (rVal n - u) = -(u / (rVal n - u)) := neg_div _ _
+  rw [hneg_div]
+  have hlt0 : -(u / (rVal n - u)) - u / (1 - u) + dPolyP n u / polyP n u +
+      dPolyG n u / polyG n u - 1 - u / (1 + u) - 2 * (dPolyH n u / polyH n u) < 0 := by
+    linarith
+  exact hlt0.ne
+
+end Nondegeneracy
+
+/-! ## Section 8: Main theorem — $2n - 1$ nondegenerate positive steady states for every $n \ge 1$ -/
+
+/-- **General-$n$ $n$-site sequential distributive phosphorylation theorem (with nondegeneracy):**
 For every `n ≥ 1`, there exist positive mass-action rate constants `κ` and `2 * n - 1` pairwise
-distinct positive steady states of `nsiteNetwork n`, all lying in the same stoichiometric
-compatibility class (with identical `totalE`, `totalF`, `totalS`, and pairwise differences in
-`(nsiteNetwork n).stoichSubspace`). -/
+distinct **nondegenerate** positive steady states of `nsiteNetwork n`, all lying in the same
+stoichiometric compatibility class. -/
 theorem nsite_exists_2n_sub_1_positiveSteadyStates (n : ℕ) (hn : 1 ≤ n) :
     ∃ (κ : (nsiteNetwork n).RateConstants)
       (X : Fin (2 * n - 1) → Concentration (NSiteSpecies n)),
       Function.Injective X ∧
       (∀ m, (X m).Positive) ∧
       (∀ m, (nsiteNetwork n).IsMassActionSteadyState κ (X m)) ∧
+      (∀ m, (nsiteNetwork n).IsNondegenerateSteadyState κ (X m)) ∧
       (∀ m₁ m₂, X m₁ - X m₂ ∈ (nsiteNetwork n).stoichSubspace) := by
   by_cases hn1 : n = 1
   · subst hn1
-    -- For `n = 1`, `2 * 1 - 1 = 1`: unit rates and all-1 concentration!
     let κ : (nsiteNetwork 1).RateConstants :=
       ⟨fun (r : Fin 1 × Fin 6) => if r.2 = 0 ∨ r.2 = 3 then 2 else 1, fun (r : Fin 1 × Fin 6) => by
         split_ifs <;> norm_num⟩
     let X : Fin (2 * 1 - 1) → Concentration (NSiteSpecies 1) := fun _ _ => 1
-    refine ⟨κ, X, fun i j _ => Fin.ext (by omega), fun _ _ => one_pos, fun _ => ?_,
+    refine ⟨κ, X, fun i j _ => Fin.ext (by omega), fun _ _ => one_pos, fun _ => ?_, fun _ => ?_,
       fun _ _ => by simp [X]⟩
-    apply nsite_isSteadyState_of_step_eqs <;> intro i <;> simp [κ, X] <;> norm_num
+    · apply nsite_isSteadyState_of_step_eqs <;> intro i <;> simp [κ, X] <;> norm_num
+    · intro v hv_stoich hJv
+      obtain ⟨hvE, hvF, hvS⟩ := stoichSubspace_preserves_totals hv_stoich
+      obtain ⟨hJX, hJY, hJI⟩ := jacobian_zero_implies_step_eqs κ (fun _ => 1) v hJv
+      have hX0 := hJX 0
+      have hY0 := hJY 0
+      have hI0 := hJI 0
+      simp only [κ] at hX0 hY0 hI0
+      norm_num at hX0 hY0 hI0
+      unfold totalE at hvE
+      unfold totalF at hvF
+      unfold totalS at hvS
+      simp only [Fin.sum_univ_one] at hvE hvF hvS
+      have hsum2 : (∑ k : Fin (1 + 1), v (.S k)) = v (.S 0) + v (.S 1) := Fin.sum_univ_two _
+      rw [hsum2] at hvS
+      have hvX0 : v (.X 0) = 0 := by linarith
+      have hvY0 : v (.Y 0) = 0 := by linarith
+      have hvE0 : v .E = 0 := by linarith
+      have hvF0 : v .F = 0 := by linarith
+      have hvS0 : v (.S 0) = 0 := by linarith
+      have hvS1 : v (.S 1) = 0 := by linarith
+      ext s
+      cases s with
+      | E => exact hvE0
+      | F => exact hvF0
+      | X i => fin_cases i; exact hvX0
+      | Y i => fin_cases i; exact hvY0
+      | S k => fin_cases k; exact hvS0; exact hvS1
   · have hn2 : 2 ≤ n := by omega
-    -- For each `m : Fin (2 * n - 1)`, pick the root `u m` in the `m`-th strictly ordered bracket:
-    -- * `m.1 < 2 * (n - 1)`: ordinary bracket `i = m.1 / 2`, `k_pos = (m.1 % 2 == 1)`
-    -- * `m.1 = 2 * (n - 1)`: final bracket `(1 - 2 * wBase, 1 - wBase / 2)`.
     have hex_u : ∀ m : Fin (2 * n - 1),
-        ∃ u : ℝ, 0 < u ∧ u < rVal n ∧ polyU n u = 0 ∧
+        ∃ u : ℝ, 0 < u ∧ u < rVal n ∧ polyU n u = 0 ∧ lambdaVal n u ≠ 0 ∧
           (if h : m.1 < 2 * (n - 1) then
             let c : ℤ := -4 * ((n : ℤ) - 1 - (m.1 / 2 : ℕ)) + (if m.1 % 2 = 1 then 1 else -1)
             (1 / 2 : ℝ) * qBase ^ c < u ∧ u < 2 * qBase ^ c
@@ -1519,15 +2864,16 @@ theorem nsite_exists_2n_sub_1_positiveSteadyStates (n : ℕ) (hn : 1 ≤ n) :
       by_cases hm : m.1 < 2 * (n - 1)
       · have hi : m.1 / 2 < n - 1 := by omega
         obtain ⟨u, hu, hu0, hur, hzu⟩ := ordinary_bracket_root hn2 hi (decide (m.1 % 2 = 1))
-        refine ⟨u, hu0, hur, hzu, ?_⟩
+        have hlam := ordinary_bracket_lambda_ne_zero hn2 hi (decide (m.1 % 2 = 1)) hu
+        refine ⟨u, hu0, hur, hzu, hlam, ?_⟩
         simp only [hm, dite_true]
         simpa [Bool.decide_eq_true] using hu
       · obtain ⟨u, hu, hu0, hur, hzu⟩ := final_bracket_root hn2
-        refine ⟨u, hu0, hur, hzu, ?_⟩
+        have hlam := final_bracket_lambda_ne_zero hn2 hu
+        refine ⟨u, hu0, hur, hzu, hlam, ?_⟩
         simp only [hm, dite_false]
         exact hu
-    choose u hu0 hur hzu hbr using hex_u
-    -- Show `u` is strictly increasing in `m` (hence injective!)
+    choose u hu0 hur hzu hlam hbr using hex_u
     have hu_strict : StrictMono u := by
       intro m₁ m₂ hlt
       have h1 := hbr m₁
@@ -1559,7 +2905,7 @@ theorem nsite_exists_2n_sub_1_positiveSteadyStates (n : ℕ) (hn : 1 ≤ n) :
         have hsep : (2 : ℝ) * qBase ^ (-3 : ℤ) < 1 - 2 * wBase := by
           norm_num [qBase, wBase]
         linarith [h1.2, h2.1]
-    refine ⟨dyadicRates hn2, fun m => stateOfU n (u m), ?_, ?_, ?_, ?_⟩
+    refine ⟨dyadicRates hn2, fun m => stateOfU n (u m), ?_, ?_, ?_, ?_, ?_⟩
     · intro m₁ m₂ heq
       dsimp only at heq
       have hrat : u m₁ = u m₂ := by
@@ -1567,6 +2913,7 @@ theorem nsite_exists_2n_sub_1_positiveSteadyStates (n : ℕ) (hn : 1 ≤ n) :
       exact hu_strict.injective hrat
     · intro m; exact stateOfU_positive hn2 (hu0 m) (hur m)
     · intro m; exact stateOfU_isSteadyState hn2 (hu0 m) (hur m)
+    · intro m; exact stateOfU_isNondegenerate hn2 (hu0 m) (hur m) (hzu m) (hlam m)
     · intro m₁ m₂
       obtain ⟨hE₁, hF₁, hS₁⟩ := stateOfU_totals hn2 (hu0 m₁) (hur m₁) (hzu m₁)
       obtain ⟨hE₂, hF₂, hS₂⟩ := stateOfU_totals hn2 (hu0 m₂) (hur m₂) (hzu m₂)
