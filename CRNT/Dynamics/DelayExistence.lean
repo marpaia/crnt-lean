@@ -147,8 +147,7 @@ theorem continuousOn_time_delayed (F : DelayField E) (x : E) (ψ : ℝ → E) {s
     (hψ : ContinuousOn ψ s) : ContinuousOn (fun t => F.f t x (ψ t)) s := by
   have h1 : Continuous (fun p : ℝ × (E × E) => F.f p.1 p.2.1 p.2.2) := F.cont
   have h2 : ContinuousOn (fun t : ℝ => (t, (x, ψ t))) s :=
-    (continuous_id.continuousOn.mono hψ).prodMk
-      ((continuous_const.continuousOn.mono hψ).prodMk hψ)
+    continuousOn_id.prodMk (continuousOn_const.prodMk hψ)
   have h3 : ContinuousOn (fun p : ℝ × (E × E) => F.f p.1 p.2.1 p.2.2) Set.univ := h1.continuousOn
   have h4 := h3.comp h2 (fun _ _ => Set.mem_univ _)
   simpa only [Function.comp_def] using h4

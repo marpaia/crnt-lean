@@ -106,8 +106,8 @@ theorem interopRev_stoichRank : interopRevData.toNetwork.stoichRank = 1 := by
       simp [Network.reactionVector, Reaction.vector, NetworkData.toNetwork,
         NetworkData.toComplex, interopRevData]
   have hsub : interopRevData.toNetwork.stoichSubspace
-      = Submodule.span ℝ {interopRevData.toNetwork.reactionVector
-          (⟨0, by simp [interopRevData]⟩ : interopRevData.toNetwork.R)} := by
+      = Submodule.span ℝ ({(interopRevData.toNetwork.reactionVector
+          (⟨0, by simp [interopRevData]⟩ : interopRevData.toNetwork.R))}) := by
     apply le_antisymm
     · apply Submodule.span_le.2
       rintro x ⟨r, rfl⟩
@@ -252,7 +252,10 @@ example {S : Type} [DecidableEq S] [Fintype S] (N : Network S) (hwr : N.WeaklyRe
   N.gac_of_deficiencyZero_decide hwr κ hδ hdec hx0
 
 -- The analysis tags the current contract version.
-example : interopRevData.analyze.version = 19 := by decide
+example : interopRevData.analyze.version = 20 := by decide
+example (d : NetworkData) (h : d.analyze.unconditionalWRPersistence = true) :
+    d.toNetwork.StructurallyPersistent :=
+  NetworkData.structurallyPersistent_of_unconditionalWRPersistence d h
 
 -- Single-linkage persistence and deficiency-one linkage conditions on the reversible pair `A ⇌ B`.
 -- The persistence flag equates to its two-field structural definition (the value's `decide` on weak
@@ -5134,3 +5137,90 @@ example {S : Type} [DecidableEq S] [Fintype S] {N : Network S} (run : N.DOARun)
     (hsrc : ∀ sh ∈ d.shelves, ∀ r ∈ sh, run.sp.shelf (N.sourceIdx r) = CRNT.Network.Shelf.middle) :
     N.HasMultistationarityCapacity :=
   CRNT.Network.doaRun_hasMultistationarityCapacity run d hsrc
+
+-- Perron–Frobenius for primitive nonnegative matrices (S23): positive eigenpair and algebraic simplicity.
+example {n : Type} [Fintype n] [DecidableEq n] [Nonempty n] {A : Matrix n n ℝ}
+    (hA : Matrix.IsPrimitive A) :
+    ∃ r : ℝ, 0 < r ∧ ∃ v : n → ℝ, (∀ i, 0 < v i) ∧ (∑ i, v i = 1) ∧ A.mulVec v = r • v ∧
+      Polynomial.rootMultiplicity r A.charpoly = 1 := by
+  obtain ⟨r, hr, v, hv, hsum, hAv⟩ := CRNT.Network.perronFrobenius_exists_pos_eigenvector hA
+  exact ⟨r, hr, v, hv, hsum, hAv, CRNT.Network.perronFrobenius_rootMultiplicity_eq_one hA hr hv hAv⟩
+
+-- Cascade interconnection concordance preservation (M12): catalytic cascade example.
+example : (CRNT.Examples.CascadeInterconnect.N₁.interconnect
+    CRNT.Examples.CascadeInterconnect.N₂).Concordant :=
+  CRNT.Examples.CascadeInterconnect.concordant_interconnect
+
+-- Partitioned MESSI and rational parametrization (S17): phosphorylation futile cycle.
+example (κ : Network.RateConstants CRNT.Examples.MESSIFutileCycle.N) :
+    CRNT.Examples.MESSIFutileCycle.N.HasToricSteadyStates κ :=
+  CRNT.Examples.MESSIFutileCycle.hasToricSteadyStates κ
+
+example : 3 ≤ Module.finrank ℝ CRNT.Examples.MESSIFutileCycle.N.conservationLawSpace :=
+  CRNT.Examples.MESSIFutileCycle.messi.numPartitions_le_finrank_conservationLawSpace
+
+-- General composable arbitrary-rank inheritance (M11): concrete Schlögl-type reversible pair
+-- `2X ⇌ 3X` (fully open) has nondegenerate multistationarity, and composing `addSpecies`
+-- followed by `splitIntermediate` preserves it.
+example :
+    let N := (CRNT.Network.revPair (![2] : Complex (Fin 1)) ![3]).fullyOpen
+    let N₁ := N.addSpecies (fun _ => 1) (fun _ => 1)
+    (N₁.splitIntermediate (Sum.inr 0)).HasMultistationarityCapacity := by
+  intro N N₁
+  have hbase : N.HasNondegenerateMultistationarity :=
+    (CRNT.Network.revPair_nondegMultistationary_iff (![2] : Complex (Fin 1)) ![3]).mpr
+      (Or.inl (by decide))
+  have hcls : N.HasNondegenerateMultistationarityClass :=
+    CRNT.Network.hasNondegenerateMultistationarityClass_iff.mpr hbase
+  have h1 : N₁.HasNondegenerateMultistationarityClass :=
+    CRNT.Network.nondegMultistationarity_inherited_addSpecies_general N _ _ hcls
+  exact CRNT.Network.multistationarityCapacity_inherited_splitIntermediate N₁ (Sum.inr 0) h1
+
+-- Shephard's zonotope volume formula in all dimensions (A3): Lebesgue volume of a scaled 2D
+-- zonotope equals its algebraic volume polynomial, and circuit Newton polytope volume ≤ |det E|.
+example (z : Fin 3 → Fin 2 → ℝ) (t : Fin 3 → ℝ) (ht : ∀ j, 0 ≤ t j) :
+    (CRNT.Geometry.zonotopeBody (List.ofFn fun j => t j • z j)).volumeI =
+      CRNT.MixedVolume.zonotopeVolumePolynomial z t :=
+  CRNT.Geometry.volumeI_scaledZonotopeBody_eq_zonotopeVolumePolynomial z t ht
+
+example (E : Matrix (Fin 2) (Fin 2) ℝ) :
+    (CRNT.MixedVolume.circuitNewtonPolytope E).volumeI ≤ |E.det| :=
+  CRNT.Geometry.volumeI_circuitNewtonPolytope_le_absDet E
+
+-- First-order unconditional non-explosion (P7): `X → Y` is first-order and non-explosive for all rates.
+example
+    (κ : Network.RateConstants
+      (⟨Fin 1, inferInstance, inferInstance,
+        fun _ => ⟨(![1, 0] : Complex (Fin 2)), ![0, 1]⟩⟩ : Network (Fin 2)))
+    {t : ℝ} (ht : 0 ≤ t) (n : Fin 2 → ℕ) :
+    HasSum
+      (fun m =>
+        (⟨Fin 1, inferInstance, inferInstance,
+          fun _ => ⟨(![1, 0] : Complex (Fin 2)), ![0, 1]⟩⟩ : Network (Fin 2)).transition κ t n m)
+      1 := by
+  refine CRNT.Network.hasSum_transition_one_of_firstOrder ?_ κ ht n
+  intro r
+  fin_cases r
+  right
+  refine ⟨0, rfl, fun s hs => ?_⟩
+  fin_cases s
+  · exact absurd rfl hs
+  · rfl
+
+-- Classical semilinear sets, output-stability semilinearity, and division CRN (C2).
+example : CRNT.Computation.StablyComputes (CRNT.Computation.divCRN 2) CRNT.Computation.divInit 1
+    (fun n => n / 2) :=
+  CRNT.Computation.divCRN_stablyComputes (by decide)
+
+example : CRNT.Computation.IsSemilinearFn (fun x : Fin 1 → ℕ => x 0 / 2) :=
+  CRNT.Computation.isSemilinearFn_div (by decide)
+
+example {S : Type} [DecidableEq S] [Fintype S] (N : Network S) (o : S) :
+    CRNT.Computation.SemilinearSet {c : CRNT.Computation.Config S | CRNT.Computation.OutputStable N o c} :=
+  CRNT.Computation.semilinearSet_outputStable N o
+
+example {S T : Type} {A : Set (S → ℕ)} {B : Set (T → ℕ)}
+    (hA : CRNT.Computation.SemilinearSet A) (hB : CRNT.Computation.SemilinearSet B) :
+    CRNT.Computation.SemilinearSet
+      {z : S ⊕ T → ℕ | (fun s => z (Sum.inl s)) ∈ A ∧ (fun t => z (Sum.inr t)) ∈ B} :=
+  hA.prod hB

@@ -176,10 +176,10 @@ theorem integral_quadG_trajAdj (N : Network S) (κ : RateConstants N) {x : ℝ �
         (Icc 0 T) := continuousOn_finsetSum _ fun k _ =>
       continuousOn_const.mul (N.continuousOn_trajCovDensity κ hxc A hT hA j k)
     exact hc.intervalIntegrable_of_Icc hT
-  rw [intervalIntegral.integral_finset_sum fun j _ => hint2 j]
+  rw [intervalIntegral.integral_finsetSum fun j _ => hint2 j]
   simp only [dotProduct, Matrix.mulVec, trajCov]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [intervalIntegral.integral_finset_sum fun k _ => hint j k, Finset.mul_sum]
+  rw [intervalIntegral.integral_finsetSum fun k _ => hint j k, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [intervalIntegral.integral_const_mul]
   ring

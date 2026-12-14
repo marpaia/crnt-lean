@@ -128,9 +128,9 @@ theorem contDiff_addSpeciesG (N : Network S) (κ : N.RateConstants) (a b : N.R �
       (N.extNet a b).massActionVectorField (extRates κ a b) p.2 := hF.comp contDiff_snd
   have hFn : ContDiff ℝ ⊤ fun p : ℝ × (Option S → ℝ) =>
       (N.extNet a b).massActionVectorField (extRates κ a b) p.2 none :=
-    (contDiff_apply ℝ ℝ none).comp hF2
+    (contDiff_apply ℝ (fun _ : Option S => ℝ) none).comp hF2
   have hzn : ContDiff ℝ ⊤ fun p : ℝ × (Option S → ℝ) => p.2 none :=
-    (contDiff_apply ℝ ℝ none).comp contDiff_snd
+    (contDiff_apply ℝ (fun _ : Option S => ℝ) none).comp contDiff_snd
   unfold addSpeciesG
   exact hF2.add ((((contDiff_fst.sub contDiff_const).mul hFn).add
     (contDiff_const.sub hzn)).smul contDiff_const)

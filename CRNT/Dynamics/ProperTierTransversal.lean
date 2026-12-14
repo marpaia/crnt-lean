@@ -209,7 +209,7 @@ theorem exists_unit_orthogonal_logDirection_of_not_transversal
     have hinnerlim : Tendsto
         (fun n => ∑ s : S, wn (φ n) s * N.reactionVector r s)
         atTop (𝓝 (∑ s : S, w s * N.reactionVector r s)) := by
-      exact tendsto_finset_sum _ fun s _ =>
+      exact tendsto_finsetSum _ fun s _ =>
         ((tendsto_pi_nhds.mp hlim) s).mul tendsto_const_nhds
     have hzlim : Tendsto (fun n => ∑ s : S, wn (φ n) s * N.reactionVector r s)
         atTop (𝓝 0) := by

@@ -126,7 +126,7 @@ omit [DecidableEq S] in
 theorem massActionMonomial_contDiff (y : Complex S) {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun x : Concentration S => y.massActionMonomial x) := by
   show ContDiff ℝ n (fun x : Concentration S => ∏ s', x s' ^ y s')
-  exact contDiff_prod fun s' _ => (contDiff_apply ℝ ℝ s').pow _
+  exact contDiff_prod fun s' _ => (contDiff_apply ℝ (fun _ : S => ℝ) s').pow _
 
 /-- The mass-action field at a fixed rate vector is `C^∞` in the concentrations. -/
 theorem massActionVectorFieldAtRate_contDiff (N : Network S) (ρ : N.R → ℝ)
@@ -299,7 +299,7 @@ theorem fderiv_reducedFieldJoint_inr (N : Network S) (x₀ : Concentration S) (�
     (N.reducedFieldJoint_contDiff x₀).contDiffAt
   have hJ : HasFDerivAt (N.reducedFieldJoint x₀)
       (fderiv ℝ (N.reducedFieldJoint x₀) (ρ, y)) (ρ, y) :=
-    (hcd.hasStrictFDerivAt one_ne_zero).hasFDerivAt
+    (hcd.differentiableAt one_ne_zero).hasFDerivAt
   have hι : HasFDerivAt (fun z : Fin N.stoichRank → ℝ => (ρ, z))
       (ContinuousLinearMap.inr ℝ (N.R → ℝ) (Fin N.stoichRank → ℝ)) y :=
     hasFDerivAt_prodMk_right ρ y

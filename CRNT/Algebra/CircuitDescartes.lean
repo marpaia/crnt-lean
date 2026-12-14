@@ -727,7 +727,7 @@ theorem card_zeros_expSum_le_aux : ∀ (n : ℕ) (l : List (ℝ × ℝ)), l.leng
     ∀ (Z : Finset ℝ), (∀ t ∈ Z, expSum l t = 0) → Z.card ≤ listSignVariations (l.map Prod.snd) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro l hlen hl hall hlne Z hZ
       cases l with
       | nil => exact absurd hlne (by simp)
@@ -800,8 +800,10 @@ theorem card_zeros_expSum_le_aux : ∀ (n : ℕ) (l : List (ℝ × ℝ)), l.leng
                     (expSum (shiftDownDeriv (q :: rest') p.1) t) t := by
                   intro t
                   exact (hasDerivAt_expSum_shiftDown (q :: rest') p.1 t).const_add p.2
+                have he : Continuous (expSum (shiftDown (q :: rest') p.1)) :=
+                  continuous_expSum (shiftDown (q :: rest') p.1)
                 have hcont : Continuous (fun s => p.2 + expSum (shiftDown (q :: rest') p.1) s) :=
-                  continuous_const.add (continuous_expSum _)
+                  continuous_const.add he
                 have hcont' : Continuous (fun s => expSum (shiftDownDeriv (q :: rest') p.1) s) :=
                   continuous_expSum _
                 have hzero : ∀ t ∈ Z, p.2 + expSum (shiftDown (q :: rest') p.1) t = 0 := by

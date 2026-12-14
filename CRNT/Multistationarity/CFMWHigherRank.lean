@@ -277,7 +277,7 @@ theorem classDegree_of_affineLinear_eq_sign_reducedDet
     simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
     constructor
     · rintro ⟨hzy, _⟩
-      exact Set.mem_singleton_iff.mpr (huniq y (Set.mem_preimage.mp hzy))
+      exact huniq y hzy
     · rintro rfl
       exact ⟨hzero, hynonneg⟩
   -- the finiteness of the zero set, for the singleton witness

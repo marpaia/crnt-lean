@@ -127,7 +127,7 @@ theorem TierScaleDecomposition.normalized_truncatedLogRatio_tendsto_firstGap
           simp [hzero, hji]
         · simpa [hji] using D.later_mul_div_earlier_tendsto_zero hij_lt
             (tierDirectionGap (D.direction j) y y')
-    have hall := tendsto_finset_sum A (fun j hj => hterms j hj)
+    have hall := tendsto_finsetSum A (fun j hj => hterms j hj)
     have hval : (∑ c ∈ A, if c = i then tierDirectionGap (D.direction i) y y' else 0)
         = tierDirectionGap (D.direction i) y y' := by
       rw [Finset.sum_ite_eq' A i (fun _ => tierDirectionGap (D.direction i) y y')]

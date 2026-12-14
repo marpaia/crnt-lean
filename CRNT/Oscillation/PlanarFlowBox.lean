@@ -100,7 +100,7 @@ theorem toMatrix_canonicalFlowBoxLinear (field : Phase2 → Phase2) (q : Phase2)
   fin_cases j <;> fin_cases i <;>
     simp [canonicalFlowBoxLinear, canonicalFlowBoxMatrix, quarterTurn,
       OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply,
-      EuclideanSpace.single_apply]
+      PiLp.single_apply]
 
 /-- Hence the linear-map determinant is the matrix determinant, so it is nonzero away from
 equilibria. -/

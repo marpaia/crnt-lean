@@ -797,7 +797,7 @@ theorem smoothWallList_eq_of_perm
   funext x
   apply Real.exp_injective
   rw [exp_smoothWallList_eq_sum La walls x, exp_smoothWallList_eq_sum Lb tail x]
-  exact list_perm_sum_eq (hperm.map fun Mb => Real.exp (wallBarrier Mb.1 Mb.2 x))
+  exact (hperm.map fun Mb : (E →L[ℝ] ℝ) × ℝ => Real.exp (wallBarrier Mb.1 Mb.2 x)).sum_eq
 
 /-- A chart-local dominant wall may occur anywhere in a finite smooth wall barrier. If a
 permutation moves it to the head and the remaining wall aggregate lies below it by a sufficient

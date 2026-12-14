@@ -151,11 +151,10 @@ theorem continuousOn_mmManifoldMap (rate : ℝ) (hrate : 0 < rate) {Km : ℝ} (V
   have : mmComplexEquil Km Vmax = fun s => Vmax * s / (Km + s) := rfl
   rw [this]
   apply ContinuousOn.div
-  · fun_prop
-  · fun_prop
+  · exact continuousOn_const.mul continuousOn_id
+  · exact continuousOn_const.add continuousOn_id
   · intro s hs
-    have : (0 : ℝ) ≤ s := hs
-    positivity
+    exact (add_pos_of_pos_of_nonneg hKm hs).ne'
 
 /-- **Substrate-dependent Michaelis–Menten reduction with a compact-time error bound.** Let `full`
 be a `K`-Lipschitz full mass-action field and `γ` an exact integral curve of `full`. Let `σ` be a

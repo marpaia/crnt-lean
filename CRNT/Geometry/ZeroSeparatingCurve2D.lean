@@ -143,7 +143,7 @@ theorem isClosed_polyRegion (faces : List (E × ℝ)) : IsClosed (polyRegion fac
   have : polyRegion faces = ⋂ f ∈ faces, dotHalfPlane f.1 f.2 := by
     ext p; simp [polyRegion, mem_dotHalfPlane]
   rw [this]
-  exact isClosed_biInter (fun f _ => isClosed_dotHalfPlane f.1 f.2)
+  exact isClosed_iInter fun f => isClosed_iInter fun _ => isClosed_dotHalfPlane f.1 f.2
 
 /-- **Separation of the polygonal region from the origin.** If some face `(n, a)` of the list has
 a unit normal and offset `a ≥ r > 0`, the whole region — being contained in that face's

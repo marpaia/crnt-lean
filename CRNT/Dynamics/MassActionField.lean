@@ -43,7 +43,7 @@ theorem massActionVectorField_contDiff (N : Network S) (κ : RateConstants N)
   show ContDiff ℝ n fun x : Concentration S => κ.k r * (N.reaction r).source.massActionMonomial x
   refine contDiff_const.mul ?_
   show ContDiff ℝ n fun x : Concentration S => ∏ s', x s' ^ (N.reaction r).source s'
-  exact contDiff_prod fun s' _ => (contDiff_apply ℝ ℝ s').pow _
+  exact contDiff_prod fun s' _ => (contDiff_apply ℝ (fun _ : S => ℝ) s').pow _
 
 /-- **The nonnegative orthant is non-attracting on its boundary faces.** At a nonnegative
 concentration with `x_s = 0`, the `s`-component of the vector field is nonnegative — the

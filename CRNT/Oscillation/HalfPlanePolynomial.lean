@@ -180,7 +180,7 @@ theorem coeffNonneg_of_roots_re_nonpos
     p.CoeffNonneg := by
   classical
   induction hdeg : p.natDegree using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
       by_cases hn : n = 0
       · have hp : p = 1 := by
           have hdp : p.natDegree = 0 := by simpa [hdeg] using hn

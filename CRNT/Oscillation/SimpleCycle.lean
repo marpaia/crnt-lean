@@ -1,3 +1,4 @@
+import Mathlib.Topology.Algebra.Order.ArchimedeanDiscrete
 import CRNT.Oscillation.Basic
 import Mathlib.Topology.Algebra.Order.Archimedean
 import Mathlib.GroupTheory.ArchimedeanDensely
@@ -146,12 +147,22 @@ theorem exists_leastPositivePeriod (P : PeriodicTrajectory field) :
     ∃ T : ℝ, 0 < T ∧ Function.Periodic P.orbit T ∧
       ∀ U : ℝ, 0 < U → Function.Periodic P.orbit U → T ≤ U := by
   let H : AddSubgroup ℝ := periodAddSubgroup P.orbit
-  rcases AddSubgroup.dense_or_cyclic H with hdense | ⟨a, ha⟩
+  rcases AddSubgroup.dense_or_isCyclic H with hdense | hcyc
   · have hconst : ∀ x y : ℝ, P.orbit x = P.orbit y :=
       constant_of_dense_periods P.continuous_orbit hdense
     obtain ⟨t, ht⟩ := P.nonconstant
     exact False.elim (ht (hconst t 0))
-  · have ha0 : a ≠ 0 := by
+  · obtain ⟨⟨a, ha_mem⟩, hgen⟩ := hcyc
+    have ha : H = AddSubgroup.zmultiples a := by
+      ext x
+      rw [AddSubgroup.mem_zmultiples_iff]
+      constructor
+      · intro hx
+        obtain ⟨n, hn⟩ := hgen ⟨x, hx⟩
+        exact ⟨n, congrArg Subtype.val hn⟩
+      · rintro ⟨n, rfl⟩
+        exact H.zsmul_mem ha_mem n
+    have ha0 : a ≠ 0 := by
       intro ha_zero
       subst a
       have hp : P.period ∈ H := by
@@ -159,11 +170,11 @@ theorem exists_leastPositivePeriod (P : PeriodicTrajectory field) :
         exact P.periodic
       rw [ha] at hp
       have hp0 : P.period = 0 := by
-        rwa [AddSubgroup.closure_singleton_zero, AddSubgroup.mem_bot] at hp
+        rwa [AddSubgroup.zmultiples_zero_eq_bot, AddSubgroup.mem_bot] at hp
       linarith [P.period_pos]
     have habs : 0 < |a| := abs_pos.mpr ha0
     have hleast0 :
-        IsLeast {y : ℝ | y ∈ AddSubgroup.closure {a} ∧ 0 < y} |a| :=
+        IsLeast {y : ℝ | y ∈ AddSubgroup.zmultiples a ∧ 0 < y} |a| :=
       (AddSubgroup.isLeast_of_closure_iff_eq_abs).2 ⟨rfl, habs⟩
     have habs_mem_H : |a| ∈ H := by
       rw [ha]

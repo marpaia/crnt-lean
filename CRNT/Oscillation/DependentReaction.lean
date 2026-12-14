@@ -113,7 +113,7 @@ theorem addedReactionFieldFamily_contDiff (N : Network S) (κ : N.RateConstants)
   have hmono : ContDiff ℝ n (fun p : ℝ × Concentration S => q.source.massActionMonomial p.2) := by
     show ContDiff ℝ n (fun p : ℝ × Concentration S => ∏ s, p.2 s ^ q.source s)
     exact contDiff_prod fun s _ =>
-      (((contDiff_apply ℝ ℝ s).comp contDiff_snd).pow _)
+      (((contDiff_apply ℝ (fun _ : S => ℝ) s).comp contDiff_snd).pow _)
   have hscalar : ContDiff ℝ n (fun p : ℝ × Concentration S =>
       p.1 * q.source.massActionMonomial p.2) :=
     contDiff_fst.mul hmono

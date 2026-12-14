@@ -57,8 +57,9 @@ noncomputable def lineField (N : Network S) (κ : RateConstants N) (x₀ v : Con
 theorem lineField_differentiable (N : Network S) (κ : RateConstants N) (x₀ v : Concentration S)
     (i₀ : S) : Differentiable ℝ (N.lineField κ x₀ v i₀) := by
   have hF := N.massActionVectorField_differentiable κ
+  have hsmul : Differentiable ℝ fun t : ℝ => t • v := differentiable_id.smul_const v
   have hline : Differentiable ℝ fun t : ℝ => x₀ + t • v :=
-    (differentiable_const _).add (differentiable_id.smul_const v)
+    (differentiable_const x₀).add hsmul
   have hcomp : Differentiable ℝ fun t : ℝ => N.massActionVectorField κ (x₀ + t • v) :=
     hF.comp hline
   exact (differentiable_pi.mp hcomp i₀).div_const _

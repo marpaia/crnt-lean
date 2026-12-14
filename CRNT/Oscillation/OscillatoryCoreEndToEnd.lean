@@ -206,17 +206,21 @@ theorem parameterRichOscillatoryCoreRealization_of_kernels
   · obtain ⟨C⟩ := hI
     let I := C.selection.toIndexed
     have hclass : I.IsOscillatoryCoreClassI := by
-      change Matrix.IsOscillatoryCoreClassI I.matrix
-      have hc : Matrix.IsOscillatoryCoreClassI C.selection.matrix := C.isClassI
-      simpa [I] using hc
+      unfold IndexedChildSelection.IsOscillatoryCoreClassI
+      have hc := C.isClassI
+      unfold ChildSelection.IsOscillatoryCoreClassI at hc
+      convert hc using 1
+      simp [I]
     let R := resolvedIndexedCoreOfClassI hP0 I hclass
     exact R.parameterRichOscillatoryCapacity hopen hDHopf F hpaths hnd x hx
   · obtain ⟨C⟩ := hII
     let I := C.selection.toIndexed
     have hclass : I.IsOscillatoryCoreClassII := by
-      change Matrix.IsOscillatoryCoreClassII I.matrix
-      have hc : Matrix.IsOscillatoryCoreClassII C.selection.matrix := C.isClassII
-      simpa [I] using hc
+      unfold IndexedChildSelection.IsOscillatoryCoreClassII
+      have hc := C.isClassII
+      unfold ChildSelection.IsOscillatoryCoreClassII at hc
+      convert hc using 1
+      simp [I]
     let R := resolvedIndexedCoreOfClassII hFFscale hStable I hclass
     exact R.parameterRichOscillatoryCapacity hopen hDHopf F hpaths hnd x hx
 

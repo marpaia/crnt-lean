@@ -1209,7 +1209,7 @@ theorem twoSpecies_endotacticStd_permanent_varK (N : Network S)
       · intro l₁ hl₁ l₂ hl₂ h12
         simp only [hc₂, Sum.elim_inr, neg_le_neg_iff]
         exact hbmono j (show (0:ℝ) < -l₂ by linarith [hl₂.2]) (show (0:ℝ) < -l₁ by linarith [hl₁.2])
-          (by linarith))
+          (neg_le_neg h12))
     Γ₂ hΓ₂d (fun τ hτ i => hvD (T₁ + τ) (by positivity) i) A hAcpt hΓ₂A
     ⟨0, le_rfl, fun τ hτ i => by
       have := hhi₂ τ hτ i

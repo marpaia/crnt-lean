@@ -65,12 +65,12 @@ theorem sum_invariant_mul_le (V f : α → ℝ) (hV : ∀ a, 0 ≤ V a) (hf : �
           (Icc 0 T) := by
         refine continuousOn_finsetSum _ fun a _ => continuousOn_const.mul ?_
         refine continuousOn_finsetSum _ fun b _ => ?_
-        exact ((J.continuousOn_Pmin a b).mono fun t ht => ht.1).mul continuousOn_const
+        exact ((J.continuousOn_Pmin a b).mono fun t (ht : t ∈ Icc 0 T) => ht.1).mul continuousOn_const
       set r := (1 - ∑ a ∈ G, π a) * C with hr
       have hha : ∀ a ∈ G, IntervalIntegrable (fun t => π a * ∑ b ∈ F, J.Pmin t a b * f b)
           volume 0 T := fun a _ =>
         (continuousOn_const.mul (continuousOn_finsetSum _ fun b _ =>
-          ((J.continuousOn_Pmin a b).mono fun t ht => ht.1).mul continuousOn_const)).intervalIntegrable_of_Icc
+          ((J.continuousOn_Pmin a b).mono fun t (ht : t ∈ Icc 0 T) => ht.1).mul continuousOn_const)).intervalIntegrable_of_Icc
           hT.le
       have hgi : IntervalIntegrable (fun t => ∑ a ∈ G, π a * ∑ b ∈ F, J.Pmin t a b * f b)
           volume 0 T := hcont.intervalIntegrable_of_Icc hT.le
@@ -81,7 +81,7 @@ theorem sum_invariant_mul_le (V f : α → ℝ) (hV : ∀ a, 0 ≤ V a) (hf : �
       have e1 : ∫ t in (0 : ℝ)..T, c₀ = T * c₀ := by simp
       have e2 : ∫ t in (0 : ℝ)..T, ((∑ a ∈ G, π a * ∑ b ∈ F, J.Pmin t a b * f b) + r) =
           (∑ a ∈ G, π a * ∫ t in (0 : ℝ)..T, ∑ b ∈ F, J.Pmin t a b * f b) + T * r := by
-        rw [intervalIntegral.integral_add hgi hri, intervalIntegral.integral_finset_sum hha]
+        rw [intervalIntegral.integral_add hgi hri, intervalIntegral.integral_finsetSum hha]
         simp [intervalIntegral.integral_const_mul]
       rw [e1, e2] at hint
       have hD : ∀ a ∈ G, π a * ∫ t in (0 : ℝ)..T, ∑ b ∈ F, J.Pmin t a b * f b ≤

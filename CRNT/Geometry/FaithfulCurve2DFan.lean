@@ -90,8 +90,8 @@ theorem mem_sectorCell {θ₁ θ₂ θ : ℝ} :
     · have := h (Or.inl rfl); rwa [inner_dir] at this
     · have := h (Or.inr rfl); rwa [inner_dir] at this
   · rintro ⟨h₁, h₂⟩ x (rfl | rfl)
-    · rwa [inner_dir]
-    · rwa [inner_dir]
+    · rw [inner_dir]; exact h₁
+    · rw [inner_dir]; exact h₂
 
 /-! ## Direction membership from angular closeness -/
 

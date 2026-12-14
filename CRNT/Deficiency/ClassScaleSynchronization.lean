@@ -256,8 +256,24 @@ theorem isMassActionSteadyState_iff_classScales_synchronized_of_coupling_one
         simpa using hcoupling0
       have hgsub : (⟨g, hg⟩ : N.deficiencySubspace) = 0 := hinj hcoupling0'
       exact hg0 (congrArg Subtype.val hgsub)
-    obtain ⟨t, ht⟩ := exists_smul_eq_of_finrank_eq_one hdim hd0
-      (⟨e, heker⟩ : LinearMap.ker N.linkageStoichSumMap)
+    have hex_smul : ∀ {E : Type} [AddCommGroup E] [Module ℝ E] (K : Submodule ℝ E),
+        Module.finrank ℝ K = 1 → ∀ (v w : K), v ≠ 0 → ∃ t : ℝ, t • v = w := by
+      intro E _ _ K hK v w hv0
+      obtain ⟨b⟩ := (finrank_eq_one_iff (ι := Unit)).mp hK
+      have hv : b.repr v () • b () = v := by
+        have h := b.sum_repr v; simp only [Fintype.univ_punit, Finset.sum_singleton] at h; exact h
+      have hw : b.repr w () • b () = w := by
+        have h := b.sum_repr w; simp only [Fintype.univ_punit, Finset.sum_singleton] at h; exact h
+      have hcv : b.repr v () ≠ 0 := by
+        intro hc; apply hv0; rw [← hv, hc, zero_smul]
+      refine ⟨b.repr w () / b.repr v (), ?_⟩
+      calc (b.repr w () / b.repr v ()) • v
+          = (b.repr w () / b.repr v ()) • (b.repr v () • b ()) := by rw [hv]
+        _ = (b.repr w () / b.repr v () * b.repr v ()) • b () := by rw [smul_smul]
+        _ = b.repr w () • b () := by rw [div_mul_cancel₀ _ hcv]
+        _ = w := hw
+    obtain ⟨t, ht⟩ := hex_smul (LinearMap.ker N.linkageStoichSumMap) hdim
+      ⟨d, hdker⟩ ⟨e, heker⟩ hd0
     have htfun : t • d = e := congrArg Subtype.val ht
     have hactive : ∀ q, d q ≠ 0 → (lambda q)⁻¹ = t := by
       intro q hdq

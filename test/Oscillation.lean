@@ -103,8 +103,8 @@ theorem irreversibleRankOne_stoichRank : irreversibleRankOneData.toNetwork.stoic
           (0 : Fin 2) = 1 from by decide] at h0
     norm_num at h0
   have hsub : irreversibleRankOneData.toNetwork.stoichSubspace
-      = Submodule.span ℝ {irreversibleRankOneData.toNetwork.reactionVector
-          (⟨0, by simp [irreversibleRankOneData]⟩ : irreversibleRankOneData.toNetwork.R)} := by
+      = Submodule.span ℝ ({(irreversibleRankOneData.toNetwork.reactionVector
+          (⟨0, by simp [irreversibleRankOneData]⟩ : irreversibleRankOneData.toNetwork.R))}) := by
     apply le_antisymm
     · apply Submodule.span_le.2
       rintro x ⟨r, rfl⟩

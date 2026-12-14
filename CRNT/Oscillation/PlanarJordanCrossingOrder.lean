@@ -40,14 +40,14 @@ structure StraightEdgeLocalSide
       (∀ x ∈ U, x ∈ J.interior ↔ 0 < sign * normalCoord x) ∧
       (∀ x ∈ U, x ∈ J.exterior ↔ sign * normalCoord x < 0)
 
-/-- Universal local-side corollary of Jordan separation for a straight boundary edge. -/
+/-- Universal local-side corollary of Jordan separation for a straight affine boundary edge
+`u ↦ q₀ + u • v` with nonzero orthogonal normal `w` (`⟪v, w⟫_ℝ = 0`). -/
 def BasicStraightEdgeJordanSideTarget : Prop :=
   ∀ (L : SimplePlanarLoop) (J : L.Separation)
-    (edgePoint : ℝ → Phase2) (a b : ℝ) (normalCoord : Phase2 → ℝ),
-    a ≠ b → Function.Injective edgePoint →
-    (∀ u ∈ Set.uIcc a b, edgePoint u ∈ L.trace) →
-    (∀ u, normalCoord (edgePoint u) = 0) →
-    Nonempty (StraightEdgeLocalSide L J edgePoint a b normalCoord)
+    (q₀ v w : Phase2) (a b : ℝ),
+    a ≠ b → v ≠ 0 → w ≠ 0 → ⟪v, w⟫_ℝ = 0 →
+    (∀ u ∈ Set.uIcc a b, q₀ + u • v ∈ L.trace) →
+    Nonempty (StraightEdgeLocalSide L J (fun u => q₀ + u • v) a b (fun x => ⟪x - q₀, w⟫_ℝ))
 
 /-- Two consecutive local return arcs sharing the middle return. -/
 structure LocalReturnTriple {field : Phase2 → Phase2}

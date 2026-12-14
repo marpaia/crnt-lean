@@ -80,8 +80,6 @@ theorem gershgorinColStabilityMarginQ_hurwitz [Nonempty S] (N : Network S) (κ :
       = (N.massActionJacobianQ (fun _ => 1) (fun _ => 1)).map (Rat.castHom ℝ) := by
     rw [N.massActionJacobianQ_map_eq (fun _ => 1) (fun _ => 1) κ (fun r => by rw [hk r]; norm_num)]
     congr 1
-    funext s
-    norm_num
   rw [hcast]
   apply hurwitz_of_strict_col_diag_dominance_real
   intro k

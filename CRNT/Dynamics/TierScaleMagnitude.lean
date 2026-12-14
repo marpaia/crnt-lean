@@ -56,7 +56,7 @@ theorem TierScaleDecomposition.laterGapSum_div_scale_tendsto_zero
       (fun n => ∑ j ∈ A,
         (D.scale j n * tierDirectionGap (D.direction j) y y') / D.scale i n)
       atTop (𝓝 0) := by
-    have hterms := tendsto_finset_sum A (fun j hj => by
+    have hterms := tendsto_finsetSum A (fun j hj => by
       have hij : i < j := by simpa [A] using (Finset.mem_filter.mp hj).2
       exact D.later_mul_div_earlier_tendsto_zero hij
         (tierDirectionGap (D.direction j) y y'))

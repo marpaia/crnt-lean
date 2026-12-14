@@ -118,7 +118,7 @@ theorem hasStrictFDerivAt_homotopyGraph (H : ℝ × E → E) {p : ℝ × E} (hH 
     HasStrictFDerivAt (homotopyGraph H)
       (homotopyGraphEquiv H hdet : (ℝ × E) →L[ℝ] (ℝ × E)) p := by
   rw [coe_homotopyGraphEquiv]
-  exact hasStrictFDerivAt_fst.prodMk (hH.hasStrictFDerivAt (by norm_num))
+  exact hasStrictFDerivAt_fst.prodMk (hH.hasStrictFDerivAt (hH.differentiableAt one_ne_zero).hasFDerivAt one_ne_zero)
 
 /-- A real-valued function that is continuous and nonzero at a point has locally constant sign. -/
 theorem eventually_sign_eq_of_continuousAt {X : Type*} [TopologicalSpace X] {d : X → ℝ} {q₀ : X}

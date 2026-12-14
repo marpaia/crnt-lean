@@ -132,7 +132,8 @@ theorem det_mul_eq_sum_powersetCard (A : Matrix (Fin m) (Fin n) R)
         (B.submatrix (S.1.orderEmbOfFin (Finset.mem_powersetCard.mp S.2).2) id).det := by
   have leibniz : (A * B).det = ∑ p : Fin m → Fin n, ∑ σ : Perm (Fin m),
       ε σ * ∏ i, A (σ i) (p i) * B (p i) i := by
-    simp only [det_apply', mul_apply, prod_univ_sum, mul_sum, Fintype.piFinset_univ]
+    rw [det_apply']
+    simp only [Matrix.mul_apply, Fintype.prod_sum, Finset.mul_sum]
     rw [Finset.sum_comm]
   rw [leibniz]
   -- Restrict the sum over all `p` to injective `p`.

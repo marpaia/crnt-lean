@@ -966,7 +966,7 @@ theorem tropicalLeadingField_contDiff (N : Network S) (κ : RateConstants N) (a 
       funext y
       simp only [Complex.massActionMonomial]
     rw [hfun]
-    exact contDiff_prod fun s' _ => (contDiff_apply ℝ ℝ s').pow _
+    exact contDiff_prod fun s' _ => (contDiff_apply ℝ (fun _ : S => ℝ) s').pow _
   unfold tropicalLeadingTerm
   exact (contDiff_const.mul hmono).mul contDiff_const
 
@@ -984,7 +984,7 @@ theorem embedConcentration_contDiff :
         rfl
       rw [h1]
       have hfst : ContDiff ℝ 1 (Prod.fst : (X → ℝ) × (E → ℝ) → (X → ℝ)) := contDiff_fst
-      have hproj : ContDiff ℝ 1 (fun f : X → ℝ => f a) := contDiff_apply ℝ ℝ a
+      have hproj : ContDiff ℝ 1 (fun f : X → ℝ => f a) := contDiff_apply ℝ (fun _ : X => ℝ) a
       exact hproj.comp hfst
   | inr b =>
       have h1 : (fun p : (X → ℝ) × (E → ℝ) => embedConcentration p.1 p.2 (Sum.inr b))
@@ -993,7 +993,7 @@ theorem embedConcentration_contDiff :
         rfl
       rw [h1]
       have hsnd : ContDiff ℝ 1 (Prod.snd : (X → ℝ) × (E → ℝ) → (E → ℝ)) := contDiff_snd
-      have hproj : ContDiff ℝ 1 (fun f : E → ℝ => f b) := contDiff_apply ℝ ℝ b
+      have hproj : ContDiff ℝ 1 (fun f : E → ℝ => f b) := contDiff_apply ℝ (fun _ : E => ℝ) b
       exact hproj.comp hsnd
 
 /-- **The tropical fast field is `C¹` in the slow–fast variables.** -/

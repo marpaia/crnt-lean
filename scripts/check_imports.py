@@ -54,9 +54,15 @@ def main() -> int:
     known = modules()
     missing: dict[str, list[str]] = {}
     for base, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in {".git", ".lake", "build"}]
+        dirs[:] = [
+            d
+            for d in dirs
+            if d not in {".git", ".lake", "build", ".campaign", ".claude", "Scratch", "ProofProgress"}
+        ]
         for f in files:
             if not f.endswith(".lean"):
+                continue
+            if base == ROOT and (f.startswith("Scratch") or f.startswith("Check")):
                 continue
             path = os.path.relpath(os.path.join(base, f), ROOT)
             with open(os.path.join(ROOT, path), encoding="utf-8", errors="replace") as fh:

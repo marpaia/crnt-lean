@@ -37,7 +37,7 @@ theorem continuousOn_affineLogObstruction
   have hlog := continuousOn_log_positiveAffineKineticSection b z hpos
   have hlogc := continuousOn_pi.mp hlog
   unfold affineLogObstruction
-  apply continuousOn_finset_sum
+  apply continuousOn_finsetSum
   intro c _
   exact continuousOn_const.mul (hlogc c)
 

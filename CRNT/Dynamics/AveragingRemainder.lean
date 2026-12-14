@@ -617,10 +617,31 @@ theorem integral_re_conj_mul_cubicTaylorPoly (T : CubicTaylorData) (R : ℝ) :
     simp only [Complex.add_re]
     rw [re_cubic_constant]
   rw [intervalIntegral.integral_congr (fun θ _ => hre θ)]
-  rw [integral_add' _ _ (by fun_prop) (by fun_prop), integral_add' _ _ (by fun_prop) (by fun_prop),
-    integral_add' _ _ (by fun_prop) (by fun_prop), integral_add' _ _ (by fun_prop) (by fun_prop),
-    integral_add' _ _ (by fun_prop) (by fun_prop), integral_add' _ _ (by fun_prop) (by fun_prop),
-    integral_add' _ _ (by fun_prop) (by fun_prop)]
+  have hc : ∀ (c : ℂ) (k : ℤ), Continuous (fun θ : ℝ => Complex.re (c * Complex.exp (k * Complex.I * θ))) :=
+    fun c k => Complex.continuous_re.comp
+      (continuous_const.mul (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)))
+  have hc0 : Continuous (fun _ : ℝ => T.lam.re * (R ^ 2)) := continuous_const
+  have hc1 : Continuous (fun _ : ℝ => T.c21.re * (R ^ 4)) := continuous_const
+  have h1 := hc (T.q20 * (R ^ 3 : ℂ)) (1 : ℤ)
+  have h2 := hc (T.q11 * (R ^ 3 : ℂ)) (-1 : ℤ)
+  have h3 := hc (T.q02 * (R ^ 3 : ℂ)) (-3 : ℤ)
+  have h4 := hc (T.c30 * (R ^ 4 : ℂ)) (2 : ℤ)
+  have h5 := hc (T.c12 * (R ^ 4 : ℂ)) (-2 : ℤ)
+  have h6 := hc (T.c03 * (R ^ 4 : ℂ)) (-4 : ℤ)
+  have hi : ∀ {f g : ℝ → ℝ}, Continuous f → Continuous g → Continuous (fun x => f x + g x) :=
+    fun hf hg => hf.add hg
+  rw [intervalIntegral.integral_add ((hi hc0 hc1).intervalIntegrable _ _)
+      ((hi h1 (hi h2 (hi h3 (hi h4 (hi h5 h6))))).intervalIntegrable _ _),
+    intervalIntegral.integral_add (hc0.intervalIntegrable _ _) (hc1.intervalIntegrable _ _),
+    intervalIntegral.integral_add (h1.intervalIntegrable _ _)
+      ((hi h2 (hi h3 (hi h4 (hi h5 h6)))).intervalIntegrable _ _),
+    intervalIntegral.integral_add (h2.intervalIntegrable _ _)
+      ((hi h3 (hi h4 (hi h5 h6))).intervalIntegrable _ _),
+    intervalIntegral.integral_add (h3.intervalIntegrable _ _)
+      ((hi h4 (hi h5 h6)).intervalIntegrable _ _),
+    intervalIntegral.integral_add (h4.intervalIntegrable _ _)
+      ((hi h5 h6).intervalIntegrable _ _),
+    intervalIntegral.integral_add (h5.intervalIntegrable _ _) (h6.intervalIntegrable _ _)]
   rw [integral_re_exp_coeff T.q20 R 3 1 (by norm_num), integral_re_exp_coeff T.q11 R 3 (-1) (by norm_num),
     integral_re_exp_coeff T.q02 R 3 (-3) (by norm_num), integral_re_exp_coeff T.c30 R 4 2 (by norm_num),
     integral_re_exp_coeff T.c12 R 4 (-2) (by norm_num),
@@ -686,7 +707,22 @@ theorem radialDrift_remainder {F : ℂ → ℂ} {T : CubicTaylorData} {C : ℝ}
       = 2 * Real.pi * (T.lam.re * (R ^ 2) + T.c21.re * (R ^ 4))
         + ∫ θ in (0:ℝ)..(2 * Real.pi), Complex.re (star (R * Complex.exp (Complex.I * θ)) * remainder F T (R * Complex.exp (Complex.I * θ))) := by
       rw [intervalIntegral.integral_congr (fun θ _ => hsplit θ)]
-      rw [integral_add' _ _ (by fun_prop) (by fun_prop)]
+      have hcirc : Continuous (fun θ : ℝ => (R : ℂ) * Complex.exp (Complex.I * θ)) :=
+        continuous_const.mul (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal))
+      have hmono : ∀ (c : ℂ) (a b : ℕ), Continuous (monomial c a b) := fun c a b => by
+        unfold monomial
+        exact (continuous_const.mul (continuous_id.pow a)).mul (continuous_star.pow b)
+      have hpoly : Continuous (cubicTaylorPoly T) := by
+        unfold cubicTaylorPoly
+        exact (((((((hmono T.lam 1 0).add (hmono T.q20 2 0)).add (hmono T.q11 1 1)).add
+          (hmono T.q02 0 2)).add (hmono T.c30 3 0)).add (hmono T.c21 2 1)).add
+          (hmono T.c12 1 2)).add (hmono T.c03 0 3)
+      have hrem : Continuous (remainder F T) := hcont.sub hpoly
+      have hcPoly : Continuous (fun θ : ℝ => Complex.re (star (R * Complex.exp (Complex.I * θ)) * cubicTaylorPoly T (R * Complex.exp (Complex.I * θ)))) :=
+        Complex.continuous_re.comp ((continuous_star.comp hcirc).mul (hpoly.comp hcirc))
+      have hcRem : Continuous (fun θ : ℝ => Complex.re (star (R * Complex.exp (Complex.I * θ)) * remainder F T (R * Complex.exp (Complex.I * θ)))) :=
+        Complex.continuous_re.comp ((continuous_star.comp hcirc).mul (hrem.comp hcirc))
+      rw [integral_add' _ _ hcPoly hcRem]
       rw [integral_re_conj_mul_cubicTaylorPoly T R]
     have hbound : ‖∫ θ in (0:ℝ)..(2 * Real.pi), Complex.re (star (R * Complex.exp (Complex.I * θ)) * remainder F T (R * Complex.exp (Complex.I * θ)))‖
         ≤ ∫ θ in (0:ℝ)..(2 * Real.pi), C * R ^ 5 := by

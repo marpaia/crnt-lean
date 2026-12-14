@@ -179,7 +179,7 @@ theorem hopfLimitCycle_periodic {Rstar : ℝ} (θ₀ : ℝ) (hΩ : H.cycleFreq R
     Function.Periodic (H.hopfLimitCycle Rstar θ₀) (2 * Real.pi / H.cycleFreq Rstar) := by
   intro t
   rw [hopfLimitCycle_apply, hopfLimitCycle_apply]
-  congr 1
+  apply congrArg ((Rstar : ℂ) * ·)
   -- The exponent at `t + T` exceeds the one at `t` by exactly `2π i`.
   have hcast : (H.cycleFreq Rstar : ℂ) ≠ 0 := by exact_mod_cast hΩ
   have hexp : Complex.I * ((θ₀ : ℂ)

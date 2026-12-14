@@ -178,15 +178,20 @@ def IndexedChildSelection.HasStrongDHopfWitness
     (C : N.IndexedChildSelection I) : Prop :=
   Nonempty (Matrix.StrongDHopfWitness C.matrix)
 
+set_option maxHeartbeats 800000 in
 /-- A class-I child selection becomes a D-Hopf witness through the exact matrix theorem above. -/
 theorem ChildSelection.strongDHopf_of_classI
     {N : Network S} {C : N.ChildSelection}
     (hP0 : Matrix.NotPMinusZeroImpliesUnstableScalingTarget.{0})
     (hC : C.IsOscillatoryCoreClassI) (hdet : C.matrix.det ≠ 0) :
     C.HasStrongDHopfWitness := by
-  change Matrix.IsOscillatoryCoreClassI C.matrix at hC
-  exact ⟨Matrix.IsOscillatoryCoreClassI.strongDHopf hP0 hC hdet⟩
+  unfold ChildSelection.HasStrongDHopfWitness
+  have hC' : Matrix.IsOscillatoryCoreClassI C.matrix := by
+    unfold ChildSelection.IsOscillatoryCoreClassI at hC
+    convert hC
+  exact ⟨Matrix.IsOscillatoryCoreClassI.strongDHopf hP0 hC' hdet⟩
 
+set_option maxHeartbeats 800000 in
 /-- Fisher--Fuller class-II child selections become D-Hopf witnesses analogously. -/
 theorem ChildSelection.strongDHopf_of_classII_fisherFuller
     {N : Network S} {C : N.ChildSelection}
@@ -194,9 +199,12 @@ theorem ChildSelection.strongDHopf_of_classII_fisherFuller
     (hC : C.IsOscillatoryCoreClassII)
     (hFF : C.matrix.IsFisherFullerPMinusMatrix) (hdet : C.matrix.det ≠ 0) :
     C.HasStrongDHopfWitness := by
-  change Matrix.IsOscillatoryCoreClassII C.matrix at hC
+  unfold ChildSelection.HasStrongDHopfWitness
+  have hC' : Matrix.IsOscillatoryCoreClassII C.matrix := by
+    unfold ChildSelection.IsOscillatoryCoreClassII at hC
+    convert hC
   exact ⟨Matrix.IsOscillatoryCoreClassII.strongDHopf_of_fisherFuller
-    hFFscale hC hFF hdet⟩
+    hFFscale hC' hFF hdet⟩
 
 end Network
 end CRNT
@@ -228,22 +236,30 @@ namespace CRNT.Network
 
 variable {S : Type} [DecidableEq S] [Fintype S]
 
+set_option maxHeartbeats 800000 in
 /-- Closed class-I child-selection conversion with no manually supplied determinant fact. -/
 theorem ChildSelection.strongDHopf_of_classI_closed
     {N : Network S} {C : N.ChildSelection}
     (hP0 : Matrix.NotPMinusZeroImpliesUnstableScalingTarget.{0})
     (hC : C.IsOscillatoryCoreClassI) : C.HasStrongDHopfWitness := by
-  change Matrix.IsOscillatoryCoreClassI C.matrix at hC
-  exact ⟨Matrix.IsOscillatoryCoreClassI.strongDHopf_closed hP0 hC⟩
+  unfold ChildSelection.HasStrongDHopfWitness
+  have hC' : Matrix.IsOscillatoryCoreClassI C.matrix := by
+    unfold ChildSelection.IsOscillatoryCoreClassI at hC
+    convert hC
+  exact ⟨Matrix.IsOscillatoryCoreClassI.strongDHopf_closed hP0 hC'⟩
 
+set_option maxHeartbeats 800000 in
 /-- Closed Fisher--Fuller class-II conversion. -/
 theorem ChildSelection.strongDHopf_of_classII_fisherFuller_closed
     {N : Network S} {C : N.ChildSelection}
     (hFFscale : Matrix.FisherFullerStabilizingScalingTarget.{0})
     (hC : C.IsOscillatoryCoreClassII)
     (hFF : C.matrix.IsFisherFullerPMinusMatrix) : C.HasStrongDHopfWitness := by
-  change Matrix.IsOscillatoryCoreClassII C.matrix at hC
+  unfold ChildSelection.HasStrongDHopfWitness
+  have hC' : Matrix.IsOscillatoryCoreClassII C.matrix := by
+    unfold ChildSelection.IsOscillatoryCoreClassII at hC
+    convert hC
   exact ⟨Matrix.IsOscillatoryCoreClassII.strongDHopf_of_fisherFuller_closed
-    hFFscale hC hFF⟩
+    hFFscale hC' hFF⟩
 
 end CRNT.Network

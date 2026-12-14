@@ -690,7 +690,7 @@ noncomputable def hopfData : MassActionHopfTaylorData N κ xst μ₀ where
 
 /-- Calibrated mass-action data and the associated cubic truncated-normal-form
 periodic branch. No solution of the original mass-action ODE is asserted here. -/
-def branch : Set ℝ := Set.Ioi 1 ∩ Set.Ioo 1 (6 / 5)
+noncomputable def branch : Set ℝ := Set.Ioi 1 ∩ Set.Ioo 1 (6 / 5)
 
 /-- **The crossing is a limit point of the branch.** -/
 theorem branch_closure : 1 ∈ closure branch := by

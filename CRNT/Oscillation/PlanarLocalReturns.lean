@@ -26,7 +26,7 @@ namespace Planar
 open Set Filter Topology
 
 /-- Closed scalar window on the canonical section. -/
-def localCanonicalSection (field : Phase2 → Phase2) (q : Phase2) (rho : ℝ) : Set Phase2 :=
+noncomputable def localCanonicalSection (field : Phase2 → Phase2) (q : Phase2) (rho : ℝ) : Set Phase2 :=
   canonicalSectionPoint field q '' Set.Icc (-rho) rho
 
 /-- A canonical section hit whose scalar lies in the chosen closed local window. -/

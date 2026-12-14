@@ -416,11 +416,14 @@ theorem pathD_continuousOn : ∀ {d : ℕ} (t : BTree d) (P : List ℕ),
   | _, .node _ _ _ _ _, [] => by simp only [pathD]; exact continuousOn_const
   | _, .node n β lo hi sub, i :: rest => by
     simp only [pathD]
-    refine ContinuousOn.add ?_ (pathD_continuousOn (sub i) rest)
-    simp only [colD]
-    refine ContinuousOn.neg (continuousOn_finset_sum _ fun i' _ => ?_)
-    exact continuousOn_const.mul
-      (ContinuousOn.rpow_const continuousOn_id fun x hx => Or.inl (ne_of_gt hx))
+    have hcol : ContinuousOn (fun s => colD s β hi i) (Set.Ioi 0) := by
+      have hsum : ContinuousOn
+          (fun s => ∑ i' ∈ Finset.range i, (β (i' + 1) - β i') * s ^ hi i') (Set.Ioi 0) :=
+        continuousOn_finsetSum _ fun i' _ =>
+          continuousOn_const.mul
+            (ContinuousOn.rpow_const continuousOn_id fun x hx => Or.inl (ne_of_gt hx))
+      exact hsum.neg
+    exact hcol.add (pathD_continuousOn (sub i) rest)
 
 theorem facetB_monotoneOn (H : Finset (Fin n → ℝ)) (m : ℕ) (P : List ℕ)
     (hP : IsPath (pk H m).t P) : MonotoneOn (fun ε => facetB H ε m P) (Set.Ioi 0) := by
@@ -721,6 +724,265 @@ theorem exists_zsh (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
   obtain ⟨ι, hF, hN, a, h⟩ := exists_zsh_uniform hn H hsym
   obtain ⟨b, R', η, h1, h2, h3, h4, -, h5⟩ := h δ M hM x₀ hx₀
   exact ⟨ι, hF, hN, a, b, R', η, h1, h2, h3, h4, h5⟩
+
+/-- **Polynomial-scale zero-separating family.** There is a fixed exponent `C₁ > 0` depending only
+on `H` and `n` such that for any slack `δ` and all sufficiently large `Λ ≥ Λ₀`, the scale
+`ε = Λ ^ (-C₁)` makes the zero-separating region valid in the box `x ≤ 2 * Λ`.  Its floor is
+therefore `ε ^ eexp H 0 = Λ ^ (-C₁ * eexp H 0)`, a fixed negative power of `Λ`. -/
+theorem exists_zsh_poly (hn : 1 ≤ n) (H : Finset (Fin n → ℝ))
+    (hsym : ∀ h ∈ H, ∀ ρ : Equiv.Perm (Fin n), h ∘ ρ ∈ H) :
+    ∃ (ι : Type) (_ : Fintype ι) (_ : Nonempty ι) (a : ι → Fin n → ℝ)
+      (bf : ℝ → ι → ℝ) (C₁ : ℝ),
+      0 < C₁ ∧
+      ∀ (δ : ℝ), ∃ Λ₀ : ℝ, 1 ≤ Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ →
+        let ε := Λ ^ (-C₁)
+        0 < ε ∧ ε < 1 ∧
+        (∀ μ : ℝ, 0 < μ → (∀ m, m < n → ε ^ eexp H m < μ / 2) →
+          ∀ x₀ : Fin n → ℝ, (∀ q, μ ≤ x₀ q) → ∀ i, bf ε i ≤ fdot (a i) x₀) ∧
+        (∀ x, (∀ i, bf ε i ≤ fdot (a i) x) → ∀ q, ε ^ eexp H 0 ≤ x q) ∧
+        (∀ x, (∀ i, bf ε i - ε ^ eexp H 0 / 2 ≤ fdot (a i) x) → ∀ q, ε ^ eexp H 0 / 2 ≤ x q) ∧
+        (∀ σ, 0 ≤ σ → σ ≤ ε ^ eexp H 0 / 2 → ∀ x : Fin n → ℝ, (∀ q, 0 < x q) →
+          (∀ q, x q ≤ 2 * Λ) →
+          (∀ i, bf ε i - σ ≤ fdot (a i) x) → ∀ i, fdot (a i) x = bf ε i - σ →
+          ∀ h ∈ H, fdot (a i) h < 0 → δ ≤ ∑ q, h q * log (x q)) := by
+  let ι := Σ m : Fin n, Fin (paths (pk H m).t).length × Equiv.Perm (Fin n)
+  let Pof : ι → List ℕ := fun i => (paths (pk H i.1).t).get i.2.1
+  let a : ι → Fin n → ℝ := fun i => facetN H i.1 (Pof i) ∘ i.2.2
+  have hPof : ∀ i : ι, IsPath (pk H i.1).t (Pof i) := fun i =>
+    (mem_paths_iff _ _).mp (List.get_mem _ _)
+  have hidx : ∀ (m : Fin n) (P : List ℕ), IsPath (pk H m).t P →
+      ∃ k : Fin (paths (pk H m).t).length, (paths (pk H m).t).get k = P := fun m P hP =>
+    List.mem_iff_get.mp ((mem_paths_iff _ _).mpr hP)
+  have hadot : ∀ (i : ι) (x : Fin n → ℝ),
+      fdot (a i) x = fdot (facetN H i.1 (Pof i)) (x ∘ i.2.2.symm) := by
+    intro i x; rw [fdot_comp_perm]; simp [a]
+  have hlevel0 : ∀ t : BTree 0, paths t = [[]] := fun t => by rw [btree_zero_eq_leaf t]; rfl
+  have hnon : Nonempty ι := ⟨⟨⟨0, hn⟩, ⟨0, by rw [hlevel0]; simp⟩, 1⟩⟩
+  set C₁ : ℝ := (∑ m ∈ range n, 1 / eexp H (m + 1)) + 1 with hC₁def
+  have hC₁pos : 0 < C₁ := by
+    have : 0 ≤ ∑ m ∈ range n, 1 / eexp H (m + 1) :=
+      sum_nonneg fun m _ => div_nonneg zero_le_one (eexp_pos H (m + 1)).le
+    linarith
+  refine ⟨ι, inferInstance, hnon, a, fun ε i => facetB H ε i.1 (Pof i), C₁, hC₁pos, fun δ => ?_⟩
+  have htend : Tendsto (fun Λ : ℝ => Λ ^ (-C₁)) atTop (𝓝[>] (0 : ℝ)) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (tendsto_rpow_neg_atTop hC₁pos) ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with Λ hΛ
+    exact rpow_pos_of_pos hΛ _
+  have hev_eps : ∀ᶠ Λ in atTop,
+      let ε := Λ ^ (-C₁)
+      ε < 1 ∧ log 2 + δ / (pk H (n - 1)).κ ≤ -log ε ∧
+      ∀ m ∈ range n, ε ^ eexp H m < (pk H m).s₀ ∧
+        ε ^ eexp H m < 1 / (2 : ℝ) ^ (Pr H m + 2) ∧
+        (m + 1 < n → ε ^ (eexp H m - eexp H (m + 1)) < 1 / (8 * ((m : ℝ) + 1))) := by
+    have hsmall_eps : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+        ε < 1 ∧ log 2 + δ / (pk H (n - 1)).κ ≤ -log ε ∧
+        ∀ m ∈ range n, ε ^ eexp H m < (pk H m).s₀ ∧
+          ε ^ eexp H m < 1 / (2 : ℝ) ^ (Pr H m + 2) ∧
+          (m + 1 < n → ε ^ (eexp H m - eexp H (m + 1)) < 1 / (8 * ((m : ℝ) + 1))) := by
+      have h1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε < 1 := by
+        filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with ε hε using hε.2
+      refine h1.and ((eventually_neglog_ge _).and ?_)
+      rw [Filter.eventually_all_finset]
+      intro m _
+      refine (eventually_small (eexp_pos H m) (pk H m).hs₀).and ?_
+      refine (eventually_small (eexp_pos H m) (by positivity)).and ?_
+      by_cases hm1 : m + 1 < n
+      · exact (eventually_small (by linarith [eexp_succ_lt H m]) (by positivity)).mono
+          fun ε hε _ => hε
+      · exact Filter.Eventually.of_forall fun ε h => absurd h hm1
+    exact htend.eventually hsmall_eps
+  have hev_log : ∀ᶠ Λ in atTop, (1 : ℝ) ≤ Λ ∧
+      ∀ m ∈ range n,
+        (δ + (pk H m).κ * log 2 + hmaxH H * (log 4 + log (2 * Λ))) /
+          ((hmaxH H + 1) * eexp H (m + 1)) ≤ -log (Λ ^ (-C₁)) := by
+    refine (eventually_ge_atTop (1 : ℝ)).and ?_
+    rw [Filter.eventually_all_finset]
+    intro m hm
+    set denom : ℝ := (hmaxH H + 1) * eexp H (m + 1) with hdenom
+    have hdenom_pos : 0 < denom := by
+      have := hmaxH_nonneg H; have := eexp_pos H (m + 1); positivity
+    set Kconst : ℝ := (δ + (pk H m).κ * log 2 + hmaxH H * (log 4 + log 2)) / denom with hKc
+    have hlog_ge : ∀ᶠ Λ in atTop, max 1 (exp Kconst) ≤ Λ := eventually_ge_atTop _
+    filter_upwards [hlog_ge] with Λ hΛ
+    have hΛ1 : (1 : ℝ) ≤ Λ := le_trans (le_max_left _ _) hΛ
+    have hΛ0 : (0 : ℝ) < Λ := by linarith
+    have hlogΛ_nonneg : 0 ≤ log Λ := log_nonneg hΛ1
+    have hlogΛ_ge : Kconst ≤ log Λ := by
+      have h1 : exp Kconst ≤ Λ := le_trans (le_max_right _ _) hΛ
+      have h2 := log_le_log (exp_pos Kconst) h1
+      rwa [log_exp] at h2
+    have hneglog : -log (Λ ^ (-C₁)) = C₁ * log Λ := by
+      rw [log_rpow hΛ0]; ring
+    rw [hneglog, log_mul (by norm_num) hΛ0.ne']
+    have hratio : hmaxH H / denom ≤ C₁ - 1 := by
+      have h1 : hmaxH H / denom ≤ 1 / eexp H (m + 1) := by
+        rw [hdenom, div_le_div_iff₀ hdenom_pos (eexp_pos H (m + 1))]
+        have := eexp_pos H (m + 1)
+        nlinarith
+      have h2 : 1 / eexp H (m + 1) ≤ ∑ m' ∈ range n, 1 / eexp H (m' + 1) :=
+        single_le_sum (f := fun m' => 1 / eexp H (m' + 1))
+          (fun m' _ => div_nonneg zero_le_one (eexp_pos H (m' + 1)).le) hm
+      linarith [hC₁def]
+    have hsplit : (δ + (pk H m).κ * log 2 + hmaxH H * (log 4 + (log 2 + log Λ))) / denom =
+        Kconst + (hmaxH H / denom) * log Λ := by
+      rw [hKc]; ring
+    rw [hsplit]
+    have hmul : (hmaxH H / denom) * log Λ ≤ (C₁ - 1) * log Λ :=
+      mul_le_mul_of_nonneg_right hratio hlogΛ_nonneg
+    linarith
+  obtain ⟨Λ₀, hΛ₀⟩ := (Filter.eventually_atTop.mp (hev_eps.and hev_log))
+  refine ⟨max Λ₀ 1, le_max_right _ _, fun Λ hΛ => ?_⟩
+  have hΛ_ge : Λ₀ ≤ Λ := le_trans (le_max_left _ _) hΛ
+  have hΛ1 : (1 : ℝ) ≤ Λ := le_trans (le_max_right _ _) hΛ
+  have hΛ0 : (0 : ℝ) < Λ := by linarith
+  obtain ⟨⟨hε1, hc4', hall⟩, ⟨_, hlogall⟩⟩ := hΛ₀ Λ hΛ_ge
+  set ε : ℝ := Λ ^ (-C₁) with hεdef
+  have hε0 : 0 < ε := rpow_pos_of_pos hΛ0 _
+  have hM : (1 : ℝ) ≤ 2 * Λ := by linarith
+  have hcm := fun m (hm : m < n) => hall m (by simpa using hm)
+  have hc1 : ∀ m, m < n → ε ^ eexp H m < (pk H m).s₀ := fun m hm => (hcm m hm).1
+  have hc2 : ∀ m, m < n → (2 : ℝ) ^ (Pr H m + 2) * ε ^ eexp H m ≤ 1 := by
+    intro m hm
+    have h := (hcm m hm).2.1
+    have hp : 0 < (2 : ℝ) ^ (Pr H m + 2) := by positivity
+    rw [lt_div_iff₀ hp] at h; linarith
+  have hc3 : ∀ m, m + 1 < n → 8 * ((m : ℝ) + 1) * ε ^ eexp H m ≤ ε ^ eexp H (m + 1) := by
+    intro m hm
+    have h := (hcm m (by omega)).2.2 hm
+    have hsplit : ε ^ eexp H m = ε ^ eexp H (m + 1) * ε ^ (eexp H m - eexp H (m + 1)) := by
+      rw [← rpow_add hε0]; ring_nf
+    have hp : 0 < 8 * ((m : ℝ) + 1) := by positivity
+    rw [lt_div_iff₀ hp] at h
+    rw [hsplit]
+    have h1 : 0 < ε ^ eexp H (m + 1) := rpow_pos_of_pos hε0 _
+    nlinarith
+  have hc4 : ∀ m, m + 1 < n →
+      (δ + (pk H m).κ * log 2 + hmaxH H * (log 4 + log (2 * Λ))) /
+        ((hmaxH H + 1) * eexp H (m + 1)) ≤ -log ε := fun m hm => hlogall m (by simpa using by omega)
+  refine ⟨hε0, hε1, ?_, ?_, ?_, ?_⟩
+  · -- start point
+    intro μ hμ hsmallμ x₀ hμ' i
+    have hx₀ : ∀ q, 0 < x₀ q := fun q => lt_of_lt_of_le hμ (hμ' q)
+    obtain ⟨m, k, pm⟩ := i
+    rw [hadot]
+    have hm := m.isLt
+    have hP := hPof ⟨m, k, pm⟩
+    simp only at hP ⊢
+    rw [facetN, fdot_levelNormal m hm _ rfl]
+    have hz0 : μ ≤ tailZ n m (x₀ ∘ pm.symm) 0 := by
+      simp only [tailZ, dif_pos (show n - 1 - (m : ℕ) + 0 < n by omega)]; exact hμ' _
+    have hsum : 0 ≤ ∑ l ∈ range m, leafB (pk H m).t 0 (fun _ => 1) (Pof ⟨m, k, pm⟩) l *
+        tailZ n m (x₀ ∘ pm.symm) (l + 1) := by
+      refine sum_nonneg fun l hl => mul_nonneg ?_ (tailZ_pos (fun q => hx₀ _) _ _).le
+      exact (leafB_mem _ _ 0 _ (pk H m).hGP _ hP l (by omega) (by simp at hl; omega)).1
+    have hpD := (pk H m).hpD _ (rpow_pos_of_pos hε0 _) (hc1 m hm) _ hP
+    have hsmall := hsmallμ m hm
+    simp only [facetB]
+    linarith
+  · -- floor
+    intro x hx q
+    have hnq : n - 1 < n := by omega
+    set τ := Equiv.swap q ⟨n - 1, hnq⟩
+    have hk : 0 < (paths (pk H 0).t).length := by rw [hlevel0]; simp
+    have := hx ⟨⟨0, hn⟩, ⟨0, hk⟩, τ⟩
+    rw [hadot] at this
+    have hP0 : Pof ⟨⟨0, hn⟩, ⟨0, hk⟩, τ⟩ = [] := by simp only [Pof]; simp [hlevel0]
+    simp only [hP0] at this
+    rw [facetN, fdot_levelNormal 0 (by omega) _ rfl, range_zero, sum_empty, add_zero] at this
+    have ht0 : (pk H 0).t = BTree.leaf := btree_zero_eq_leaf _
+    have hB : facetB H ε 0 [] = ε ^ eexp H 0 := by simp only [facetB]; rw [ht0]; simp [pathD]
+    rw [hB] at this
+    have htz : tailZ n 0 (x ∘ τ.symm) 0 = x q := by
+      simp only [tailZ, dif_pos (show n - 1 - 0 + 0 < n by omega), Function.comp_apply]
+      have : (⟨n - 1 - 0 + 0, by omega⟩ : Fin n) = ⟨n - 1, hnq⟩ := Fin.ext (by simp)
+      rw [this, Equiv.symm_swap, Equiv.swap_apply_right]
+    rw [htz] at this; exact this
+  · -- band floor
+    intro x hx q
+    have hnq : n - 1 < n := by omega
+    set τ := Equiv.swap q ⟨n - 1, hnq⟩
+    have hk : 0 < (paths (pk H 0).t).length := by rw [hlevel0]; simp
+    have := hx ⟨⟨0, hn⟩, ⟨0, hk⟩, τ⟩
+    rw [hadot] at this
+    have hP0 : Pof ⟨⟨0, hn⟩, ⟨0, hk⟩, τ⟩ = [] := by simp only [Pof]; simp [hlevel0]
+    simp only [hP0] at this
+    rw [facetN, fdot_levelNormal 0 (by omega) _ rfl, range_zero, sum_empty, add_zero] at this
+    have ht0 : (pk H 0).t = BTree.leaf := btree_zero_eq_leaf _
+    have hB : facetB H ε 0 [] = ε ^ eexp H 0 := by simp only [facetB]; rw [ht0]; simp [pathD]
+    rw [hB] at this
+    have htz : tailZ n 0 (x ∘ τ.symm) 0 = x q := by
+      simp only [tailZ, dif_pos (show n - 1 - 0 + 0 < n by omega), Function.comp_apply]
+      have : (⟨n - 1 - 0 + 0, by omega⟩ : Fin n) = ⟨n - 1, hnq⟩ := Fin.ext (by simp)
+      rw [this, Equiv.symm_swap, Equiv.swap_apply_right]
+    rw [htz] at this; linarith
+  · -- validity
+    intro σ hσ0 hσ x hxpos hxM hxfac i hact h hh hneg
+    obtain ⟨m, k, pm⟩ := i
+    have hm := m.isLt
+    set P := Pof ⟨m, k, pm⟩ with hPdef
+    have hP := hPof ⟨m, k, pm⟩
+    set y : Fin n → ℝ := x ∘ pm.symm with hydef
+    set N : Fin n → ℝ := facetN H m P with hNdef
+    have hval : ∀ (g : Equiv.Perm (Fin n)) (m' : Fin n) (P' : List ℕ), IsPath (pk H m').t P' →
+        facetB H ε m' P' - σ ≤ fdot (facetN H m' P') (x ∘ g) := by
+      intro g m' P' hP'
+      obtain ⟨k', hk'⟩ := hidx m' P' hP'
+      have := hxfac ⟨m', k', g.symm⟩
+      rw [hadot] at this
+      simp only [Pof, hk', Equiv.symm_symm] at this
+      exact this
+    have hyval : fdot N y = facetB H ε m P - σ := by
+      have := hact; rw [hadot] at this; simpa [a] using this
+    have hmin : ∀ ρ : Equiv.Perm (Fin n), fdot N y ≤ fdot N (y ∘ ρ) := by
+      intro ρ
+      rw [hyval]
+      have := hval (ρ.trans pm.symm) m P hP
+      have hcomp : y ∘ ρ = x ∘ ⇑(ρ.trans pm.symm) := by funext q; simp [hydef]
+      rw [hcomp]; exact this
+    set V : (Fin n → ℝ) → Prop := fun y' => ∀ h ∈ H, fdot N h < 0 →
+      δ ≤ ∑ q, h q * log (y' q) with hVdef
+    have hNmono := facetN_monotone H m P hP
+    have hVswap : ∀ (y' : Fin n → ℝ) (q r : Fin n), N q = N r →
+        (V (y' ∘ Equiv.swap q r) ↔ V y') := by
+      intro y' q r hqr
+      set τ := Equiv.swap q r
+      have hNτ : N ∘ τ = N := by
+        funext u
+        simp only [Function.comp_apply, τ]
+        rcases eq_or_ne u q with rfl | huq
+        · rw [Equiv.swap_apply_left]; exact hqr.symm
+        · rcases eq_or_ne u r with rfl | hur
+          · rw [Equiv.swap_apply_right]; exact hqr
+          · rw [Equiv.swap_apply_of_ne_of_ne huq hur]
+      have hdot : ∀ h', fdot N (h' ∘ τ) = fdot N h' := by
+        intro h'; rw [fdot_comp_perm, Equiv.symm_swap, hNτ]
+      constructor
+      · intro hV h' hh' hneg'
+        have h1 := hV (h' ∘ τ) (hsym h' hh' τ) (by rw [hdot]; exact hneg')
+        rw [sum_log_comp_perm] at h1
+        have : (h' ∘ τ) ∘ ⇑τ.symm = h' := by funext u; simp
+        rwa [this] at h1
+      · intro hV h' hh' hneg'
+        rw [sum_log_comp_perm]
+        exact hV _ (hsym h' hh' τ.symm) (by rw [Equiv.symm_swap]; rw [hdot]; exact hneg')
+    have hsorted : ∀ ρ : Equiv.Perm (Fin n), Antitone (y ∘ ρ) → fdot N (y ∘ ρ) = fdot N y →
+        V (y ∘ ρ) := by
+      intro ρ hanti heq
+      have hcomp : y ∘ ρ = x ∘ ⇑(ρ.trans pm.symm) := by funext q; simp [hydef]
+      rw [hcomp] at hanti heq ⊢
+      exact sorted_valid H hM hε0 hε1 hc1 hc2 hc3 hc4 hc4' hσ0 hσ _ hanti
+        (fun q => hxpos _) (fun q => hxM _)
+        (fun m' hm' P' hP' => hval _ ⟨m', hm'⟩ P' hP') m hm P hP (by rw [heq, hyval])
+    have hVy := sort_reduce N hNmono V hVswap y hmin hsorted 1 (by simp)
+    have hVy' : V y := by simpa using hVy
+    have hdotπ : fdot (a ⟨m, k, pm⟩) h = fdot N (h ∘ pm.symm) := by
+      rw [fdot_comp_perm]; simp [a, hNdef, hPdef]
+    rw [hdotπ] at hneg
+    have := hVy' (h ∘ pm.symm) (hsym h hh _) hneg
+    have hre : ∑ q, (h ∘ pm.symm) q * log (y q) = ∑ q, h q * log (x q) :=
+      Equiv.sum_comp pm.symm (fun q => h q * log (x q))
+    linarith [hre]
 
 end Persistence
 end CRNT

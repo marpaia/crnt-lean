@@ -718,7 +718,7 @@ theorem frozen_mass_le (N : Network S) (κ : RateConstants N) {w : S → ℝ} (h
           nlinarith
   have hDc : ContinuousOn D (Icc 0 T) := by
     refine continuousOn_finsetSum _ fun b _ => ?_
-    exact ((Js.continuousOn_Pmin n b).mono fun τ hτ => hτ.1).mul
+    exact ((Js.continuousOn_Pmin n b).mono fun τ (hτ : τ ∈ Icc 0 T) => hτ.1).mul
       (continuous_psiObs w V M K b).continuousOn
   have hDat0 : D 0 = 0 := by
     simp only [hD, JumpSystem.Pmin_zero]
@@ -791,10 +791,11 @@ theorem frozen_dist_le (N : Network S) (κ : RateConstants N) {w : S → ℝ} (h
   obtain ⟨L, hL⟩ := ((N.contDiff_massActionVectorField κ).contDiffOn
     (s := Icc (0 : Concentration S) fun _ => Rb)).exists_lipschitzOnWith
     (by simp) (convex_Icc _ _) isCompact_Icc
+  have hF2cont : Continuous (fun z : Concentration S => ∑ s, N.massActionVectorField κ z s ^ 2) :=
+    continuous_finsetSum _ fun s _ =>
+      ((continuous_apply s).comp (N.contDiff_massActionVectorField κ).continuous).pow 2
   obtain ⟨F2, hF2⟩ := (isCompact_Icc (a := (0 : Concentration S)) (b := fun _ => Rb)).exists_bound_of_continuousOn
-    (f := fun z => ∑ s, N.massActionVectorField κ z s ^ 2)
-    (continuous_finsetSum _ fun s _ =>
-      ((continuous_apply s).comp (N.contDiff_massActionVectorField κ).continuous).pow 2).continuousOn
+    hF2cont.continuousOn
   have hF2' : ∀ z ∈ Icc (0 : Concentration S) (fun _ => Rb),
       ∑ s, N.massActionVectorField κ z s ^ 2 ≤ max F2 0 := fun z hz =>
     (le_abs_self _).trans ((Real.norm_eq_abs _ ▸ hF2 z hz).trans (le_max_left _ _))
@@ -878,7 +879,7 @@ theorem frozen_dist_le (N : Network S) (κ : RateConstants N) {w : S → ℝ} (h
       _ = C₁ * D τ + C₂ / V := by rw [hC₂]; ring
   have hDc : ContinuousOn D (Icc 0 T) := by
     refine continuousOn_finsetSum _ fun b _ => ?_
-    refine ((Js.continuousOn_Pmin n b).mono fun τ hτ => hτ.1).mul ?_
+    refine ((Js.continuousOn_Pmin n b).mono fun τ (hτ : τ ∈ Icc 0 T) => hτ.1).mul ?_
     refine continuousOn_finsetSum _ fun s _ => ?_
     exact (continuousOn_const.sub ((continuous_apply s).comp_continuousOn hxc)).pow 2
   have hD0 : D 0 = g 0 n := by

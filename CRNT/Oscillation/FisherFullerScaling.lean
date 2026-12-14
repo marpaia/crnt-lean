@@ -410,7 +410,7 @@ theorem fisherFullerSimpleNegativeScaling
       Nonempty (Polynomial.SimpleNegativeRealRoots (M * Matrix.diagonal d).charpoly) := by
   classical
   induction hN : Fintype.card n using Nat.strong_induction_on generalizing n with
-  | h N ih =>
+  | ind N ih =>
       by_cases hN1 : N = 1
       · have hcardOne : Fintype.card n = 1 := by simpa [hN] using hN1
         obtain ⟨i, hi⟩ := Fintype.card_eq_one_iff.mp hcardOne

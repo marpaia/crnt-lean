@@ -81,7 +81,7 @@ theorem consumes. -/
 theorem hasStrictFDerivAt_fderivEquiv (f : E → E) {x₀ : E} (hf : ContDiffAt ℝ 1 f x₀)
     (hdet : LinearMap.det (fderiv ℝ f x₀).toLinearMap ≠ 0) :
     HasStrictFDerivAt f (fderivEquivOfDetNeZero f hdet : E →L[ℝ] E) x₀ :=
-  (coe_fderivEquivOfDetNeZero f hdet) ▸ hf.hasStrictFDerivAt (by norm_num)
+  (coe_fderivEquivOfDetNeZero f hdet) ▸ hf.hasStrictFDerivAt (hf.differentiableAt one_ne_zero).hasFDerivAt one_ne_zero
 
 /-- The orientation sign at the moving local solution `Φ.symm y` of `f x = y` is eventually
 the orientation sign at `x₀`: as `y → f x₀` the local inverse `Φ.symm y → x₀`, and the

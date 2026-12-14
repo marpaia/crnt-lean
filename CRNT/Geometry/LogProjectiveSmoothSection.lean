@@ -20,9 +20,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Projective coordinates with the distinguished coordinate fixed to one. -/
 noncomputable def normalizedCoordinates (i₀ : ι)
-    (z : ({i : ι // i ≠ i₀} → ℝ)) : ι → ℝ := by
-  classical
-  exact fun i => if h : i = i₀ then 1 else z ⟨i, h⟩
+    (z : ({i : ι // i ≠ i₀} → ℝ)) : ι → ℝ :=
+  fun i => if h : i = i₀ then 1 else z ⟨i, h⟩
 
 /-- The affine-level equation whose local solution is the ray scale. -/
 noncomputable def sectionEquation (b : ι → ℝ) (a : ℝ) (i₀ : ι)
@@ -32,16 +31,15 @@ noncomputable def sectionEquation (b : ι → ℝ) (a : ℝ) (i₀ : ι)
 /-- The affine-level equation is smooth in all normalized ray coordinates and the scale. -/
 theorem contDiff_sectionEquation (b : ι → ℝ) (a : ℝ) (i₀ : ι) :
     ContDiff ℝ ∞ (sectionEquation b a i₀) := by
-  classical
   have hcoords : ContDiff ℝ ∞
       (fun p : (({i : ι // i ≠ i₀} → ℝ) × ℝ) => normalizedCoordinates i₀ p.1) := by
     apply contDiff_pi.2
     intro i
     by_cases hi : i = i₀
-    · simp [normalizedCoordinates, hi]
+    · simp only [normalizedCoordinates, dif_pos hi]
       exact contDiff_const
-    · simp [normalizedCoordinates, hi]
-      fun_prop
+    · simp only [normalizedCoordinates, dif_neg hi]
+      exact (contDiff_apply ℝ (fun _ : {i : ι // i ≠ i₀} => ℝ) ⟨i, hi⟩).comp contDiff_fst
   have hpre : ContDiff ℝ ∞
       (fun p : (({i : ι // i ≠ i₀} → ℝ) × ℝ) =>
         (normalizedCoordinates i₀ p.1, p.2)) := by
@@ -50,7 +48,11 @@ theorem contDiff_sectionEquation (b : ι → ℝ) (a : ℝ) (i₀ : ι) :
       (fun q : ((ι → ℝ) × ℝ) =>
         weightedExpLevel b q.1 q.2 - a * (∑ i, b i)) := by
     unfold weightedExpLevel
-    fun_prop
+    exact (ContDiff.sum fun i _ => contDiff_const.mul
+      (Real.contDiff_exp.comp ((contDiff_snd.mul
+        ((contDiff_apply ℝ (fun _ => ℝ) i).comp contDiff_fst)).neg))).sub contDiff_const
+  have hcomp : sectionEquation b a i₀ = (fun q : (ι → ℝ) × ℝ => weightedExpLevel b q.1 q.2 - a * ∑ i, b i) ∘ (fun p => (normalizedCoordinates i₀ p.1, p.2)) := rfl
+  rw [hcomp]
   exact hlevel.comp hpre
 
 omit [DecidableEq ι] in
@@ -314,16 +316,15 @@ theorem contDiffAt_positiveSectionPoint (b : ι → ℝ) (a : ℝ) (i₀ : ι)
     (z : ({i : ι // i ≠ i₀} → ℝ))
     (hz : ∀ i, 0 < normalizedCoordinates i₀ z i) :
     ContDiffAt ℝ ∞ (positiveSectionPoint b a i₀ hb hbsum ha0 ha1) z := by
-  classical
   have hcoords : ContDiff ℝ ∞
       (fun w : ({i : ι // i ≠ i₀} → ℝ) => normalizedCoordinates i₀ w) := by
     apply contDiff_pi.2
     intro i
     by_cases hi : i = i₀
-    · simp [normalizedCoordinates, hi]
+    · simp only [normalizedCoordinates, dif_pos hi]
       exact contDiff_const
-    · simp [normalizedCoordinates, hi]
-      fun_prop
+    · simp only [normalizedCoordinates, dif_neg hi]
+      exact contDiff_apply ℝ (fun _ : {i : ι // i ≠ i₀} => ℝ) ⟨i, hi⟩
   have hscale := contDiffAt_positiveSectionScale b a i₀ hb hbsum ha0 ha1 z hz
   have hpair : ContDiffAt ℝ ∞
       (fun w => (normalizedCoordinates i₀ w,
@@ -334,10 +335,13 @@ theorem contDiffAt_positiveSectionPoint (b : ι → ℝ) (a : ℝ) (i₀ : ι)
     apply contDiff_pi.2
     intro i
     unfold sectionPoint
-    fun_prop
-  change ContDiffAt ℝ ∞
-    (fun w => sectionPoint (normalizedCoordinates i₀ w)
-      (positiveSectionScale b a i₀ hb hbsum ha0 ha1 w)) z
+    exact Real.contDiff_exp.comp ((contDiff_snd.mul
+      ((contDiff_apply ℝ (fun _ => ℝ) i).comp contDiff_fst)).neg)
+  have hcomp : positiveSectionPoint b a i₀ hb hbsum ha0 ha1 =
+      (fun p : (ι → ℝ) × ℝ => sectionPoint p.1 p.2) ∘
+        (fun w => (normalizedCoordinates i₀ w,
+          positiveSectionScale b a i₀ hb hbsum ha0 ha1 w)) := rfl
+  rw [hcomp]
   exact hsection.contDiffAt.comp z hpair
 
 /-- The canonical smooth point lies on the requested positive affine section and recovers the

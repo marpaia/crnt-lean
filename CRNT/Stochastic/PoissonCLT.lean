@@ -80,7 +80,7 @@ theorem charFun_poissonFluct (r : ℝ≥0) (u : ℝ) :
       ((u * Real.sqrt r : ℝ) : ℂ) * I) := by
   unfold poissonFluct
   rw [charFun_map_mul, charFun_map_add_const, charFun_map_cast_poissonMeasure, ← Complex.exp_add]
-  congr 1
+  apply congrArg Complex.exp
   simp only [Real.inner_apply]
   rw [inv_mul_eq_div]
   by_cases hr : (r : ℝ) = 0

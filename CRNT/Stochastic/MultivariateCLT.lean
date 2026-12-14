@@ -174,10 +174,10 @@ theorem integral_quadG_adjSol (N : Network S) (κ : RateConstants N) (xs : Conce
     have hc : Continuous fun u => ∑ k, θ j * θ k * N.covDensity κ xs A T u j k :=
       continuous_finsetSum _ fun k _ => continuous_const.mul (N.continuous_covDensity κ xs A T j k)
     exact hc.intervalIntegrable _ _
-  rw [intervalIntegral.integral_finset_sum fun j _ => hint2 j]
+  rw [intervalIntegral.integral_finsetSum fun j _ => hint2 j]
   simp only [dotProduct, Matrix.mulVec, covMat]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [intervalIntegral.integral_finset_sum fun k _ => hint j k, Finset.mul_sum]
+  rw [intervalIntegral.integral_finsetSum fun k _ => hint j k, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [intervalIntegral.integral_const_mul]
   ring
@@ -217,7 +217,7 @@ theorem isProbabilityMeasure_flucLaw (N : Network S) (κ : RateConstants N)
     (hcons : N.IsConservative) {V : ℝ} (hV : 0 < V) (xs : Concentration S) {T : ℝ} (hT : 0 ≤ T)
     (n : S → ℕ) : IsProbabilityMeasure (N.flucLaw κ hcons hV xs T n) := by
   constructor
-  simp only [flucLaw, Measure.coe_finset_sum, Finset.sum_apply, Measure.smul_apply,
+  simp only [flucLaw, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
     measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_sum_of_nonneg fun m _ =>
     (show (0 : ℝ) ≤ N.transition (N.volumeScale κ V hV) T n m from
@@ -235,7 +235,7 @@ theorem charFun_flucLaw (N : Network S) (κ : RateConstants N) (hcons : N.IsCons
     charFun (N.flucLaw κ hcons hV xs T n) t =
       ∑' m, (N.transition (N.volumeScale κ V hV) T n m : ℂ) *
         Complex.exp (I * ((∑ s, WithLp.ofLp t s * zeta V xs m s : ℝ) : ℂ)) := by
-  rw [charFun_apply, flucLaw, integral_finset_sum_measure (fun m _ =>
+  rw [charFun_apply, flucLaw, integral_finsetSum_measure (fun m _ =>
     (integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top)]
   rw [tsum_eq_sum (s := N.reachClass (N.volumeScale κ V hV) hcons n) fun m hm => by
     rw [N.transition_eq_zero_of_not_reachPos _ T fun hr =>

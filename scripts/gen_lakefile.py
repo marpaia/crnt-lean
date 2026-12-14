@@ -50,7 +50,7 @@ HISTORY = os.path.join(ROOT, "scripts", "frontier_history.txt")
 LAKEFILE = os.path.join(ROOT, "lakefile.toml")
 FRONTIER = os.path.join(ROOT, "CRNTFrontier.lean")
 
-MATHLIB_REV = "v4.34.0"
+MATHLIB_REV = "v4.36.0"
 
 HISTORY_HEADER = """\
 # Every module the CRNTFrontier target has ever covered -- append-only.

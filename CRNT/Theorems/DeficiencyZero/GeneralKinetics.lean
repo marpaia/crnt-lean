@@ -74,7 +74,7 @@ theorem weaklyReversible_of_deficiencyZero_of_cyclic_trajectory (N : Network S)
     · intro t ht; rw [huIcc] at ht; exact hsol t ht s
     · apply ContinuousOn.intervalIntegrable
       rw [huIcc]
-      exact continuousOn_finset_sum _ fun r _ => (hcont r).mul continuousOn_const
+      exact continuousOn_finsetSum _ fun r _ => (hcont r).mul continuousOn_const
   rw [hper, sub_self, intervalIntegral.integral_finsetSum
     (fun r _ => (hint r).mul_const _)] at hftc
   simp only [intervalIntegral.integral_mul_const] at hftc

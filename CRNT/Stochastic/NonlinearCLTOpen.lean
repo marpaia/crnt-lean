@@ -53,10 +53,11 @@ theorem frozen_unit_dist_le (N : Network S) (κ : RateConstants N) {T Rx : ℝ} 
   obtain ⟨L, hL⟩ := ((N.contDiff_massActionVectorField κ).contDiffOn
     (s := Icc (0 : Concentration S) fun _ => Rb)).exists_lipschitzOnWith
     (by simp) (convex_Icc _ _) isCompact_Icc
+  have hF2cont : Continuous (fun z : Concentration S => ∑ s, N.massActionVectorField κ z s ^ 2) :=
+    continuous_finsetSum _ fun s _ =>
+      ((continuous_apply s).comp (N.contDiff_massActionVectorField κ).continuous).pow 2
   obtain ⟨F2, hF2⟩ := (isCompact_Icc (a := (0 : Concentration S)) (b := fun _ => Rb)).exists_bound_of_continuousOn
-    (f := fun z => ∑ s, N.massActionVectorField κ z s ^ 2)
-    (continuous_finsetSum _ fun s _ =>
-      ((continuous_apply s).comp (N.contDiff_massActionVectorField κ).continuous).pow 2).continuousOn
+    hF2cont.continuousOn
   have hF2' : ∀ z ∈ Icc (0 : Concentration S) (fun _ => Rb),
       ∑ s, N.massActionVectorField κ z s ^ 2 ≤ max F2 0 := fun z hz =>
     (le_abs_self _).trans ((Real.norm_eq_abs _ ▸ hF2 z hz).trans (le_max_left _ _))
@@ -146,7 +147,7 @@ theorem frozen_unit_dist_le (N : Network S) (κ : RateConstants N) {T Rx : ℝ} 
           nlinarith
   have hDc : ContinuousOn D (Icc 0 T) := by
     refine continuousOn_finsetSum _ fun b _ => ?_
-    refine ((Js.continuousOn_Pmin n b).mono fun τ hτ => hτ.1).mul ?_
+    refine ((Js.continuousOn_Pmin n b).mono fun τ (hτ : τ ∈ Icc 0 T) => hτ.1).mul ?_
     refine continuousOn_finsetSum _ fun s _ => ?_
     exact (continuousOn_const.sub ((continuous_apply s).comp_continuousOn hxc)).pow 2
   have hD0 : D 0 = g 0 n := by
@@ -573,13 +574,16 @@ theorem clt_error_open (N : Network S) (κ : RateConstants N) {T Rx : ℝ} (hT :
     refine ContinuousOn.mul ?_ ?_
     · exact (Complex.continuous_ofReal.comp_continuousOn
         ((Js.continuousOn_Pmin n b).mono fun u hu => hu.1))
-    · simp only [hF, hth, zeta]
-      refine Continuous.comp_continuousOn Complex.continuous_exp ?_
-      refine ContinuousOn.sub (continuousOn_const.mul (Complex.continuous_ofReal.comp_continuousOn ?_))
-        (Complex.continuous_ofReal.comp_continuousOn (hIc.div_const 2))
-      refine continuousOn_finsetSum _ fun s _ => ?_
-      exact ((continuous_apply s).comp_continuousOn hθc).mul (continuousOn_const.mul
-        (continuousOn_const.sub ((continuous_apply s).comp_continuousOn hxc)))
+    · have hthc : ContinuousOn (fun u => th u b) (Icc 0 T) := by
+        simp only [hth, zeta]
+        exact continuousOn_finsetSum _ fun s _ =>
+          ((continuous_apply s).comp_continuousOn hθc).mul (continuousOn_const.mul
+            (continuousOn_const.sub ((continuous_apply s).comp_continuousOn hxc)))
+      have harg : ContinuousOn (fun u =>
+          I * ((th u b : ℝ) : ℂ) - ((_ / 2 : ℝ) : ℂ)) (Icc 0 T) :=
+        (continuousOn_const.mul (Complex.continuous_ofReal.comp_continuousOn hthc)).sub
+          (Complex.continuous_ofReal.comp_continuousOn (hIc.div_const 2))
+      exact Complex.continuous_exp.comp_continuousOn harg
   -- mean value inequality
   have hmv : ∀ ε ∈ Ioo 0 T, ‖E T - E ε‖ ≤ B * (T - ε) := by
     intro ε hε

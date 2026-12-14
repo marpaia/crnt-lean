@@ -750,7 +750,6 @@ theorem cubic_remainder_le (N : Network (Fin m)) (κ : N.RateConstants)
         = 2 * |bilinear P (countDeviation nStar n) (N.reactionVector r)| := by
       rw [abs_mul]
       congr 1
-      norm_num
     calc
       |2 * bilinear P (countDeviation nStar n) (N.reactionVector r) +
           bilinear P (N.reactionVector r) (N.reactionVector r)|

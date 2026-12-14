@@ -133,9 +133,9 @@ theorem exists_continuous_generalizedBirchSelector_varyingReference
     apply contDiff_pi.mpr
     intro i
     have hstarCoord : ContDiff ℝ 1 (fun p : E × W => xstar p.1 i) :=
-      (contDiff_apply ℝ ℝ i).comp hxparam
+      (contDiff_apply ℝ (fun _ => ℝ) i).comp hxparam
     have hwCoord : ContDiff ℝ 1 (fun p : E × W => p.2.1 i) :=
-      (contDiff_apply ℝ ℝ i).comp hwparam
+      (contDiff_apply ℝ (fun _ => ℝ) i).comp hwparam
     have hexpCoord : ContDiff ℝ 1 (fun p : E × W => Real.exp (p.2.1 i)) :=
       (Real.contDiff_exp (n := 1)).comp hwCoord
     exact hstarCoord.mul hexpCoord

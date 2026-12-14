@@ -137,7 +137,7 @@ theorem exists_signVector_add_smul (u v : ι → ℝ) :
 
 /-- The **realizable sign vectors** of a subspace `S`: the sign vectors of its members. These
 are the covectors of the oriented matroid realized by `S`. -/
-def RealizableSignVector (S : Submodule ℝ (ι → ℝ)) : Set (ι → SignType) :=
+noncomputable def RealizableSignVector (S : Submodule ℝ (ι → ℝ)) : Set (ι → SignType) :=
   signVector '' (S : Set (ι → ℝ))
 
 omit [Fintype ι] in

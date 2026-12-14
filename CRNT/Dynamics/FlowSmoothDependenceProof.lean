@@ -174,20 +174,15 @@ theorem exists_linear_ode_Icc' (B : ℝ → E →L[ℝ] E) {a b : ℝ} (hab : a 
     simp only [mem_Icc] at hs
     have hmem : s - a ∈ Icc 0 (b - a) := by constructor <;> linarith
     have hderiv := hψ (s - a) hmem
-    have hneg : HasDerivWithinAt (fun t : ℝ => t - a) 1 (Icc a b) s := by
-      have h1 : HasDerivAt (fun t : ℝ => t - a) 1 s := by
-        have hx := (hasDerivAt_id s).sub (hasDerivAt_const s a)
-        have heq : (id - fun _ : ℝ => a) = (fun t : ℝ => t - a) := by
-          funext t; simp
-        rw [heq] at hx
-        simpa using hx
-      exact h1.hasDerivWithinAt
+    rw [sub_add_cancel] at hderiv
+    have hneg : HasFDerivWithinAt (fun t : ℝ => t - a) (ContinuousLinearMap.id ℝ ℝ) (Icc a b) s :=
+      ((hasFDerivAt_id s).sub_const a).hasFDerivWithinAt
     have hmaps : MapsTo (fun t : ℝ => t - a) (Icc a b) (Icc 0 (b - a)) := by
       intro t ht
       simp only [mem_Icc] at ht ⊢
       constructor <;> linarith
-    have h := hderiv.scomp (x := s) hneg hmaps
-    simpa [Function.comp_def, smul_eq_mul, add_sub_cancel] using h
+    have h := (hderiv.hasFDerivWithinAt.comp s hneg hmaps).hasDerivWithinAt
+    simpa [Function.comp_def] using h
 
 /-- **A compatible chain of solutions of a linear ODE on `[0, n]`.** -/
 theorem exists_linear_ode_chain (B : ℝ → E →L[ℝ] E) (hB : Continuous B) (x₀ : E) :

@@ -321,7 +321,7 @@ theorem fullyOpen_steadyStateMap_zero_eq_singleton_general (N : Network S)
   simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hzy, _⟩
-    exact Set.mem_singleton_iff.mpr (huniq y (Set.mem_preimage.mp hzy))
+    exact huniq y hzy
   · rintro rfl
     exact ⟨hzero, hynonneg⟩
 
@@ -394,7 +394,7 @@ theorem fullyOpen_classDegree_of_affineLinear
     simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
     constructor
     · rintro ⟨hzy, _⟩
-      exact Set.mem_singleton_iff.mpr (huniq y (Set.mem_preimage.mp hzy))
+      exact huniq y hzy
     · rintro rfl
       exact ⟨hzero, hynonneg⟩
   -- the finiteness of the zero set, for the singleton witness

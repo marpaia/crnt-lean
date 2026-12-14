@@ -304,8 +304,9 @@ theorem michaelisMenten_reduced_qssa_error (rate : ℝ) (hrate : 0 < rate) (Km V
     have hmm : ContinuousOn (mmComplexEquil Km Vmax) (Ici 0) := by
       have hfun : mmComplexEquil Km Vmax = fun s => Vmax * s / (Km + s) := rfl
       rw [hfun]
-      refine ContinuousOn.div (by fun_prop) (by fun_prop) (fun s hs => ?_)
-      have : (0:ℝ) ≤ s := hs; positivity
+      exact ContinuousOn.div (continuousOn_const.mul continuousOn_id)
+        (continuousOn_const.add continuousOn_id)
+        (fun s hs => (add_pos_of_pos_of_nonneg hKm hs).ne')
     refine hmm.comp hσcont.continuousOn ?_
     intro t ht
     exact mmSubstrate_nonneg Km Vmax hKm hV hs0 ht.1

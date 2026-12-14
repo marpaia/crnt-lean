@@ -154,7 +154,7 @@ omit [NormedSpace ℝ Y] [CompleteSpace Y] [CompleteSpace E] in
 @[simp] theorem contractOp_apply (rate : ℝ) (c : E) (τ : ℝ≥0) (σ : Y →ᵇ E) (y : Y) :
     contractOp rate c τ σ y = c + Real.exp (-rate * (τ : ℝ)) • (σ y - c) := by
   simp only [contractOp, BoundedContinuousFunction.coe_add, BoundedContinuousFunction.coe_smul,
-    BoundedContinuousFunction.coe_sub, Pi.add_apply, Pi.sub_apply,
+    BoundedContinuousFunction.coe_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply,
     BoundedContinuousFunction.const_apply']
 
 omit [NormedSpace ℝ Y] [CompleteSpace Y] [CompleteSpace E] in

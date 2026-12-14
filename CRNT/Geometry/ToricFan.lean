@@ -51,7 +51,7 @@ abbrev Fan (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Complet
   Finset (ProperCone ℝ E)
 
 /-- The union of polar cones of the cones of `F` lying within distance `δ` of `X`. -/
-def toricGenerators (F : Fan E) (δ : ℝ) (X : E) : Set E :=
+noncomputable def toricGenerators (F : Fan E) (δ : ℝ) (X : E) : Set E :=
   ⋃ C ∈ Finset.filter (fun C : ProperCone ℝ E => Metric.infDist X (C : Set E) < δ) F,
     (coneDual (C : Set E) : Set E)
 

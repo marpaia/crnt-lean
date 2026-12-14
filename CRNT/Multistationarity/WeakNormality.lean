@@ -221,12 +221,13 @@ private lemma realizeGate_hasDerivAt (p : ℝ) : HasDerivAt (realizeGate p) p 1 
 private lemma realizeGate_line_hasDerivAt (p h : ℝ) :
     HasDerivAt (fun t : ℝ => realizeGate p (1 + t * h)) (p * h) 0 := by
   have hline : HasDerivAt (fun t : ℝ => 1 + t * h) h 0 := by
-    have ht : HasDerivAt (fun t : ℝ => t * h) h 0 := by
-      simpa using (hasDerivAt_id' (0 : ℝ)).mul_const h
+    have ht : HasDerivAt (fun t : ℝ => t * h) (1 * h) 0 := (hasDerivAt_id (0 : ℝ)).mul_const h
+    rw [one_mul] at ht
     exact ht.const_add 1
   have hout : HasDerivAt (realizeGate p) p (1 + (0 : ℝ) * h) := by
-    simpa using realizeGate_hasDerivAt p
-  exact hout.comp 0 hline
+    rw [zero_mul, add_zero]
+    exact realizeGate_hasDerivAt p
+  exact HasDerivAt.comp (h := fun t : ℝ => 1 + t * h) 0 hout hline
 
 private noncomputable def realizedKinetics (N : Network S)
     (P : N.SourceInfluenceFamily) : N.Kinetics where

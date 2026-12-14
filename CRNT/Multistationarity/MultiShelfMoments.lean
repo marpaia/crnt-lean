@@ -870,18 +870,18 @@ lemma moment_det_ne_zero : (shelfMomentMatrix c w).det ≠ 0 := by
 
 /-- The three shelves cover the reaction set. -/
 lemma shelves_cover : shelf 0 ∪ shelf 1 ∪ shelf 2 = Finset.univ := by
-  show {Rxn.m0a, Rxn.m0b} ∪ {Rxn.m1a, Rxn.m1b} ∪ {Rxn.m2a, Rxn.m2b} = _
+  show ({Rxn.m0a, Rxn.m0b} : Finset Rxn) ∪ {Rxn.m1a, Rxn.m1b} ∪ {Rxn.m2a, Rxn.m2b} = _
   rw [univ_Rxn]
   ext r; cases r <;> simp
 
 /-- The three shelves are pairwise disjoint. -/
 lemma shelves_disjoint : shelf 0 ∩ shelf 1 = ∅ ∧ shelf 0 ∩ shelf 2 = ∅ ∧ shelf 1 ∩ shelf 2 = ∅ := by
   refine ⟨?_, ?_, ?_⟩
-  · show {Rxn.m0a, Rxn.m0b} ∩ {Rxn.m1a, Rxn.m1b} = ∅
+  · show ({Rxn.m0a, Rxn.m0b} : Finset Rxn) ∩ {Rxn.m1a, Rxn.m1b} = ∅
     ext r; cases r <;> simp
-  · show {Rxn.m0a, Rxn.m0b} ∩ {Rxn.m2a, Rxn.m2b} = ∅
+  · show ({Rxn.m0a, Rxn.m0b} : Finset Rxn) ∩ {Rxn.m2a, Rxn.m2b} = ∅
     ext r; cases r <;> simp
-  · show {Rxn.m1a, Rxn.m1b} ∩ {Rxn.m2a, Rxn.m2b} = ∅
+  · show ({Rxn.m1a, Rxn.m1b} : Finset Rxn) ∩ {Rxn.m2a, Rxn.m2b} = ∅
     ext r; cases r <;> simp
 
 /-- **The example has the capacity for multiple positive steady states.**  The three shelves
